@@ -3,7 +3,48 @@ use thiserror::Error;
 use tudelft_nes_ppu::{run_cpu, Cpu, Mirroring, Ppu};
 use tudelft_nes_test::TestableCpu;
 
-pub struct MyCpu {}
+pub struct MyCpu {
+    // Registers
+    pc: u16,
+    acc: u8,
+    x: u8,
+    y: u8,
+    sr: u8,
+    sp: u8,
+}
+
+impl Default for MyCpu {
+    fn default() -> Self {
+        Self {
+            pc: Default::default(),
+            acc: Default::default(),
+            x: Default::default(),
+            y: Default::default(),
+            sr: Default::default(),
+            sp: Default::default(),
+        }
+    }
+}
+
+#[derive(Debug, Error)]
+pub enum MyCpuError {
+    #[error("Uknwown instruction: {0}")]
+    UnknownInstruction(String),
+}
+
+impl MyCpu {
+    pub fn parse_instruction(&self, instruction: u16) -> Result<(), MyCpuError> {
+        let instruction_id = instruction >> 8;
+        let arguments = instruction & 0x00ff;
+
+        match instruction_id {
+            // match the first 8 bits and call the proper function to handle it
+            _ => return Err(MyCpuError::UnknownInstruction("....".into())),
+        }
+
+        Ok(())
+    }
+}
 
 #[derive(Debug, Error)]
 pub enum MyTickError {
@@ -58,7 +99,7 @@ impl TestableCpu for MyCpu {
 fn main() {
     env_logger::builder().filter_level(LevelFilter::Info).init();
 
-    let cpu = MyCpu {};
+    let cpu = MyCpu::default();
 
     log::info!("running cpu");
     run_cpu(cpu, Mirroring::Horizontal);
