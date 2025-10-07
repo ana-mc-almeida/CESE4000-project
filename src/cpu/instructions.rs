@@ -4,12 +4,12 @@ use super::MyCpu;
 impl MyCpu {
     fn read(&self, address: u16) -> u8 {
         // TODO: this is just a simple implementation
-        self.ram[address as usize]
+        self.memory[address as usize]
     }
 
     fn write(&mut self, address: u16, data: u8) {
         // TODO: this is just a simple implementation
-        self.ram[address as usize] = data;
+        self.memory[address as usize] = data;
     }
 
     pub fn next_byte(&mut self) -> u8 {
@@ -38,7 +38,7 @@ impl MyCpu {
     fn stack_pull(&mut self) -> u8 {
         self.sp = self.sp.wrapping_add(1);
         let addr = 0x0100 + self.sp as u16;
-        self.ram[addr as usize]
+        self.memory[addr as usize]
     }
 
     ///Stack Page  0x100 - 0x1FF
@@ -47,7 +47,7 @@ impl MyCpu {
     ///Use wrapping_add and wrapping_sub to achieve the wrapping behaviour of the stack
     fn stack_push(&mut self, value: u8) {
         let addr = 0x0100 + self.sp as u16;
-        self.ram[addr as usize] = value;
+        self.memory[addr as usize] = value;
         self.sp = self.sp.wrapping_sub(1);
     }
 

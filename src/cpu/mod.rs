@@ -18,7 +18,7 @@ pub struct MyCpu {
     sr: u8,  // status register - flags
     sp: u8,  // stack pointer
     // Memory
-    ram: [u8; 2048], // 2KB of RAM
+    memory: [u8; 10240], // 10KB
 }
 
 impl Default for MyCpu {
@@ -30,7 +30,7 @@ impl Default for MyCpu {
             y: Default::default(),
             sr: Default::default(),
             sp: Default::default(),
-            ram: [0; 2048],
+            memory: [0; 10240],
         }
     }
 }
@@ -241,6 +241,6 @@ impl TestableCpu for MyCpu {
 
     fn memory_read(&self, address: u16) -> u8 {
         // TODO: this is just an simple implementation
-        self.ram[address as usize]
+        self.memory[address as usize]
     }
 }
