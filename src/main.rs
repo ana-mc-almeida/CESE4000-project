@@ -125,7 +125,7 @@ impl MyCpu {
 
     fn next_byte(&mut self) -> u8 {
         let byte = self.read(self.pc);
-        self.pc = self.pc.wrapping_add(1); // FIXME: not sure if it's ok to use the wrapping add
+        self.pc = self.pc.wrapping_add(1);
         byte
     }
 
@@ -172,51 +172,77 @@ impl MyCpu {
         self.set_negative_flag(value);
     }
 
+    ///Stack Page  0x100 - 0x1FF
+    ///SP default value is 0xFF and with every pull/pop it is incremented.
+    ///First increment the SP to point to the last used memory and then read the value at address 0x100+SP
+    ///SP now already points to the next empty slot.
+    ///Use wrapping_add and wrapping_sub to achieve the wrapping behaviour of the stack
+    pub fn stack_pull(&mut self) -> u8 {
+        self.sp = self.sp.wrapping_add(1);
+        let addr = 0x0100 + self.sp as u16;
+        self.ram[addr as usize]
+    }
+
+    ///Stack Page  0x100 - 0x1FF
+    ///SP default value is 0xFF and with every push it is decremented.
+    ///First push the value to address 0x100+SP and then decrement the SP so that it points to the next empty slot.
+    ///Use wrapping_add and wrapping_sub to achieve the wrapping behaviour of the stack
+    pub fn stack_push(&mut self, value: u8) {
+        let addr = 0x0100 + self.sp as u16;
+        self.ram[addr as usize] = value;
+        self.sp = self.sp.wrapping_sub(1);
+    }
+
     // Instruction implementations
-    
+
     // Addressing mode value getters
     fn get_immediate_value(&mut self) -> u8 {
         self.next_byte()
     }
 
-    fn get_zeropage_value(&mut self) -> u8 {
+    fn get_zeropage_value(&mut self) -> (u8, u16) {
         let address = self.next_byte() as u16;
-        self.read(address)
+        (self.read(address), address)
     }
 
-    fn get_zeropage_x_value(&mut self) -> u8 {
+    fn get_zeropage_x_value(&mut self) -> (u8, u16) {
         let address = self.next_byte().wrapping_add(self.x) as u16;
-        self.read(address)
+        (self.read(address), address)
     }
 
-    fn get_absolute_value(&mut self) -> u8 {
+    fn get_zeropage_y_value(&mut self) -> (u8, u16) {
+        let address = self.next_byte().wrapping_add(self.y) as u16;
+        (self.read(address), address)
+    }
+
+    fn get_absolute_value(&mut self) -> (u8, u16) {
         let address = self.next_word();
-        self.read(address)
+        (self.read(address), address)
     }
 
-    fn get_absolute_x_value(&mut self) -> u8 {
+    fn get_absolute_x_value(&mut self) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.x as u16);
-        self.read(address)
+        (self.read(address), address)
     }
 
-    fn get_absolute_y_value(&mut self) -> u8 {
+    fn get_absolute_y_value(&mut self) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.y as u16);
-        self.read(address)
+        (self.read(address), address)
     }
 
-    fn get_indirect_x_value(&mut self) -> u8 {
+    fn get_indirect_x_value(&mut self) -> (u8, u16) {
         let temporary_address = self.next_byte().wrapping_add(self.x);
         let address = self.fetch_word(temporary_address as u16);
-        self.read(address)
+        (self.read(address), address)
     }
 
-    fn get_indirect_y_value(&mut self) -> u8 {
+    fn get_indirect_y_value(&mut self) -> (u8, u16) {
         let zero_page_address = self.next_byte();
         let base_address = self.fetch_word(zero_page_address as u16);
         let address = base_address.wrapping_add(self.y as u16);
-        self.read(address)
+        (self.read(address), address)
     }
 
     // EOR - Exclusive-OR Memory with Accumulator
@@ -227,70 +253,65 @@ impl MyCpu {
     }
 
     fn eor_zeropage(&mut self) {
-        let value = self.get_zeropage_value();
+        let (value, _) = self.get_zeropage_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn eor_zeropage_x(&mut self) {
-        let value = self.get_zeropage_x_value();
+        let (value, _) = self.get_zeropage_x_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn eor_absolute(&mut self) {
-        let value = self.get_absolute_value();
+        let (value, _) = self.get_absolute_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn eor_absolute_x(&mut self) {
-        let value = self.get_absolute_x_value();
+        let (value, _) = self.get_absolute_x_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn eor_absolute_y(&mut self) {
-        let value = self.get_absolute_y_value();
+        let (value, _) = self.get_absolute_y_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn eor_indirect_x(&mut self) {
-        let value = self.get_indirect_x_value();
+        let (value, _) = self.get_indirect_x_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn eor_indirect_y(&mut self) {
-        let value = self.get_indirect_y_value();
+        let (value, _) = self.get_indirect_y_value();
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     // INC - Increment Memory by One
     fn inc_zeropage(&mut self) {
-        let address = self.next_byte() as u16;
-        let value = self.read(address);
+        let (value, address) = self.get_zeropage_value();
         self.write(address, value.wrapping_add(1));
     }
 
     fn inc_zeropage_x(&mut self) {
-        let address = self.next_byte().wrapping_add(self.x) as u16;
-        let value = self.read(address);
+        let (value, address) = self.get_zeropage_x_value();
         self.write(address, value.wrapping_add(1));
     }
 
     fn inc_absolute(&mut self) {
-        let address = self.next_word();
-        let value = self.read(address);
+        let (value, address) = self.get_absolute_value();
         self.write(address, value.wrapping_add(1));
     }
 
     fn inc_absolute_x(&mut self) {
-        let base_address = self.next_word();
-        let address = base_address.wrapping_add(self.x as u16);
-        let value = self.read(address);
+        let (value, address) = self.get_absolute_x_value();
         self.write(address, value.wrapping_add(1));
     }
 
@@ -320,7 +341,13 @@ impl MyCpu {
 
     // JSR - Jump to New Location Saving Return addressess
     fn jsr(&mut self) {
-        todo!()
+        let address = self.next_word();
+        let return_address = self.pc.wrapping_sub(1);
+        let low_byte = (return_address & 0xFF) as u8;
+        let high_byte = (return_address >> 8) as u8;
+        self.stack_push(high_byte);
+        self.stack_push(low_byte);
+        self.pc = address;
     }
 
     // LDA - Load Accumulator with Memory
@@ -331,43 +358,43 @@ impl MyCpu {
     }
 
     fn lda_zeropage(&mut self) {
-        let value = self.get_zeropage_value();
+        let (value, _) = self.get_zeropage_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn lda_zeropage_x(&mut self) {
-        let value = self.get_zeropage_x_value();
+        let (value, _) = self.get_zeropage_x_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn lda_absolute(&mut self) {
-        let value = self.get_absolute_value();
+        let (value, _) = self.get_absolute_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn lda_absolute_x(&mut self) {
-        let value = self.get_absolute_x_value();
+        let (value, _) = self.get_absolute_x_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn lda_absolute_y(&mut self) {
-        let value = self.get_absolute_y_value();
+        let (value, _) = self.get_absolute_y_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn lda_indirect_x(&mut self) {
-        let value = self.get_indirect_x_value();
+        let (value, _) = self.get_indirect_x_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn lda_indirect_y(&mut self) {
-        let value = self.get_indirect_y_value();
+        let (value, _) = self.get_indirect_y_value();
         self.acc = value;
         self.set_zero_and_negative_flags(self.acc);
     }
@@ -380,26 +407,25 @@ impl MyCpu {
     }
 
     fn ldx_zeropage(&mut self) {
-        let value = self.get_zeropage_value();
+        let (value, _) = self.get_zeropage_value();
         self.x = value;
         self.set_zero_and_negative_flags(self.x);
     }
 
     fn ldx_zeropage_y(&mut self) {
-        let address = self.next_byte().wrapping_add(self.y) as u16; // TODO: check this
-        let value = self.read(address);
+        let (value, _) = self.get_zeropage_y_value();
         self.x = value;
         self.set_zero_and_negative_flags(self.x);
     }
 
     fn ldx_absolute(&mut self) {
-        let value = self.get_absolute_value();
+        let (value, _) = self.get_absolute_value();
         self.x = value;
         self.set_zero_and_negative_flags(self.x);
     }
 
     fn ldx_absolute_y(&mut self) {
-        let value = self.get_absolute_y_value();
+        let (value, _) = self.get_absolute_y_value();
         self.x = value;
         self.set_zero_and_negative_flags(self.x);
     }
@@ -412,27 +438,66 @@ impl MyCpu {
     }
 
     fn ldy_zeropage(&mut self) {
-        let value = self.get_zeropage_value();
+        let (value, _) = self.get_zeropage_value();
         self.y = value;
         self.set_zero_and_negative_flags(self.y);
     }
 
     fn ldy_zeropage_x(&mut self) {
-        let value = self.get_zeropage_x_value();
+        let (value, _) = self.get_zeropage_x_value();
         self.y = value;
         self.set_zero_and_negative_flags(self.y);
     }
 
     fn ldy_absolute(&mut self) {
-        let value = self.get_absolute_value();
+        let (value, _) = self.get_absolute_value();
         self.y = value;
         self.set_zero_and_negative_flags(self.y);
     }
 
     fn ldy_absolute_x(&mut self) {
-        let value = self.get_absolute_x_value();
+        let (value, _) = self.get_absolute_x_value();
         self.y = value;
         self.set_zero_and_negative_flags(self.y);
+    }
+
+    // LSR - Shift One Bit Right (Memory or Accumulator)
+    fn lsr_accumulator(&mut self) {
+        self.set_flag(FLAG_CARRY, self.acc & 0x01 != 0);
+        self.acc >>= 1;
+        self.set_zero_and_negative_flags(self.acc);
+    }
+
+    fn lsr_zeropage(&mut self) {
+        let (mut value, address) = self.get_zeropage_value();
+        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
+        value >>= 1;
+        self.write(address, value);
+        self.set_zero_and_negative_flags(value);
+    }
+
+    fn lsr_zeropage_x(&mut self) {
+        let (mut value, address) = self.get_zeropage_x_value();
+        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
+        value >>= 1;
+        self.write(address, value);
+        self.set_zero_and_negative_flags(value);
+    }
+
+    fn lsr_absolute(&mut self) {
+        let (mut value, address) = self.get_absolute_value();
+        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
+        value >>= 1;
+        self.write(address, value);
+        self.set_zero_and_negative_flags(value);
+    }
+
+    fn lsr_absolute_x(&mut self) {
+        let (mut value, address) = self.get_absolute_x_value();
+        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
+        value >>= 1;
+        self.write(address, value);
+        self.set_zero_and_negative_flags(value);
     }
 
     // ORA - OR Memory with Accumulator
@@ -443,45 +508,57 @@ impl MyCpu {
     }
 
     fn ora_zeropage(&mut self) {
-        let value = self.get_zeropage_value();
+        let (value, _) = self.get_zeropage_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn ora_zeropage_x(&mut self) {
-        let value = self.get_zeropage_x_value();
+        let (value, _) = self.get_zeropage_x_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn ora_absolute(&mut self) {
-        let value = self.get_absolute_value();
+        let (value, _) = self.get_absolute_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn ora_absolute_x(&mut self) {
-        let value = self.get_absolute_x_value();
+        let (value, _) = self.get_absolute_x_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn ora_absolute_y(&mut self) {
-        let value = self.get_absolute_y_value();
+        let (value, _) = self.get_absolute_y_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn ora_indirect_x(&mut self) {
-        let value = self.get_indirect_x_value();
+        let (value, _) = self.get_indirect_x_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
     }
 
     fn ora_indirect_y(&mut self) {
-        let value = self.get_indirect_y_value();
+        let (value, _) = self.get_indirect_y_value();
         self.acc |= value;
         self.set_zero_and_negative_flags(self.acc);
+    }
+
+    // PHA - Push Accumulator on Stack
+    fn pha(&mut self) {
+        self.stack_push(self.acc);
+        self.set_zero_and_negative_flags(self.acc);
+    }
+
+    // PHP - Push Processor Status on Stack
+    fn php(&mut self) {
+        self.stack_push(self.sr);
+        self.set_zero_and_negative_flags(self.sr);
     }
 }
 
@@ -612,6 +689,22 @@ impl Cpu for MyCpu {
             OPCODE_LDY_ABSX => {
                 self.ldy_absolute_x();
             }
+            // LSR - Shift One Bit Right (Memory or Accumulator)
+            OPCODE_LSR => {
+                self.lsr_accumulator();
+            }
+            OPCODE_LSR_ZP => {
+                self.lsr_zeropage();
+            }
+            OPCODE_LSR_ZPX => {
+                self.lsr_zeropage_x();
+            }
+            OPCODE_LSR_ABS => {
+                self.lsr_absolute();
+            }
+            OPCODE_LSR_ABSX => {
+                self.lsr_absolute_x();
+            }
             // NOP - No Operation
             OPCODE_NOP => {}
             // ORA - OR Memory with Accumulator
@@ -639,22 +732,15 @@ impl Cpu for MyCpu {
             OPCODE_ORA_INDY => {
                 self.ora_indirect_y();
             }
-            
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            // PHA - Push Accumulator on Stack
+            OPCODE_PHA => {
+                self.pha();
+            }
+            // PHP - Push Processor Status on Stack
+            OPCODE_PHP => {
+                self.php();
+            }
+            // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };
 
