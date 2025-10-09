@@ -6,7 +6,7 @@ use crate::cpu::flags::{
 use super::flags::FLAG_CARRY;
 use super::MyCpu;
 impl MyCpu {
-    fn read(&self, address: u16) -> u8 {
+    pub fn read(&self, address: u16) -> u8 {
         // TODO: this is just a simple implementation
         if address < 0x2000 {
             self.memory[(address & 0x7FF) as usize]
@@ -15,7 +15,7 @@ impl MyCpu {
         }
     }
 
-    fn write(&mut self, address: u16, data: u8) {
+    pub fn write(&mut self, address: u16, data: u8) {
         // TODO: this is just a simple implementation
         if address < 0x2000 {
             self.memory[(address & 0x7FF) as usize] = data;
@@ -221,227 +221,125 @@ impl MyCpu {
         self.pc = address;
     }
 
-    // JSR - Jump to New Location Saving Return addressess
+    // Helper methods for Read-Modify-Write instructions
+    pub fn get_zeropage_address(&mut self, offset: u8) -> u16 {
+        self.next_byte().wrapping_add(offset) as u16
+    }
+
+    pub fn get_absolute_address(&mut self, offset: u8) -> u16 {
+        self.next_word().wrapping_add(offset as u16)
+    }
+
+    // JSR - Jump to Subroutine
     pub fn jsr(&mut self) {
-        let address = self.next_word();
+        let target_address = self.next_word();
         let return_address = self.pc.wrapping_sub(1);
-        let low_byte = (return_address & 0xFF) as u8;
-        let high_byte = (return_address >> 8) as u8;
-        self.stack_push(high_byte);
-        self.stack_push(low_byte);
-        self.pc = address;
+        // Push high byte, then low byte
+        self.stack_push((return_address >> 8) as u8);
+        self.stack_push(return_address as u8);
+        self.pc = target_address;
     }
 
-    // LDA - Load Accumulator with Memory
-    pub fn lda_immediate(&mut self) {
-        let value = self.get_immediate_value();
+    // LDA - Load Accumulator
+    pub fn lda(&mut self, value: u8) {
         self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_zeropage(&mut self) {
-        let (value, _) = self.get_zeropage_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_zeropage_x(&mut self) {
-        let (value, _) = self.get_zeropage_x_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_absolute(&mut self) {
-        let (value, _) = self.get_absolute_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_absolute_x(&mut self) {
-        let (value, _) = self.get_absolute_x_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_absolute_y(&mut self) {
-        let (value, _) = self.get_absolute_y_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_indirect_x(&mut self) {
-        let (value, _) = self.get_indirect_x_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lda_indirect_y(&mut self) {
-        let (value, _) = self.get_indirect_y_value();
-        self.acc = value;
-        self.set_zero_and_negative_flags(self.acc);
+        self.set_flag(FLAG_ZERO, self.acc == 0);
+        self.set_flag(FLAG_NEGATIVE, (self.acc & 0x80) != 0);
     }
 
     // LDX - Load X Register
-    pub fn ldx_immediate(&mut self) {
-        let value = self.get_immediate_value();
+    pub fn ldx(&mut self, value: u8) {
         self.x = value;
-        self.set_zero_and_negative_flags(self.x);
-    }
-
-    pub fn ldx_zeropage(&mut self) {
-        let (value, _) = self.get_zeropage_value();
-        self.x = value;
-        self.set_zero_and_negative_flags(self.x);
-    }
-
-    pub fn ldx_zeropage_y(&mut self) {
-        let (value, _) = self.get_zeropage_y_value();
-        self.x = value;
-        self.set_zero_and_negative_flags(self.x);
-    }
-
-    pub fn ldx_absolute(&mut self) {
-        let (value, _) = self.get_absolute_value();
-        self.x = value;
-        self.set_zero_and_negative_flags(self.x);
-    }
-
-    pub fn ldx_absolute_y(&mut self) {
-        let (value, _) = self.get_absolute_y_value();
-        self.x = value;
-        self.set_zero_and_negative_flags(self.x);
+        self.set_flag(FLAG_ZERO, self.x == 0);
+        self.set_flag(FLAG_NEGATIVE, (self.x & 0x80) != 0);
     }
 
     // LDY - Load Y Register
-    pub fn ldy_immediate(&mut self) {
-        let value = self.get_immediate_value();
+    pub fn ldy(&mut self, value: u8) {
         self.y = value;
-        self.set_zero_and_negative_flags(self.y);
+        self.set_flag(FLAG_ZERO, self.y == 0);
+        self.set_flag(FLAG_NEGATIVE, (self.y & 0x80) != 0);
     }
 
-    pub fn ldy_zeropage(&mut self) {
-        let (value, _) = self.get_zeropage_value();
-        self.y = value;
-        self.set_zero_and_negative_flags(self.y);
+    // LSR - Logical Shift Right
+    pub fn lsr(&mut self, value: u8) -> u8 {
+        self.set_flag(FLAG_CARRY, (value & 0x01) != 0);
+        let result = value >> 1;
+        self.set_flag(FLAG_ZERO, result == 0);
+        self.set_flag(FLAG_NEGATIVE, false); // Bit 7 is always 0
+        result
     }
 
-    pub fn ldy_zeropage_x(&mut self) {
-        let (value, _) = self.get_zeropage_x_value();
-        self.y = value;
-        self.set_zero_and_negative_flags(self.y);
-    }
-
-    pub fn ldy_absolute(&mut self) {
-        let (value, _) = self.get_absolute_value();
-        self.y = value;
-        self.set_zero_and_negative_flags(self.y);
-    }
-
-    pub fn ldy_absolute_x(&mut self) {
-        let (value, _) = self.get_absolute_x_value();
-        self.y = value;
-        self.set_zero_and_negative_flags(self.y);
-    }
-
-    // LSR - Shift One Bit Right (Memory or Accumulator)
-    pub fn lsr_accumulator(&mut self) {
-        self.set_flag(FLAG_CARRY, self.acc & 0x01 != 0);
-        self.acc >>= 1;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn lsr_zeropage(&mut self) {
-        let (mut value, address) = self.get_zeropage_value();
-        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
-        value >>= 1;
-        self.write(address, value);
-        self.set_zero_and_negative_flags(value);
-    }
-
-    pub fn lsr_zeropage_x(&mut self) {
-        let (mut value, address) = self.get_zeropage_x_value();
-        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
-        value >>= 1;
-        self.write(address, value);
-        self.set_zero_and_negative_flags(value);
-    }
-
-    pub fn lsr_absolute(&mut self) {
-        let (mut value, address) = self.get_absolute_value();
-        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
-        value >>= 1;
-        self.write(address, value);
-        self.set_zero_and_negative_flags(value);
-    }
-
-    pub fn lsr_absolute_x(&mut self) {
-        let (mut value, address) = self.get_absolute_x_value();
-        self.set_flag(FLAG_CARRY, value & 0x01 != 0);
-        value >>= 1;
-        self.write(address, value);
-        self.set_zero_and_negative_flags(value);
-    }
-
-    // ORA - OR Memory with Accumulator
-    pub fn ora_immediate(&mut self) {
-        let value = self.get_immediate_value();
+    // ORA - Bitwise OR with Accumulator
+    pub fn ora(&mut self, value: u8) {
         self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
+        self.set_flag(FLAG_ZERO, self.acc == 0);
+        self.set_flag(FLAG_NEGATIVE, (self.acc & 0x80) != 0);
     }
 
-    pub fn ora_zeropage(&mut self) {
-        let (value, _) = self.get_zeropage_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn ora_zeropage_x(&mut self) {
-        let (value, _) = self.get_zeropage_x_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn ora_absolute(&mut self) {
-        let (value, _) = self.get_absolute_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn ora_absolute_x(&mut self) {
-        let (value, _) = self.get_absolute_x_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn ora_absolute_y(&mut self) {
-        let (value, _) = self.get_absolute_y_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn ora_indirect_x(&mut self) {
-        let (value, _) = self.get_indirect_x_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    pub fn ora_indirect_y(&mut self) {
-        let (value, _) = self.get_indirect_y_value();
-        self.acc |= value;
-        self.set_zero_and_negative_flags(self.acc);
-    }
-
-    // PHA - Push Accumulator on Stack
+    // PHA - Push Accumulator
     pub fn pha(&mut self) {
         self.stack_push(self.acc);
-        self.set_zero_and_negative_flags(self.acc);
     }
 
-    // PHP - Push Processor Status on Stack
+    // PHP - Push Processor Status
     pub fn php(&mut self) {
-        self.stack_push(self.sr);
-        self.set_zero_and_negative_flags(self.sr);
+        // Break and Unused flags are set when pushed
+        self.stack_push(self.sr | FLAG_BREAK_COMMAND | FLAG_UNUSED);
     }
+
+    // PLA - Pull Accumulator
+    pub fn pla(&mut self) {
+        self.acc = self.stack_pull();
+        self.set_flag(FLAG_ZERO, self.acc == 0);
+        self.set_flag(FLAG_NEGATIVE, (self.acc & 0x80) != 0);
+    }
+
+    // PLP - Pull Processor Status
+    pub fn plp(&mut self) {
+        self.sr = self.stack_pull();
+        // Break and Unused flags are ignored
+        self.set_flag(FLAG_BREAK_COMMAND, false);
+        self.set_flag(FLAG_UNUSED, false);
+    }
+
+    // ROL - Rotate Left
+    pub fn rol(&mut self, value: u8) -> u8 {
+        let old_carry = self.has_flag(FLAG_CARRY);
+        self.set_flag(FLAG_CARRY, (value & 0x80) != 0);
+        let mut result = value << 1;
+        if old_carry {
+            result |= 0x01;
+        }
+        self.set_flag(FLAG_ZERO, result == 0);
+        self.set_flag(FLAG_NEGATIVE, (result & 0x80) != 0);
+        result
+    }
+
+    // ROR - Rotate Right
+    pub fn ror(&mut self, value: u8) -> u8 {
+        let old_carry = self.has_flag(FLAG_CARRY);
+        self.set_flag(FLAG_CARRY, (value & 0x01) != 0);
+        let mut result = value >> 1;
+        if old_carry {
+            result |= 0x80;
+        }
+        self.set_flag(FLAG_ZERO, result == 0);
+        self.set_flag(FLAG_NEGATIVE, (result & 0x80) != 0);
+        result
+    }
+
+    // RTI - Return from Interrupt
+    pub fn rti(&mut self) {
+        self.sr = self.stack_pull();
+        self.set_flag(FLAG_BREAK_COMMAND, false);
+        self.set_flag(FLAG_UNUSED, false);
+        // Pull PC (low, then high)
+        let pcl = self.stack_pull() as u16;
+        let pch = self.stack_pull() as u16;
+        self.pc = (pch << 8) | pcl;
+    }
+
     /// Return from Subroutine Instruction - Opcode 0x60 | Addressing Mode - Implied | Bytes - 1 | Cycles - 6
     /// Pull the address from stack and assign to pc.
     pub fn rts(&mut self) {

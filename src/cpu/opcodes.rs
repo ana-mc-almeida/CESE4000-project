@@ -23,62 +23,6 @@ pub const OPCODE_INY: u8 = 0xC8; // Implied
 pub const OPCODE_JMP_ABS: u8 = 0x4C; // Absolute
 pub const OPCODE_JMP_IND: u8 = 0x6C; // Indirect
 
-// JSR - Jump to New Location Saving Return addressess
-pub const OPCODE_JSR: u8 = 0x20; // Absolute
-
-// LDA - Load Accumulator with Memory
-pub const OPCODE_LDA_IMM: u8 = 0xA9; // Immediate
-pub const OPCODE_LDA_ZP: u8 = 0xA5; // Zero Page
-pub const OPCODE_LDA_ZPX: u8 = 0xB5; // Zero Page, X
-pub const OPCODE_LDA_ABS: u8 = 0xAD; // Absolute
-pub const OPCODE_LDA_ABSX: u8 = 0xBD; // Absolute, X
-pub const OPCODE_LDA_ABSY: u8 = 0xB9; // Absolute, Y
-pub const OPCODE_LDA_INDX: u8 = 0xA1; // (Indirect, X)
-pub const OPCODE_LDA_INDY: u8 = 0xB1; // (Indirect), Y
-
-// LDX - Load X Register
-pub const OPCODE_LDX_IMM: u8 = 0xA2; // Immediate
-pub const OPCODE_LDX_ZP: u8 = 0xA6; // Zero Page
-pub const OPCODE_LDX_ZPY: u8 = 0xB6; // Zero Page, Y
-pub const OPCODE_LDX_ABS: u8 = 0xAE; // Absolute
-pub const OPCODE_LDX_ABSY: u8 = 0xBE; // Absolute, Y
-
-// LDY - Load Y Register
-pub const OPCODE_LDY_IMM: u8 = 0xA0; // Immediate
-pub const OPCODE_LDY_ZP: u8 = 0xA4; // Zero Page
-pub const OPCODE_LDY_ZPX: u8 = 0xB4; // Zero Page, X
-pub const OPCODE_LDY_ABS: u8 = 0xAC; // Absolute
-pub const OPCODE_LDY_ABSX: u8 = 0xBC; // Absolute, X
-
-// LSR - Shift One Bit Right (Memory or Accumulator)
-pub const OPCODE_LSR: u8 = 0x4A; // Accumulator
-pub const OPCODE_LSR_ZP: u8 = 0x46; // Zero Page
-pub const OPCODE_LSR_ZPX: u8 = 0x56; // Zero Page, X
-pub const OPCODE_LSR_ABS: u8 = 0x4E; // Absolute
-pub const OPCODE_LSR_ABSX: u8 = 0x5E; // Absolute, X
-
-// NOP - No Operation
-pub const OPCODE_NOP: u8 = 0xEA; // Implied
-
-// ORA - OR Memory with Accumulator
-pub const OPCODE_ORA_IMM: u8 = 0x09; // Immediate
-pub const OPCODE_ORA_ZP: u8 = 0x05; // Zero Page
-pub const OPCODE_ORA_ZPX: u8 = 0x15; // Zero Page, X
-pub const OPCODE_ORA_ABS: u8 = 0x0D; // Absolute
-pub const OPCODE_ORA_ABSX: u8 = 0x1D; // Absolute, X
-pub const OPCODE_ORA_ABSY: u8 = 0x19; // Absolute, Y
-pub const OPCODE_ORA_INDX: u8 = 0x01; // (Indirect, X)
-pub const OPCODE_ORA_INDY: u8 = 0x11; // (Indirect), Y
-
-// PHA - Push Accumulator on Stack
-pub const OPCODE_PHA: u8 = 0x48; // Implied
-
-// PHP - Push Processor Status on Stack
-pub const OPCODE_PHP: u8 = 0x08; // Implied
-
-// RTS - Return from Subroutine
-pub const OPCODE_RTS: u8 = 0x60; // Implied
-
 //Set Carry Flag
 pub const OPCODE_SEC: u8 = 0x38; // Implied
                                  //Set Decimal Flag
@@ -183,3 +127,73 @@ pub const OPCODE_BVS_RELATIVE: u8 = 0x70;
 
 // CLC - Clear Carry Flag
 pub const OPCODE_CLC_IMPLIED: u8 = 0x18;
+
+// JSR
+pub const OPCODE_JSR_ABSOLUTE: u8 = 0x20;
+
+// LDA
+pub const OPCODE_LDA_IMMEDIATE: u8 = 0xA9;
+pub const OPCODE_LDA_ZEROPAGE: u8 = 0xA5;
+pub const OPCODE_LDA_ZEROPAGE_X: u8 = 0xB5;
+pub const OPCODE_LDA_ABSOLUTE: u8 = 0xAD;
+pub const OPCODE_LDA_ABSOLUTE_X: u8 = 0xBD;
+pub const OPCODE_LDA_ABSOLUTE_Y: u8 = 0xB9;
+pub const OPCODE_LDA_INDIRECT_X: u8 = 0xA1;
+pub const OPCODE_LDA_INDIRECT_Y: u8 = 0xB1;
+
+// LDX
+pub const OPCODE_LDX_IMMEDIATE: u8 = 0xA2;
+pub const OPCODE_LDX_ZEROPAGE: u8 = 0xA6;
+pub const OPCODE_LDX_ZEROPAGE_Y: u8 = 0xB6;
+pub const OPCODE_LDX_ABSOLUTE: u8 = 0xAE;
+pub const OPCODE_LDX_ABSOLUTE_Y: u8 = 0xBE;
+
+// LDY
+pub const OPCODE_LDY_IMMEDIATE: u8 = 0xA0;
+pub const OPCODE_LDY_ZEROPAGE: u8 = 0xA4;
+pub const OPCODE_LDY_ZEROPAGE_X: u8 = 0xB4;
+pub const OPCODE_LDY_ABSOLUTE: u8 = 0xAC;
+pub const OPCODE_LDY_ABSOLUTE_X: u8 = 0xBC;
+
+// LSR
+pub const OPCODE_LSR_ACCUMULATOR: u8 = 0x4A;
+pub const OPCODE_LSR_ZEROPAGE: u8 = 0x46;
+pub const OPCODE_LSR_ZEROPAGE_X: u8 = 0x56;
+pub const OPCODE_LSR_ABSOLUTE: u8 = 0x4E;
+pub const OPCODE_LSR_ABSOLUTE_X: u8 = 0x5E;
+
+// NOP
+pub const OPCODE_NOP: u8 = 0xEA;
+
+// ORA
+pub const OPCODE_ORA_IMMEDIATE: u8 = 0x09;
+pub const OPCODE_ORA_ZEROPAGE: u8 = 0x05;
+pub const OPCODE_ORA_ZEROPAGE_X: u8 = 0x15;
+pub const OPCODE_ORA_ABSOLUTE: u8 = 0x0D;
+pub const OPCODE_ORA_ABSOLUTE_X: u8 = 0x1D;
+pub const OPCODE_ORA_ABSOLUTE_Y: u8 = 0x19;
+pub const OPCODE_ORA_INDIRECT_X: u8 = 0x01;
+pub const OPCODE_ORA_INDIRECT_Y: u8 = 0x11;
+
+// STACK (PHA, PHP, PLA, PLP)
+pub const OPCODE_PHA: u8 = 0x48;
+pub const OPCODE_PHP: u8 = 0x08;
+pub const OPCODE_PLA: u8 = 0x68;
+pub const OPCODE_PLP: u8 = 0x28;
+
+// ROL
+pub const OPCODE_ROL_ACCUMULATOR: u8 = 0x2A;
+pub const OPCODE_ROL_ZEROPAGE: u8 = 0x26;
+pub const OPCODE_ROL_ZEROPAGE_X: u8 = 0x36;
+pub const OPCODE_ROL_ABSOLUTE: u8 = 0x2E;
+pub const OPCODE_ROL_ABSOLUTE_X: u8 = 0x3E;
+
+// ROR
+pub const OPCODE_ROR_ACCUMULATOR: u8 = 0x6A;
+pub const OPCODE_ROR_ZEROPAGE: u8 = 0x66;
+pub const OPCODE_ROR_ZEROPAGE_X: u8 = 0x76;
+pub const OPCODE_ROR_ABSOLUTE: u8 = 0x6E;
+pub const OPCODE_ROR_ABSOLUTE_X: u8 = 0x7E;
+
+// RTI
+pub const OPCODE_RTI: u8 = 0x40;
