@@ -152,3 +152,6 @@ pub const OPCODE_ASL_ABSOLUTE_X: u8 = 0x1E;
 
 // BCC - Branch on Carry Clear
 pub const OPCODE_BCC_RELATIVE: u8 = 0x90;
+
+// BCS - Branch on Carry Set
+pub const OPCODE_BCS_RELATIVE: u8 = 0xB0;
