@@ -18,7 +18,9 @@ pub struct MyCpu {
     sr: u8,  // status register - flags
     sp: u8,  // stack pointer
     // Memory
-    memory: [u8; 10240], // 10KB
+    memory: [u8; 0x10000], // 10KB
+    //Cycle count
+    cycles: u32,
 }
 
 impl Default for MyCpu {
@@ -30,7 +32,8 @@ impl Default for MyCpu {
             y: Default::default(),
             sr: Default::default(),
             sp: Default::default(),
-            memory: [0; 10240],
+            memory: [0; 0x10000],
+            cycles: Default::default(),
         }
     }
 }
@@ -207,6 +210,37 @@ impl Cpu for MyCpu {
             OPCODE_PHP => {
                 self.php();
             }
+            OPCODE_RTS => self.rts(),
+            OPCODE_SEC => self.sec(),
+            OPCODE_SED => self.sed(),
+            OPCODE_SEI => self.sei(),
+            OPCODE_TAX => self.tax(),
+            OPCODE_TAY => self.tay(),
+            OPCODE_TSX => self.tsx(),
+            OPCODE_TXA => self.txa(),
+            OPCODE_TXS => self.txs(),
+            OPCODE_TYA => self.tya(),
+            OPCODE_STX_ZP => self.stx_zeropage(),
+            OPCODE_STX_ZPY => self.stx_zeropage_yindexed(),
+            OPCODE_STX_ABS => self.stx_absolute(),
+            OPCODE_STY_ZP => self.sty_zeropage(),
+            OPCODE_STY_ZPX => self.sty_zeropage_xindexed(),
+            OPCODE_STY_ABS => self.sty_absolute(),
+            OPCODE_STA_ZP => self.sta_zeropage(),
+            OPCODE_STA_ZPX => self.sta_zeropage_xindexed(),
+            OPCODE_STA_ABS => self.sta_absolute(),
+            OPCODE_STA_ABSX => self.sta_absolute_xindexed(),
+            OPCODE_STA_ABSY => self.sta_absolute_yindexed(),
+            OPCODE_STA_INDX => self.sta_indirect_x(),
+            OPCODE_STA_INDY => self.sta_indirect_y(),
+            OPCODE_SBC_IMM => self.sbc_immediate(),
+            OPCODE_SBC_ZP => self.sbc_zeropage(),
+            OPCODE_SBC_ZPX => self.sbc_zeropage_xindexed(),
+            OPCODE_SBC_ABS => self.sbc_absolute(),
+            OPCODE_SBC_ABSX => self.sbc_absolute_xindexed(),
+            OPCODE_SBC_ABSY => self.sbc_absolute_yindexed(),
+            OPCODE_SBC_INDX => self.sbc_indirect_x(),
+            OPCODE_SBC_INDY => self.sbc_indirect_y(),
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };
