@@ -171,3 +171,6 @@ pub const OPCODE_BNE_RELATIVE: u8 = 0xD0;
 
 // BPL - Branch on Result Plus
 pub const OPCODE_BPL_RELATIVE: u8 = 0x10;
+
+// BRK - Force Break
+pub const OPCODE_BRK_IMPLIED: u8 = 0x00;

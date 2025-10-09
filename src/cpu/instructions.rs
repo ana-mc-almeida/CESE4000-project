@@ -1,5 +1,5 @@
 use crate::cpu::flags::{
-    FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW, FLAG_ZERO,
+    FLAG_BREAK_COMMAND, FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW, FLAG_UNUSED, FLAG_ZERO
 };
 
 use super::flags::FLAG_CARRY;
@@ -813,5 +813,32 @@ impl MyCpu {
     pub fn blp(&mut self) {
         let is_result_negative = self.has_flag(FLAG_NEGATIVE);
         self.branch_if_relative(!is_result_negative);
+    }
+
+    /// BRK - Force Break
+    /// BRK initiates a software interrupt similar to a hardware
+    /// interrupt (IRQ). The return address pushed to the stack is
+    /// PC+2, providing an extra byte of spacing for a break mark
+    /// (identifying a reason for the break.)
+    /// The status register will be pushed to the stack with the break
+    /// flag set to 1. However, when retrieved during RTI or by a PLP
+    /// instruction, the break flag will be ignored.
+    /// The interrupt disable flag is not set automatically.
+    pub fn brk(&mut self) {
+        self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+        
+        // Pushing pc to stack
+        let low_byte = (self.pc + 2 & 0xFF) as u8;
+        let high_byte = ((self.pc + 2 >> 8) & 0xFF) as u8;
+        self.stack_push(high_byte);
+        self.stack_push(low_byte);
+
+        // Pushing sr to stack
+        let sr_with_break = self.sr | FLAG_BREAK_COMMAND;
+        self.stack_push(sr_with_break);
+
+        // Setting pc to the IRQ vector address
+        self.pc = self.fetch_word(0xFFFE);
+        self.cycles += 7;
     }
 }
