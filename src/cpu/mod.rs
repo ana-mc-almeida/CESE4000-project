@@ -241,6 +241,136 @@ impl Cpu for MyCpu {
             OPCODE_SBC_ABSY => self.sbc_absolute_yindexed(),
             OPCODE_SBC_INDX => self.sbc_indirect_x(),
             OPCODE_SBC_INDY => self.sbc_indirect_y(),
+
+            // ADC
+            OPCODE_ADC_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_ZEROPAGE_X => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_ABSOLUTE_X => {
+                let (value, _) = self.get_absolute_x_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_ABSOLUTE_Y => {
+                let (value, _) = self.get_absolute_y_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_INDIRECT_X => {
+                let (value, _) = self.get_indirect_x_value();
+                self.adc(value);
+            }
+            OPCODE_ADC_INDIRECT_Y => {
+                let (value, _) = self.get_indirect_y_value();
+                self.adc(value);
+            }
+
+            // AND
+            OPCODE_AND_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.and(value);
+            }
+            OPCODE_AND_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.and(value);
+            }
+            OPCODE_AND_ZEROPAGE_X => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.and(value);
+            }
+            OPCODE_AND_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.and(value);
+            }
+            OPCODE_AND_ABSOLUTE_X => {
+                let (value, _) = self.get_absolute_x_value();
+                self.and(value);
+            }
+            OPCODE_AND_ABSOLUTE_Y => {
+                let (value, _) = self.get_absolute_y_value();
+                self.and(value);
+            }
+            OPCODE_AND_INDIRECT_X => {
+                let (value, _) = self.get_indirect_x_value();
+                self.and(value);
+            }
+            OPCODE_AND_INDIRECT_Y => {
+                let (value, _) = self.get_indirect_y_value();
+                self.and(value);
+            }
+
+            // ASL
+            OPCODE_ASL_ACCUMULATOR => self.asl_accumulator(),
+            OPCODE_ASL_ZEROPAGE => {
+                let (value, addr) = self.get_zeropage_value();
+                self.asl_memory(value, addr, 5);
+            }
+            OPCODE_ASL_ZEROPAGE_X => {
+                let (value, addr) = self.get_zeropage_x_value();
+                self.asl_memory(value, addr, 6);
+            }
+            OPCODE_ASL_ABSOLUTE => {
+                let (value, addr) = self.get_absolute_value();
+                self.asl_memory(value, addr, 6);
+            }
+            OPCODE_ASL_ABSOLUTE_X => {
+                let (value, addr) = self.get_absolute_x_value();
+                self.asl_memory(value, addr, 7);
+            }
+
+            // BCC
+            OPCODE_BCC_RELATIVE => self.bcc(),
+
+            // BCS
+            OPCODE_BCS_RELATIVE => self.bcs(),
+
+            // BEQ
+            OPCODE_BEQ_RELATIVE => self.beq(),
+
+            // BIT
+            OPCODE_BIT_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.bit(value);
+                self.cycles += 3;
+            }
+            OPCODE_BIT_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.bit(value);
+                self.cycles += 4;
+            }
+
+            // BMI
+            OPCODE_BMI_RELATIVE => self.bmi(),
+
+            // BNE
+            OPCODE_BNE_RELATIVE => self.bne(),
+
+            // BPL
+            OPCODE_BPL_RELATIVE => self.blp(),
+
+            // BRK
+            OPCODE_BRK_IMPLIED => self.brk(),
+
+            // BVC
+            OPCODE_BVC_RELATIVE => self.bvc(),
+
+            // BVS
+            OPCODE_BVS_RELATIVE => self.bvs(),
+
+            // CLC
+            OPCODE_CLC_IMPLIED => self.clc(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

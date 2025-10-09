@@ -122,3 +122,64 @@ pub const OPCODE_SBC_ABSX: u8 = 0xFD; //absolute X indexed
 pub const OPCODE_SBC_ABSY: u8 = 0xF9; //absolute y indexed
 pub const OPCODE_SBC_INDX: u8 = 0xE1; //indirect X
 pub const OPCODE_SBC_INDY: u8 = 0xF1; //indirect Y
+
+// ADC - Add with Carry
+pub const OPCODE_ADC_IMMEDIATE: u8 = 0x69;
+pub const OPCODE_ADC_ZEROPAGE: u8 = 0x65;
+pub const OPCODE_ADC_ZEROPAGE_X: u8 = 0x75;
+pub const OPCODE_ADC_ABSOLUTE: u8 = 0x6D;
+pub const OPCODE_ADC_ABSOLUTE_X: u8 = 0x7D;
+pub const OPCODE_ADC_ABSOLUTE_Y: u8 = 0x79;
+pub const OPCODE_ADC_INDIRECT_X: u8 = 0x61;
+pub const OPCODE_ADC_INDIRECT_Y: u8 = 0x71;
+
+// AND - AND Memory with Accumulator
+pub const OPCODE_AND_IMMEDIATE: u8 = 0x29;
+pub const OPCODE_AND_ZEROPAGE: u8 = 0x25;
+pub const OPCODE_AND_ZEROPAGE_X: u8 = 0x35;
+pub const OPCODE_AND_ABSOLUTE: u8 = 0x2D;
+pub const OPCODE_AND_ABSOLUTE_X: u8 = 0x3D;
+pub const OPCODE_AND_ABSOLUTE_Y: u8 = 0x39;
+pub const OPCODE_AND_INDIRECT_X: u8 = 0x21;
+pub const OPCODE_AND_INDIRECT_Y: u8 = 0x31;
+
+// ASL - Shift Left One Bit (Memory or Accumulator)
+pub const OPCODE_ASL_ACCUMULATOR: u8 = 0x0A;
+pub const OPCODE_ASL_ZEROPAGE: u8 = 0x06;
+pub const OPCODE_ASL_ZEROPAGE_X: u8 = 0x16;
+pub const OPCODE_ASL_ABSOLUTE: u8 = 0x0E;
+pub const OPCODE_ASL_ABSOLUTE_X: u8 = 0x1E;
+
+// BCC - Branch on Carry Clear
+pub const OPCODE_BCC_RELATIVE: u8 = 0x90;
+
+// BCS - Branch on Carry Set
+pub const OPCODE_BCS_RELATIVE: u8 = 0xB0;
+
+// BEQ - Branch on Result Zero
+pub const OPCODE_BEQ_RELATIVE: u8 = 0xF0;
+
+// BIT - Test Bits in Memory with Accumulator
+pub const OPCODE_BIT_ZEROPAGE: u8 = 0x24;
+pub const OPCODE_BIT_ABSOLUTE: u8 = 0x2C;
+
+// BMI - Branch on Result Minus
+pub const OPCODE_BMI_RELATIVE: u8 = 0x30;
+
+// BNE - Branch on Result not Zero
+pub const OPCODE_BNE_RELATIVE: u8 = 0xD0;
+
+// BPL - Branch on Result Plus
+pub const OPCODE_BPL_RELATIVE: u8 = 0x10;
+
+// BRK - Force Break
+pub const OPCODE_BRK_IMPLIED: u8 = 0x00;
+
+// BVC - Branch on Overflow Clear
+pub const OPCODE_BVC_RELATIVE: u8 = 0x50;
+
+// BVS - Branch on Overflow Set
+pub const OPCODE_BVS_RELATIVE: u8 = 0x70;
+
+// CLC - Clear Carry Flag
+pub const OPCODE_CLC_IMPLIED: u8 = 0x18;

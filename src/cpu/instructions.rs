@@ -1,4 +1,7 @@
-use crate::cpu::flags::{FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_OVERFLOW};
+use crate::cpu::flags::{
+    FLAG_BREAK_COMMAND, FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW,
+    FLAG_UNUSED, FLAG_ZERO,
+};
 
 use super::flags::FLAG_CARRY;
 use super::MyCpu;
@@ -39,6 +42,18 @@ impl MyCpu {
         word
     }
 
+    fn branch_if_relative(&mut self, should_branch: bool) {
+        let relative_offset = self.next_byte();
+        self.cycles += 2;
+
+        if should_branch {
+            self.cycles += 1;
+            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
+        } else {
+            self.cycles += 2;
+        }
+    }
+
     ///Stack Page  0x100 - 0x1FF
     ///SP default value is 0xFF and with every pull/pop it is incremented.
     ///First increment the SP to point to the last used memory and then read the value at address 0x100+SP
@@ -63,49 +78,49 @@ impl MyCpu {
     // Instruction implementations
 
     // Addressing mode value getters
-    fn get_immediate_value(&mut self) -> u8 {
+    pub fn get_immediate_value(&mut self) -> u8 {
         self.next_byte()
     }
 
-    fn get_zeropage_value(&mut self) -> (u8, u16) {
+    pub fn get_zeropage_value(&mut self) -> (u8, u16) {
         let address = self.next_byte() as u16;
         (self.read(address), address)
     }
 
-    fn get_zeropage_x_value(&mut self) -> (u8, u16) {
+    pub fn get_zeropage_x_value(&mut self) -> (u8, u16) {
         let address = self.next_byte().wrapping_add(self.x) as u16;
         (self.read(address), address)
     }
 
-    fn get_zeropage_y_value(&mut self) -> (u8, u16) {
+    pub fn get_zeropage_y_value(&mut self) -> (u8, u16) {
         let address = self.next_byte().wrapping_add(self.y) as u16;
         (self.read(address), address)
     }
 
-    fn get_absolute_value(&mut self) -> (u8, u16) {
+    pub fn get_absolute_value(&mut self) -> (u8, u16) {
         let address = self.next_word();
         (self.read(address), address)
     }
 
-    fn get_absolute_x_value(&mut self) -> (u8, u16) {
+    pub fn get_absolute_x_value(&mut self) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.x as u16);
         (self.read(address), address)
     }
 
-    fn get_absolute_y_value(&mut self) -> (u8, u16) {
+    pub fn get_absolute_y_value(&mut self) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.y as u16);
         (self.read(address), address)
     }
 
-    fn get_indirect_x_value(&mut self) -> (u8, u16) {
+    pub fn get_indirect_x_value(&mut self) -> (u8, u16) {
         let temporary_address = self.next_byte().wrapping_add(self.x);
         let address = self.fetch_word(temporary_address as u16);
         (self.read(address), address)
     }
 
-    fn get_indirect_y_value(&mut self) -> (u8, u16) {
+    pub fn get_indirect_y_value(&mut self) -> (u8, u16) {
         let zero_page_address = self.next_byte();
         let base_address = self.fetch_word(zero_page_address as u16);
         let address = base_address.wrapping_add(self.y as u16);
@@ -697,5 +712,152 @@ impl MyCpu {
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 5;
+    }
+
+    /// Add Memory to Accumulator with Carry
+    pub fn adc(&mut self, value: u8) {
+        let carry: u16 = if self.has_flag(FLAG_CARRY) { 1 } else { 0 };
+
+        let sum: u16 = self.acc as u16 + value as u16 + carry;
+
+        let result = sum as u8; // only the 8 last bits
+
+        self.set_zero_and_negative_flags(result);
+
+        // true if the sum is > 255
+        self.set_flag(FLAG_CARRY, sum > 0xFF);
+
+        // true if the sign bit of the result is different from the sign bit of the value
+        self.set_flag(
+            FLAG_OVERFLOW,
+            (self.acc ^ result) & (value ^ result) & 0x80 != 0,
+        );
+
+        self.acc = result
+    }
+
+    /// AND - AND Memory with Accumulator
+    pub fn and(&mut self, value: u8) {
+        let result: u8 = self.acc & value;
+        self.set_zero_and_negative_flags(result);
+        self.acc = result
+    }
+
+    // ASL - Shift Left One Bit (Memory or Accumulator)
+
+    /// ASL - Shift Left One Bit - Accumulator | 0x0A | 1 byte | 2 cycles
+    pub fn asl_accumulator(&mut self) {
+        // Set the carry flag as the last bit on the left side
+        self.set_flag(FLAG_CARRY, self.acc & 0x80 == 0x80);
+        let value = self.acc << 1;
+        self.set_zero_and_negative_flags(value);
+        self.acc = value;
+        self.cycles += 2;
+    }
+
+    /// ASL - Shift Left One Bit - Memory
+    pub fn asl_memory(&mut self, value: u8, addr: u16, cycles: u32) {
+        self.set_flag(FLAG_CARRY, value & 0x80 == 0x80);
+        let result = value << 1;
+        self.set_zero_and_negative_flags(result);
+        self.write(addr, result);
+        self.cycles += cycles;
+    }
+
+    /// BCC - Branch on Carry Clear
+    pub fn bcc(&mut self) {
+        let is_carry_clear = !self.has_flag(FLAG_CARRY);
+        self.branch_if_relative(is_carry_clear);
+    }
+
+    /// BCS - Branch on Carry Set
+    pub fn bcs(&mut self) {
+        let is_carry_set = self.has_flag(FLAG_CARRY);
+        self.branch_if_relative(is_carry_set);
+    }
+
+    /// BEQ - Branch on Result Zero
+    pub fn beq(&mut self) {
+        let is_result_zero = self.has_flag(FLAG_ZERO);
+        self.branch_if_relative(is_result_zero);
+    }
+
+    /// BIT - Test Bits in Memory with Accumulator
+    /// bits 7 and 6 of operand are transfered to bit 7 and 6 of SR (N,V);
+    /// the zero-flag is set according to the result of the operand AND
+    /// the accumulator (set, if the result is zero, unset otherwise).
+    /// This allows a quick check of a few bits at once without affecting
+    /// any of the registers, other than the status register (SR).
+    pub fn bit(&mut self, value: u8) {
+        let zero_flag_value = self.acc & value == 0;
+        let negative_flag_value = 0x80 & value == 0x80;
+        let overflow_flag_value = 0x70 & value == 0x70;
+
+        self.set_flag(FLAG_ZERO, zero_flag_value);
+        self.set_flag(FLAG_NEGATIVE, negative_flag_value);
+        self.set_flag(FLAG_OVERFLOW, overflow_flag_value);
+    }
+
+    /// BMI - Branch on Result Minus
+    pub fn bmi(&mut self) {
+        let is_result_minus = self.has_flag(FLAG_NEGATIVE);
+        self.branch_if_relative(is_result_minus);
+    }
+
+    /// BNE - Branch on Result not Zero
+    pub fn bne(&mut self) {
+        let is_result_zero = self.has_flag(FLAG_ZERO);
+        self.branch_if_relative(!is_result_zero);
+    }
+
+    /// BLP - Branch on Result Plus
+    pub fn blp(&mut self) {
+        let is_result_negative = self.has_flag(FLAG_NEGATIVE);
+        self.branch_if_relative(!is_result_negative);
+    }
+
+    /// BRK - Force Break
+    /// BRK initiates a software interrupt similar to a hardware
+    /// interrupt (IRQ). The return address pushed to the stack is
+    /// PC+2, providing an extra byte of spacing for a break mark
+    /// (identifying a reason for the break.)
+    /// The status register will be pushed to the stack with the break
+    /// flag set to 1. However, when retrieved during RTI or by a PLP
+    /// instruction, the break flag will be ignored.
+    /// The interrupt disable flag is not set automatically.
+    pub fn brk(&mut self) {
+        self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+
+        // Pushing pc to stack
+        let low_byte = (self.pc + 2 & 0xFF) as u8;
+        let high_byte = ((self.pc + 2 >> 8) & 0xFF) as u8;
+        self.stack_push(high_byte);
+        self.stack_push(low_byte);
+
+        // Pushing sr to stack
+        let sr_with_break = self.sr | FLAG_BREAK_COMMAND;
+        self.stack_push(sr_with_break);
+
+        // Setting pc to the IRQ vector address
+        self.pc = self.fetch_word(0xFFFE);
+        self.cycles += 7;
+    }
+
+    /// BVC - Branch on Overflow Clear
+    pub fn bvc(&mut self) {
+        let is_overflow_clear = !self.has_flag(FLAG_OVERFLOW);
+        self.branch_if_relative(is_overflow_clear);
+    }
+
+    /// BVS - Branch on Overflow Set
+    pub fn bvs(&mut self) {
+        let is_overflow_set = self.has_flag(FLAG_OVERFLOW);
+        self.branch_if_relative(is_overflow_set);
+    }
+
+    /// CLC - Clear Carry Flag
+    pub fn clc(&mut self) {
+        self.set_flag(FLAG_CARRY, false);
+        self.cycles += 2;
     }
 }
