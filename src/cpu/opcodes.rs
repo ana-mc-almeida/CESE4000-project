@@ -155,3 +155,6 @@ pub const OPCODE_BCC_RELATIVE: u8 = 0x90;
 
 // BCS - Branch on Carry Set
 pub const OPCODE_BCS_RELATIVE: u8 = 0xB0;
+
+// BEQ - Branch on Result Zero
+pub const OPCODE_BEQ_RELATIVE: u8 = 0xF0;

@@ -335,6 +335,10 @@ impl Cpu for MyCpu {
             // BCS
             OPCODE_BCS_RELATIVE => self.bcs(),
 
+            // BEQ
+            OPCODE_BEQ_RELATIVE => self.beq(),
+
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

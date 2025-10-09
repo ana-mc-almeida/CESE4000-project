@@ -1,4 +1,4 @@
-use crate::cpu::flags::{FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_OVERFLOW};
+use crate::cpu::flags::{FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_OVERFLOW, FLAG_ZERO};
 
 use super::flags::FLAG_CARRY;
 use super::MyCpu;
@@ -775,6 +775,20 @@ impl MyCpu {
             self.cycles += 1;
             // Add signed offset to PC, handling wrapping
             // Todo: add tests on this, not sure if it fully works
+            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
+        } else {
+            self.cycles += 2;
+        }
+    }
+
+    /// BEQ - Branch on Result Zero
+    pub fn beq(&mut self) {
+        let relative_offset = self.next_byte();
+        self.cycles += 2;
+
+        let is_result_zero = self.has_flag(FLAG_ZERO);
+        if is_result_zero {
+            self.cycles += 1;
             self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
         } else {
             self.cycles += 2;
