@@ -853,4 +853,10 @@ impl MyCpu {
         let is_overflow_set = self.has_flag(FLAG_OVERFLOW);
         self.branch_if_relative(is_overflow_set);
     }
+
+    /// CLC - Clear Carry Flag
+    pub fn clc(&mut self) {
+        self.set_flag(FLAG_CARRY, false);
+        self.cycles += 2;
+    }
 }

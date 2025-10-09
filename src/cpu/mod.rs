@@ -368,6 +368,9 @@ impl Cpu for MyCpu {
             // BVS
             OPCODE_BVS_RELATIVE => self.bvs(),
 
+            // CLC
+            OPCODE_CLC_IMPLIED => self.clc(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

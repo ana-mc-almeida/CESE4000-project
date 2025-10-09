@@ -180,3 +180,6 @@ pub const OPCODE_BVC_RELATIVE: u8 = 0x50;
 
 // BVS - Branch on Overflow Set
 pub const OPCODE_BVS_RELATIVE: u8 = 0x70;
+
+// CLC - Clear Carry Flag
+pub const OPCODE_CLC_IMPLIED: u8 = 0x18;
