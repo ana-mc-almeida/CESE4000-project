@@ -276,6 +276,40 @@ impl Cpu for MyCpu {
                 self.adc(value);
             }
 
+            // AND
+            OPCODE_AND_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.and(value);
+            }
+            OPCODE_AND_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.and(value);
+            }
+            OPCODE_AND_ZEROPAGE_X => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.and(value);
+            }
+            OPCODE_AND_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.and(value);
+            }
+            OPCODE_AND_ABSOLUTE_X => {
+                let (value, _) = self.get_absolute_x_value();
+                self.and(value);
+            }
+            OPCODE_AND_ABSOLUTE_Y => {
+                let (value, _) = self.get_absolute_y_value();
+                self.and(value);
+            }
+            OPCODE_AND_INDIRECT_X => {
+                let (value, _) = self.get_indirect_x_value();
+                self.and(value);
+            }
+            OPCODE_AND_INDIRECT_Y => {
+                let (value, _) = self.get_indirect_y_value();
+                self.and(value);
+            }
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

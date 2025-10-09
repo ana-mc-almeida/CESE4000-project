@@ -720,4 +720,11 @@ impl MyCpu {
 
         self.acc = result
     }
+
+    /// AND - AND Memory with Accumulator
+    pub fn and(&mut self, value: u8) {
+        let result: u8 = self.acc & value;
+        self.set_zero_and_negative_flags(result);
+        self.acc = result
+    }
 }

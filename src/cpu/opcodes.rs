@@ -132,3 +132,13 @@ pub const OPCODE_ADC_ABSOLUTE_X: u8 = 0x7D;
 pub const OPCODE_ADC_ABSOLUTE_Y: u8 = 0x79;
 pub const OPCODE_ADC_INDIRECT_X: u8 = 0x61;
 pub const OPCODE_ADC_INDIRECT_Y: u8 = 0x71;
+
+// AND - AND Memory with Accumulator
+pub const OPCODE_AND_IMMEDIATE: u8 = 0x29;
+pub const OPCODE_AND_ZEROPAGE: u8 = 0x25;
+pub const OPCODE_AND_ZEROPAGE_X: u8 = 0x35;
+pub const OPCODE_AND_ABSOLUTE: u8 = 0x2D;
+pub const OPCODE_AND_ABSOLUTE_X: u8 = 0x3D;
+pub const OPCODE_AND_ABSOLUTE_Y: u8 = 0x39;
+pub const OPCODE_AND_INDIRECT_X: u8 = 0x21;
+pub const OPCODE_AND_INDIRECT_Y: u8 = 0x31;
