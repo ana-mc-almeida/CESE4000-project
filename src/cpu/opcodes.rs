@@ -142,3 +142,10 @@ pub const OPCODE_AND_ABSOLUTE_X: u8 = 0x3D;
 pub const OPCODE_AND_ABSOLUTE_Y: u8 = 0x39;
 pub const OPCODE_AND_INDIRECT_X: u8 = 0x21;
 pub const OPCODE_AND_INDIRECT_Y: u8 = 0x31;
+
+// ASL - Shift Left One Bit (Memory or Accumulator)
+pub const OPCODE_ASL_ACCUMULATOR: u8 = 0x0A;
+pub const OPCODE_ASL_ZEROPAGE: u8 = 0x06;
+pub const OPCODE_ASL_ZEROPAGE_X: u8 = 0x16;
+pub const OPCODE_ASL_ABSOLUTE: u8 = 0x0E;
+pub const OPCODE_ASL_ABSOLUTE_X: u8 = 0x1E;

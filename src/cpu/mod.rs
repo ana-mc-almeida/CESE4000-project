@@ -310,6 +310,25 @@ impl Cpu for MyCpu {
                 self.and(value);
             }
 
+            // ASL
+            OPCODE_ASL_ACCUMULATOR => self.asl_accumulator(),
+            OPCODE_ASL_ZEROPAGE => {
+                let (value, addr) = self.get_zeropage_value();
+                self.asl_memory(value, addr, 5);
+            }
+            OPCODE_ASL_ZEROPAGE_X => {
+                let (value, addr) = self.get_zeropage_x_value();
+                self.asl_memory(value, addr, 6);
+            }
+            OPCODE_ASL_ABSOLUTE => {
+                let (value, addr) = self.get_absolute_value();
+                self.asl_memory(value, addr, 6);
+            }
+            OPCODE_ASL_ABSOLUTE_X => {
+                let (value, addr) = self.get_absolute_x_value();
+                self.asl_memory(value, addr, 7);
+            }
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

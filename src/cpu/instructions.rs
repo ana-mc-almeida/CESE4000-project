@@ -727,4 +727,25 @@ impl MyCpu {
         self.set_zero_and_negative_flags(result);
         self.acc = result
     }
+
+    // ASL - Shift Left One Bit (Memory or Accumulator)
+
+    /// ASL - Shift Left One Bit - Accumulator | 0x0A | 1 byte | 2 cycles
+    pub fn asl_accumulator(&mut self) {
+        // Set the carry flag as the last bit on the left side
+        self.set_flag(FLAG_CARRY, self.acc & 0x80 == 0x80);
+        let value = self.acc << 1;
+        self.set_zero_and_negative_flags(value);
+        self.acc = value;
+        self.cycles += 2;
+    }
+
+    /// ASL - Shift Left One Bit - Memory
+    pub fn asl_memory(&mut self, value: u8, addr: u16, cycles: u32) {
+        self.set_flag(FLAG_CARRY, value & 0x80 == 0x80);
+        let result = value << 1;
+        self.set_zero_and_negative_flags(result);
+        self.write(addr, result);
+        self.cycles += cycles;
+    }
 }
