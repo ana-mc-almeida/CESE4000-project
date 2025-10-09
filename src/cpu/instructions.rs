@@ -1,4 +1,6 @@
-use crate::cpu::flags::{FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW, FLAG_ZERO};
+use crate::cpu::flags::{
+    FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW, FLAG_ZERO,
+};
 
 use super::flags::FLAG_CARRY;
 use super::MyCpu;
@@ -37,6 +39,18 @@ impl MyCpu {
         let word = self.fetch_word(self.pc);
         self.pc = self.pc.wrapping_add(2);
         word
+    }
+
+    fn branch_if_relative(&mut self, should_branch: bool) {
+        let relative_offset = self.next_byte();
+        self.cycles += 2;
+
+        if should_branch {
+            self.cycles += 1;
+            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
+        } else {
+            self.cycles += 2;
+        }
     }
 
     ///Stack Page  0x100 - 0x1FF
@@ -751,48 +765,20 @@ impl MyCpu {
 
     /// BCC - Branch on Carry Clear
     pub fn bcc(&mut self) {
-        let relative_offset = self.next_byte();
-        self.cycles += 2;
-
-        let is_branch_taken = !self.has_flag(FLAG_CARRY);
-        if is_branch_taken {
-            self.cycles += 1;
-            // Add signed offset to PC, handling wrapping
-            // Todo: add tests on this, not sure if it fully works
-            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
-        } else {
-            self.cycles += 2;
-        }
+        let is_carry_clear = !self.has_flag(FLAG_CARRY);
+        self.branch_if_relative(is_carry_clear);
     }
 
     /// BCS - Branch on Carry Set
     pub fn bcs(&mut self) {
-        let relative_offset = self.next_byte();
-        self.cycles += 2;
-
         let is_carry_set = self.has_flag(FLAG_CARRY);
-        if is_carry_set {
-            self.cycles += 1;
-            // Add signed offset to PC, handling wrapping
-            // Todo: add tests on this, not sure if it fully works
-            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
-        } else {
-            self.cycles += 2;
-        }
+        self.branch_if_relative(is_carry_set);
     }
 
     /// BEQ - Branch on Result Zero
     pub fn beq(&mut self) {
-        let relative_offset = self.next_byte();
-        self.cycles += 2;
-
         let is_result_zero = self.has_flag(FLAG_ZERO);
-        if is_result_zero {
-            self.cycles += 1;
-            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
-        } else {
-            self.cycles += 2;
-        }
+        self.branch_if_relative(is_result_zero);
     }
 
     /// BIT - Test Bits in Memory with Accumulator
@@ -809,5 +795,11 @@ impl MyCpu {
         self.set_flag(FLAG_ZERO, zero_flag_value);
         self.set_flag(FLAG_NEGATIVE, negative_flag_value);
         self.set_flag(FLAG_OVERFLOW, overflow_flag_value);
+    }
+
+    /// BMI - Branch on Result Minus
+    pub fn bmi(&mut self) {
+        let is_result_minus = self.has_flag(FLAG_NEGATIVE);
+        self.branch_if_relative(is_result_minus);
     }
 }

@@ -350,6 +350,9 @@ impl Cpu for MyCpu {
                 self.cycles += 4;
             }
 
+            // BMI
+            OPCODE_BMI_RELATIVE => self.bmi(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };
