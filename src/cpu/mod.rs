@@ -98,119 +98,7 @@ impl Cpu for MyCpu {
             OPCODE_JMP_IND => {
                 self.jmp_indirect();
             }
-            // JSR - Jump to New Location Saving Return addressess
-            OPCODE_JSR => {
-                self.jsr();
-            }
-            // LDA - Load Accumulator with Memory
-            OPCODE_LDA_IMM => {
-                self.lda_immediate();
-            }
-            OPCODE_LDA_ZP => {
-                self.lda_zeropage();
-            }
-            OPCODE_LDA_ZPX => {
-                self.lda_zeropage_x();
-            }
-            OPCODE_LDA_ABS => {
-                self.lda_absolute();
-            }
-            OPCODE_LDA_ABSX => {
-                self.lda_absolute_x();
-            }
-            OPCODE_LDA_ABSY => {
-                self.lda_absolute_y();
-            }
-            OPCODE_LDA_INDX => {
-                self.lda_indirect_x();
-            }
-            OPCODE_LDA_INDY => {
-                self.lda_indirect_y();
-            }
-            // LDX - Load X Register
-            OPCODE_LDX_IMM => {
-                self.ldx_immediate();
-            }
-            OPCODE_LDX_ZP => {
-                self.ldx_zeropage();
-            }
-            OPCODE_LDX_ZPY => {
-                self.ldx_zeropage_y();
-            }
-            OPCODE_LDX_ABS => {
-                self.ldx_absolute();
-            }
-            OPCODE_LDX_ABSY => {
-                self.ldx_absolute_y();
-            }
-            // LDY - Load Y Register
-            OPCODE_LDY_IMM => {
-                self.ldy_immediate();
-            }
-            OPCODE_LDY_ZP => {
-                self.ldy_zeropage();
-            }
-            OPCODE_LDY_ZPX => {
-                self.ldy_zeropage_x();
-            }
-            OPCODE_LDY_ABS => {
-                self.ldy_absolute();
-            }
-            OPCODE_LDY_ABSX => {
-                self.ldy_absolute_x();
-            }
-            // LSR - Shift One Bit Right (Memory or Accumulator)
-            OPCODE_LSR => {
-                self.lsr_accumulator();
-            }
-            OPCODE_LSR_ZP => {
-                self.lsr_zeropage();
-            }
-            OPCODE_LSR_ZPX => {
-                self.lsr_zeropage_x();
-            }
-            OPCODE_LSR_ABS => {
-                self.lsr_absolute();
-            }
-            OPCODE_LSR_ABSX => {
-                self.lsr_absolute_x();
-            }
-            // NOP - No Operation
-            OPCODE_NOP => {}
-            // ORA - OR Memory with Accumulator
-            OPCODE_ORA_IMM => {
-                self.ora_immediate();
-            }
-            OPCODE_ORA_ZP => {
-                self.ora_zeropage();
-            }
-            OPCODE_ORA_ZPX => {
-                self.ora_zeropage_x();
-            }
-            OPCODE_ORA_ABS => {
-                self.ora_absolute();
-            }
-            OPCODE_ORA_ABSX => {
-                self.ora_absolute_x();
-            }
-            OPCODE_ORA_ABSY => {
-                self.ora_absolute_y();
-            }
-            OPCODE_ORA_INDX => {
-                self.ora_indirect_x();
-            }
-            OPCODE_ORA_INDY => {
-                self.ora_indirect_y();
-            }
-            // PHA - Push Accumulator on Stack
-            OPCODE_PHA => {
-                self.pha();
-            }
-            // PHP - Push Processor Status on Stack
-            OPCODE_PHP => {
-                self.php();
-            }
-            OPCODE_RTS => self.rts(),
+
             OPCODE_SEC => self.sec(),
             OPCODE_SED => self.sed(),
             OPCODE_SEI => self.sei(),
@@ -370,6 +258,136 @@ impl Cpu for MyCpu {
 
             // CLC
             OPCODE_CLC_IMPLIED => self.clc(),
+
+            // JSR
+            OPCODE_JSR_ABSOLUTE => self.jsr(),
+
+            // LDA
+            OPCODE_LDA_IMMEDIATE => { let value = self.get_immediate_value(); self.lda(value); }
+            OPCODE_LDA_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.lda(value); }
+            OPCODE_LDA_ZEROPAGE_X => { let (value, _) = self.get_zeropage_x_value(); self.lda(value); }
+            OPCODE_LDA_ABSOLUTE => { let (value, _) = self.get_absolute_value(); self.lda(value); }
+            OPCODE_LDA_ABSOLUTE_X => { let (value, _) = self.get_absolute_x_value(); self.lda(value); }
+            OPCODE_LDA_ABSOLUTE_Y => { let (value, _) = self.get_absolute_y_value(); self.lda(value); }
+            OPCODE_LDA_INDIRECT_X => { let (value, _) = self.get_indirect_x_value(); self.lda(value); }
+            OPCODE_LDA_INDIRECT_Y => { let (value, _) = self.get_indirect_y_value(); self.lda(value); }
+
+            // LDX
+            OPCODE_LDX_IMMEDIATE => { let value = self.get_immediate_value(); self.ldx(value); }
+            OPCODE_LDX_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.ldx(value); }
+            OPCODE_LDX_ZEROPAGE_Y => { let (value, _) = self.get_zeropage_y_value(); self.ldx(value); }
+            OPCODE_LDX_ABSOLUTE => { let (value, _)= self.get_absolute_value(); self.ldx(value); }
+            OPCODE_LDX_ABSOLUTE_Y => { let (value, _) = self.get_absolute_y_value(); self.ldx(value); }
+
+            // LDY
+            OPCODE_LDY_IMMEDIATE => { let value = self.get_immediate_value(); self.ldy(value); }
+            OPCODE_LDY_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.ldy(value); }
+            OPCODE_LDY_ZEROPAGE_X => { let (value, _) = self.get_zeropage_x_value(); self.ldy(value); }
+            OPCODE_LDY_ABSOLUTE => { let (value, _) = self.get_absolute_value(); self.ldy(value); }
+            OPCODE_LDY_ABSOLUTE_X => { let (value, _) = self.get_absolute_x_value(); self.ldy(value); }
+
+            // LSR
+            OPCODE_LSR_ACCUMULATOR => self.acc = self.lsr(self.acc),
+            OPCODE_LSR_ZEROPAGE => {
+                let addr = self.get_zeropage_address(0);
+                let value = self.memory_read(addr);
+                let result = self.lsr(value);
+                self.write(addr, result);
+            }
+            OPCODE_LSR_ZEROPAGE_X => {
+                let addr = self.get_zeropage_address(self.x);
+                let value = self.memory_read(addr);
+                let result = self.lsr(value);
+                self.write(addr, result);
+            }
+            OPCODE_LSR_ABSOLUTE => {
+                let addr = self.get_absolute_address(0);
+                let value = self.memory_read(addr);
+                let result = self.lsr(value);
+                self.write(addr, result);
+            }
+            OPCODE_LSR_ABSOLUTE_X => {
+                let addr = self.get_absolute_address(self.x);
+                let value = self.memory_read(addr);
+                let result = self.lsr(value);
+                self.write(addr, result);
+            }
+
+            // NOP
+            OPCODE_NOP => { /* No operation */ }
+
+            // ORA
+            OPCODE_ORA_IMMEDIATE => { let value = self.get_immediate_value(); self.ora(value); }
+            OPCODE_ORA_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.ora(value); }
+            OPCODE_ORA_ZEROPAGE_X => { let (value, _) = self.get_zeropage_x_value(); self.ora(value); }
+            OPCODE_ORA_ABSOLUTE => { let (value, _) = self.get_absolute_value(); self.ora(value); }
+            OPCODE_ORA_ABSOLUTE_X => { let (value, _) = self.get_absolute_x_value(); self.ora(value); }
+            OPCODE_ORA_ABSOLUTE_Y => { let (value, _) = self.get_absolute_y_value(); self.ora(value); }
+            OPCODE_ORA_INDIRECT_X => { let (value, _) = self.get_indirect_x_value(); self.ora(value); }
+            OPCODE_ORA_INDIRECT_Y => { let (value, _) = self.get_indirect_y_value(); self.ora(value); }
+
+            // STACK
+            OPCODE_PHA => self.pha(),
+            OPCODE_PHP => self.php(),
+            OPCODE_PLA => self.pla(),
+            OPCODE_PLP => self.plp(),
+
+            // ROL
+            OPCODE_ROL_ACCUMULATOR => self.acc = self.rol(self.acc),
+            OPCODE_ROL_ZEROPAGE => {
+                let addr = self.get_zeropage_address(0);
+                let value = self.memory_read(addr);
+                let result = self.rol(value);
+                self.write(addr, result);
+            }
+            OPCODE_ROL_ZEROPAGE_X => {
+                let addr = self.get_zeropage_address(self.x);
+                let value = self.memory_read(addr);
+                let result = self.rol(value);
+                self.write(addr, result);
+            }
+            OPCODE_ROL_ABSOLUTE => {
+                let addr = self.get_absolute_address(0);
+                let value = self.memory_read(addr);
+                let result = self.rol(value);
+                self.write(addr, result);
+            }
+            OPCODE_ROL_ABSOLUTE_X => {
+                let addr = self.get_absolute_address(self.x);
+                let value = self.memory_read(addr);
+                let result = self.rol(value);
+                self.write(addr, result);
+            }
+
+            // ROR
+            OPCODE_ROR_ACCUMULATOR => self.acc = self.ror(self.acc),
+            OPCODE_ROR_ZEROPAGE => {
+                let addr = self.get_zeropage_address(0);
+                let value = self.memory_read(addr);
+                let result = self.ror(value);
+                self.write(addr, result);
+            }
+            OPCODE_ROR_ZEROPAGE_X => {
+                let addr = self.get_zeropage_address(self.x);
+                let value = self.memory_read(addr);
+                let result = self.ror(value);
+                self.write(addr, result);
+            }
+            OPCODE_ROR_ABSOLUTE => {
+                let addr = self.get_absolute_address(0);
+                let value = self.memory_read(addr);
+                let result = self.ror(value);
+                self.write(addr, result);
+            }
+            OPCODE_ROR_ABSOLUTE_X => {
+                let addr = self.get_absolute_address(self.x);
+                let value = self.memory_read(addr);
+                let result = self.ror(value);
+                self.write(addr, result);
+            }
+
+            // RTI
+            OPCODE_RTI => self.rti(),
 
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
