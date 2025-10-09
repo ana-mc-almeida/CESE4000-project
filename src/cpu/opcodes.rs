@@ -149,3 +149,6 @@ pub const OPCODE_ASL_ZEROPAGE: u8 = 0x06;
 pub const OPCODE_ASL_ZEROPAGE_X: u8 = 0x16;
 pub const OPCODE_ASL_ABSOLUTE: u8 = 0x0E;
 pub const OPCODE_ASL_ABSOLUTE_X: u8 = 0x1E;
+
+// BCC - Branch on Carry Clear
+pub const OPCODE_BCC_RELATIVE: u8 = 0x90;

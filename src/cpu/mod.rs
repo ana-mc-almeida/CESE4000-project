@@ -329,6 +329,9 @@ impl Cpu for MyCpu {
                 self.asl_memory(value, addr, 7);
             }
 
+            // BCC
+            OPCODE_BCC_RELATIVE => self.bcc(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

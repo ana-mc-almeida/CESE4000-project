@@ -748,4 +748,21 @@ impl MyCpu {
         self.write(addr, result);
         self.cycles += cycles;
     }
+
+    /// BCC - Branch on Carry Clear
+    pub fn bcc(&mut self) {
+        let relative_offset = self.next_byte();
+        self.cycles += 2;
+
+        let is_branch_taken = !self.has_flag(FLAG_CARRY);
+        if is_branch_taken {
+            self.cycles += 1;
+            // Add signed offset to PC, handling wrapping
+            // Todo: add tests on this, not sure if it fully works
+            self.pc = self.pc.wrapping_add(relative_offset as i8 as i16 as u16);
+        } else {
+            // Crosses page boundary - NOOP
+            self.cycles += 2;
+        }
+    }
 }
