@@ -338,6 +338,15 @@ impl Cpu for MyCpu {
             // BEQ
             OPCODE_BEQ_RELATIVE => self.beq(),
 
+            // BIT
+            OPCODE_BIT_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.bit(value);
+            }
+            OPCODE_BIT_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.bit(value);
+            }
 
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),

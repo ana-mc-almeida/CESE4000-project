@@ -158,3 +158,7 @@ pub const OPCODE_BCS_RELATIVE: u8 = 0xB0;
 
 // BEQ - Branch on Result Zero
 pub const OPCODE_BEQ_RELATIVE: u8 = 0xF0;
+
+// BIT - Test Bits in Memory with Accumulator
+pub const OPCODE_BIT_ZEROPAGE: u8 = 0x24;
+pub const OPCODE_BIT_ABSOLUTE: u8 = 0x2C;

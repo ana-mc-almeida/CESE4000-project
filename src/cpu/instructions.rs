@@ -1,4 +1,4 @@
-use crate::cpu::flags::{FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_OVERFLOW, FLAG_ZERO};
+use crate::cpu::flags::{FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW, FLAG_ZERO};
 
 use super::flags::FLAG_CARRY;
 use super::MyCpu;
@@ -793,5 +793,21 @@ impl MyCpu {
         } else {
             self.cycles += 2;
         }
+    }
+
+    /// BIT - Test Bits in Memory with Accumulator
+    /// bits 7 and 6 of operand are transfered to bit 7 and 6 of SR (N,V);
+    /// the zero-flag is set according to the result of the operand AND
+    /// the accumulator (set, if the result is zero, unset otherwise).
+    /// This allows a quick check of a few bits at once without affecting
+    /// any of the registers, other than the status register (SR).
+    pub fn bit(&mut self, value: u8) {
+        let zero_flag_value = self.acc & value == 0;
+        let negative_flag_value = 0x80 & value == 0x80;
+        let overflow_flag_value = 0x70 & value == 0x70;
+
+        self.set_flag(FLAG_ZERO, zero_flag_value);
+        self.set_flag(FLAG_NEGATIVE, negative_flag_value);
+        self.set_flag(FLAG_OVERFLOW, overflow_flag_value);
     }
 }
