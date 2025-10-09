@@ -41,558 +41,708 @@ mod cpu_tests {
             );
         }
     }
-
-
 }
 
-mod instruction_unittests
-{
+mod instruction_unittests {
     use tudelft_nes_ppu::Cpu;
 
     use crate::cpu::flags::{self, *};
     use crate::MyCpu;
     #[test]
-        fn utest_rts()
-        {
-            // 1. Setup
-            let mut cpu = MyCpu ::default();
-            cpu.sp = 0xF6;
-            cpu.memory[0x8010] = 0x60; // JSR opcode
-            cpu.memory[0x1F8] = 0x80;
-            cpu.memory[0x1F7] = 0x05;
-            let expected_pc:u16 = 0x8006;
-            let expected_cycles:u32 = 6;
-            // 2. Execute -  call the function we want to test.
-            cpu.rts();
-            // 3. Assert
-            // Verify that the Program Counter jumped to the target address.
-            assert_eq!(cpu.pc, expected_pc, "PC should jump to the target address");
-            // Verify that the stack pointer was decremented twice.
-            assert_eq!(cpu.sp, 0xF8, "Stack pointer should be incremented by 2");
-            assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by 6")
-        }
-        
-    #[test]
-    fn utest_sec()
-    {
+    fn utest_rts() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
+        cpu.sp = 0xF6;
+        cpu.memory[0x8010] = 0x60; // JSR opcode
+        cpu.memory[0x1F8] = 0x80;
+        cpu.memory[0x1F7] = 0x05;
+        let expected_pc: u16 = 0x8006;
+        let expected_cycles: u32 = 6;
+        // 2. Execute -  call the function we want to test.
+        cpu.rts();
+        // 3. Assert
+        // Verify that the Program Counter jumped to the target address.
+        assert_eq!(cpu.pc, expected_pc, "PC should jump to the target address");
+        // Verify that the stack pointer was decremented twice.
+        assert_eq!(cpu.sp, 0xF8, "Stack pointer should be incremented by 2");
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by 6"
+        )
+    }
+
+    #[test]
+    fn utest_sec() {
+        // 1. Setup
+        let mut cpu = MyCpu::default();
         cpu.sr = 0b0101_0000;
         cpu.pc = 0x8006;
         cpu.cycles = 10;
-        let expected_pc:u16 = 0x8006;
-        let expected_cycles:u32 = 12;
-        let expected_sr:u8 = 0b0101_0001;
+        let expected_pc: u16 = 0x8006;
+        let expected_cycles: u32 = 12;
+        let expected_sr: u8 = 0b0101_0001;
         // 2. Execute -  call the function we want to test.
         cpu.sec();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(cpu.sr, expected_sr, "carry flag must be set");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by 2")
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by 2"
+        )
     }
 
     #[test]
-    fn utest_sed()
-    {
+    fn utest_sed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.sr = 0b0101_0110;
         cpu.pc = 0x8009;
         cpu.cycles = 12;
-        let expected_pc:u16 = 0x8009;
-        let expected_cycles:u32 = 14;
-        let expected_sr_1:u8 = 0b0101_1110;
+        let expected_pc: u16 = 0x8009;
+        let expected_cycles: u32 = 14;
+        let expected_sr_1: u8 = 0b0101_1110;
         // 2. Execute -  call the function we want to test.
         cpu.sed();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(cpu.sr, expected_sr_1, "carry flag must be set");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by 2");
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by 2"
+        );
 
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.sr = 0b0101_1000;
         cpu.pc = 0x800A;
         cpu.cycles = 14;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_sr_2:u8 = 0b0101_1000;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_sr_2: u8 = 0b0101_1000;
         // 2. Execute -  call the function we want to test.
         cpu.sed();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(cpu.sr, expected_sr_2, "carry flag must be set");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by 2")
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by 2"
+        )
     }
     #[test]
-    fn utest_sei()
-    {
+    fn utest_sei() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.sr = 0b0101_0010;
         cpu.pc = 0x8009; // PC already needs to point to next byte since the PC increment of opcode is handled in tick()
         cpu.cycles = 12;
-        let expected_pc:u16 = 0x8009;
-        let expected_cycles:u32 = 14;
-        let expected_sr_1:u8 = 0b0101_0110;
+        let expected_pc: u16 = 0x8009;
+        let expected_cycles: u32 = 14;
+        let expected_sr_1: u8 = 0b0101_0110;
         // 2. Execute -  call the function we want to test.
         cpu.sei();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(cpu.sr, expected_sr_1, "carry flag must be set");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by 2");
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by 2"
+        );
 
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.sr = 0b0101_1100;
         cpu.pc = 0x800A;
         cpu.cycles = 14;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_sr_2:u8 = 0b0101_1100;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_sr_2: u8 = 0b0101_1100;
         // 2. Execute -  call the function we want to test.
         cpu.sei();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(cpu.sr, expected_sr_2, "carry flag must be set");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by 2")
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by 2"
+        )
     }
 
     #[test]
-    fn utest_tax()
-    {
-        let mut cpu = MyCpu ::default();
-        cpu.pc = 0x800A;    
+    fn utest_tax() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x800A;
         cpu.x = 0x65;
         cpu.cycles = 14;
         cpu.sr = 0b0101_0000;
         //Case 1 : Positive and non-zero
         cpu.acc = 0x56;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_x:u8 = 0x56;
-        let expected_sr:u8 = 0b0101_0000;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_x: u8 = 0x56;
+        let expected_sr: u8 = 0b0101_0000;
         // 2. Execute -  call the function we want to test.
         cpu.tax();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.x,expected_x);
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.x, expected_x);
 
         //Case 2 : Zero
         cpu.acc = 0;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 18;
-        let expected_x:u8 = 0;
-        let expected_sr:u8 = 0b0101_0010;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 18;
+        let expected_x: u8 = 0;
+        let expected_sr: u8 = 0b0101_0010;
         // 2. Execute -  call the function we want to test.
         cpu.tax();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.x,expected_x);
-
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.x, expected_x);
     }
 
     #[test]
-    fn utest_tay()
-    {
-        let mut cpu = MyCpu ::default();
-        cpu.pc = 0x800A;    
+    fn utest_tay() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x800A;
         cpu.y = 0x65;
         cpu.cycles = 14;
         cpu.sr = 0b0101_0000;
         //Case 1 : Positive and non-zero
         cpu.acc = 0x56;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_y:u8 = 0x56;
-        let expected_sr:u8 = 0b0101_0000;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_y: u8 = 0x56;
+        let expected_sr: u8 = 0b0101_0000;
         // 2. Execute -  call the function we want to test.
         cpu.tay();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.y,expected_y);
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.y, expected_y);
 
         //Case 2 : Zero
         cpu.acc = 0;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 18;
-        let expected_y:u8 = 0;
-        let expected_sr:u8 = 0b0101_0010;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 18;
+        let expected_y: u8 = 0;
+        let expected_sr: u8 = 0b0101_0010;
         // 2. Execute -  call the function we want to test.
         cpu.tay();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.y,expected_y);
-
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.y, expected_y);
     }
 
     #[test]
-    fn utest_tsx()
-    {
-        let mut cpu = MyCpu ::default();
-        cpu.pc = 0x800A;    
+    fn utest_tsx() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x800A;
         cpu.x = 0x65;
         cpu.cycles = 14;
         cpu.sr = 0b0101_0000;
         //Case 1
         cpu.sp = 0x8F;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_x:u8 = 0x8F;
-        let expected_sr:u8 = 0b1101_0000;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_x: u8 = 0x8F;
+        let expected_sr: u8 = 0b1101_0000;
         // 2. Execute -  call the function we want to test.
         cpu.tsx();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.x,expected_x);
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.x, expected_x);
 
         //Case 2 : Zero
         cpu.sp = 0x00;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 18;
-        let expected_x:u8 = 0;
-        let expected_sr:u8 = 0b0101_0010;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 18;
+        let expected_x: u8 = 0;
+        let expected_sr: u8 = 0b0101_0010;
         // 2. Execute -  call the function we want to test.
         cpu.tsx();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.x,expected_x);
-
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.x, expected_x);
     }
 
     #[test]
-    fn utest_txa()
-    {
-        let mut cpu = MyCpu ::default();
-        cpu.pc = 0x800A;    
+    fn utest_txa() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x800A;
         cpu.acc = 0x65;
         cpu.cycles = 14;
         cpu.sr = 0b0101_0000;
         //Case 1
         cpu.x = 0x8F;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_acc:u8 = 0x8F;
-        let expected_sr:u8 = 0b1101_0000;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_acc: u8 = 0x8F;
+        let expected_sr: u8 = 0b1101_0000;
         // 2. Execute -  call the function we want to test.
         cpu.txa();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.acc,expected_acc);
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.acc, expected_acc);
 
         //Case 2 : Zero
         cpu.x = 0x00;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 18;
-        let expected_acc:u8 = 0;
-        let expected_sr:u8 = 0b0101_0010;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 18;
+        let expected_acc: u8 = 0;
+        let expected_sr: u8 = 0b0101_0010;
         // 2. Execute -  call the function we want to test.
         cpu.txa();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.acc,expected_acc);
-
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.acc, expected_acc);
     }
 
-
     #[test]
-    fn utest_txs()
-    {
-        let mut cpu = MyCpu ::default();
-        cpu.pc = 0x800A;    
+    fn utest_txs() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x800A;
         cpu.sp = 0xFE;
         cpu.cycles = 14;
         cpu.x = 0xFD;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_sp:u8 = 0xFD;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_sp: u8 = 0xFD;
         // 2. Execute -  call the function we want to test.
         cpu.txs();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.sp,expected_sp);
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.sp, expected_sp);
     }
 
-
     #[test]
-    fn utest_tya()
-    {
-        let mut cpu = MyCpu ::default();
-        cpu.pc = 0x800A;    
+    fn utest_tya() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x800A;
         cpu.acc = 0x65;
         cpu.cycles = 14;
         cpu.sr = 0b0101_0000;
         //Case 1
         cpu.y = 0x8F;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 16;
-        let expected_acc:u8 = 0x8F;
-        let expected_sr:u8 = 0b1101_0000;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 16;
+        let expected_acc: u8 = 0x8F;
+        let expected_sr: u8 = 0b1101_0000;
         // 2. Execute -  call the function we want to test.
         cpu.tya();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.acc,expected_acc);
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.acc, expected_acc);
 
         //Case 2 : Zero
         cpu.y = 0x00;
-        let expected_pc:u16 = 0x800A;
-        let expected_cycles:u32 = 18;
-        let expected_acc:u8 = 0;
-        let expected_sr:u8 = 0b0101_0010;
+        let expected_pc: u16 = 0x800A;
+        let expected_cycles: u32 = 18;
+        let expected_acc: u8 = 0;
+        let expected_sr: u8 = 0b0101_0010;
         // 2. Execute -  call the function we want to test.
         cpu.tya();
         // 3. Assert
-        assert_eq!(cpu.pc, expected_pc, "PC should increment by instruction size");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should increment by instruction size"
+        );
         assert_eq!(cpu.sr, expected_sr);
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented by instruction cycles");
-        assert_eq!(cpu.acc,expected_acc);
-
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented by instruction cycles"
+        );
+        assert_eq!(cpu.acc, expected_acc);
     }
 
     #[test]
-    fn utest_stx_zeropage()
-    {
+    fn utest_stx_zeropage() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.x = 0xDD;
         cpu.memory[0x8010] = 0x86;
         cpu.memory[0x8011] = 0x45;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 21;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
         cpu.stx_zeropage();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.x, cpu.memory[0x0045], "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.x, cpu.memory[0x0045],
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_stx_yindexed()
-    {
+    fn utest_stx_yindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.x = 0x45;
         cpu.y = 0x29;
         cpu.memory[0x8010] = 0x96;
         cpu.memory[0x8011] = 0x80;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.stx_zeropage_yindexed();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.x, cpu.memory[0x00A9], "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.x, cpu.memory[0x00A9],
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_stx_absolute()
-    {
+    fn utest_stx_absolute() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.x = 0x56;
         cpu.cycles = 18;
         cpu.memory[0x8010] = 0x8E;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x8012] = 0x1F;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.stx_absolute();
         // 3. Assert
         let expected_val = cpu.memory[0x1F80 & 0x07FF];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.x, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.x, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sty_zeropage()
-    {
+    fn utest_sty_zeropage() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.y = 0x88;
         cpu.memory[0x8010] = 0x84;
         cpu.memory[0x8011] = 0x45;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 21;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
         cpu.sty_zeropage();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.y, cpu.memory[0x0045], "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.y, cpu.memory[0x0045],
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sty_xindexed()
-    {
+    fn utest_sty_xindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.y = 0x29;
         cpu.x = 0xFF;
         cpu.memory[0x8010] = 0x94;
         cpu.memory[0x8011] = 0x80;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sty_zeropage_xindexed();
         // 3. Assert
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.y, cpu.memory[0x007F], "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.y, cpu.memory[0x007F],
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sty_absolute()
-    {
+    fn utest_sty_absolute() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.memory[0x8010] = 0x8C;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x8012] = 0x1F;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 22;
         cpu.y = 0x29;
         // 2. Execute -  call the function we want to test.
         cpu.sty_absolute();
         // 3. Assert
         let expected_val = cpu.memory[0x1F80 & 0x07FF];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.y, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.y, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_zeropage()
-    {
+    fn utest_sta_zeropage() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.memory[0x8010] = 0x85;
         cpu.memory[0x8011] = 0x80;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 21;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
         cpu.sta_zeropage();
         // 3. Assert
         let expected_val = cpu.memory[0x080];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_zeropage_xindexed()
-    {
+    fn utest_sta_zeropage_xindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.x = 0x89;
         cpu.memory[0x8010] = 0x95;
         cpu.memory[0x8011] = 0x80;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sta_zeropage_xindexed();
         // 3. Assert
         let expected_val = cpu.memory[0x009];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_absolute()
-    {
+    fn utest_sta_absolute() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.memory[0x8010] = 0x8D;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x8012] = 0x02;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sta_absolute();
         // 3. Assert
         let expected_val = cpu.memory[0x0280];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_absolute_xindexed()
-    {
+    fn utest_sta_absolute_xindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
@@ -600,24 +750,32 @@ mod instruction_unittests
         cpu.memory[0x8010] = 0x9D;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x8012] = 0x02;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 23;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
         cpu.sta_absolute_xindexed();
         // 3. Assert
         let expected_val = cpu.memory[0x02D6];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_absolute_yindexed()
-    {
+    fn utest_sta_absolute_yindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
@@ -625,24 +783,32 @@ mod instruction_unittests
         cpu.memory[0x8010] = 0x99;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x8012] = 0x01;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 23;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
         cpu.sta_absolute_yindexed();
         // 3. Assert
         let expected_val = cpu.memory[0x01D3];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_indirect_x()
-    {
+    fn utest_sta_indirect_x() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
@@ -651,24 +817,32 @@ mod instruction_unittests
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0xD3] = 0x34;
         cpu.memory[0xD4] = 0x10;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 24;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 24;
         // 2. Execute -  call the function we want to test.
         cpu.sta_indirect_x();
         // 3. Assert
         let expected_val = cpu.memory[0x1034 & 0x7ff];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sta_indirect_y()
-    {
+    fn utest_sta_indirect_y() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
@@ -677,69 +851,94 @@ mod instruction_unittests
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x080] = 0x01;
         cpu.memory[0x081] = 0x01;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 24;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 24;
         // 2. Execute -  call the function we want to test.
         cpu.sta_indirect_y();
         // 3. Assert
         let expected_val = cpu.memory[0x0154];
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction")
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        )
     }
 
     #[test]
-    fn utest_sbc_immediate()
-    {
+    fn utest_sbc_immediate() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.sr = 0b0101_0001;
         cpu.memory[0x8010] = 0x91;
         cpu.memory[0x8011] = 0x80;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 20;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 20;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_immediate();
         // 3. Assert
         let expected_val = 0x18;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
 
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.sr = 0b0101_0000;
         cpu.memory[0x8010] = 0x91;
         cpu.memory[0x8011] = 0x98;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 20;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 20;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_immediate();
         // 3. Assert
         let expected_val = 0xFF;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
-        assert_eq!(cpu.sr,0b1001_0000);
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
+        assert_eq!(cpu.sr, 0b1001_0000);
     }
 
     #[test]
-    fn utest_sbc_zeropage()
-    {
+    fn utest_sbc_zeropage() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x80;
@@ -747,25 +946,33 @@ mod instruction_unittests
         cpu.memory[0x8010] = 0x91;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x80] = 0x1;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 21;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_zeropage();
         // 3. Assert
         let expected_val = 0x7F;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b0100_0001);
     }
 
     #[test]
-    fn utest_sbc_zeropage_xindexed()
-    {
+    fn utest_sbc_zeropage_xindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x34;
@@ -774,25 +981,33 @@ mod instruction_unittests
         cpu.memory[0x8010] = 0x91;
         cpu.memory[0x8011] = 0x80;
         cpu.memory[0x09] = 0x1;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_zeropage_xindexed();
         // 3. Assert
         let expected_val = 0x32;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b0000_0001);
     }
 
     #[test]
-    fn utest_sbc_absolute()
-    {
+    fn utest_sbc_absolute() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x10;
@@ -801,25 +1016,33 @@ mod instruction_unittests
         cpu.memory[0x8011] = 0x56;
         cpu.memory[0x8012] = 0x00;
         cpu.memory[0x0056] = 0x90;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_absolute();
         // 3. Assert
         let expected_val = 0x80;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b1100_0000);
     }
 
     #[test]
-    fn utest_sbc_absolute_xindexed()
-    {
+    fn utest_sbc_absolute_xindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x10;
@@ -829,25 +1052,33 @@ mod instruction_unittests
         cpu.memory[0x8011] = 0x56;
         cpu.memory[0x8012] = 0x00;
         cpu.memory[0x0076] = 0x30;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_absolute_xindexed();
         // 3. Assert
         let expected_val = 0xE0;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b1000_0000);
     }
 
     #[test]
-    fn utest_sbc_absolute_yindexed()
-    {
+    fn utest_sbc_absolute_yindexed() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0xFE;
@@ -857,25 +1088,33 @@ mod instruction_unittests
         cpu.memory[0x8011] = 0xF0;
         cpu.memory[0x8012] = 0x00;
         cpu.memory[0x0130] = 0x36;
-        let expected_pc:u16 = 0x8013;
-        let expected_cycles:u32 = 22;
+        let expected_pc: u16 = 0x8013;
+        let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_absolute_yindexed();
         // 3. Assert
         let expected_val = 0xC8;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b1000_0001);
     }
 
     #[test]
-    fn utest_sbc_indirect_x()
-    {
+    fn utest_sbc_indirect_x() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0xFF;
@@ -886,25 +1125,33 @@ mod instruction_unittests
         cpu.memory[0x0030] = 0x36;
         cpu.memory[0x0031] = 0x00;
         cpu.memory[0x0036] = 0x4;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 24;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 24;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_indirect_x();
         // 3. Assert
         let expected_val = 0xFB;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b1000_0001);
     }
 
     #[test]
-    fn utest_sbc_indirect_y()
-    {
+    fn utest_sbc_indirect_y() {
         // 1. Setup
-        let mut cpu = MyCpu ::default();
+        let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0xFF;
@@ -915,18 +1162,26 @@ mod instruction_unittests
         cpu.memory[0x00F0] = 0x36;
         cpu.memory[0x00F1] = 0x00;
         cpu.memory[0x0076] = 0x4;
-        let expected_pc:u16 = 0x8012;
-        let expected_cycles:u32 = 23;
+        let expected_pc: u16 = 0x8012;
+        let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_indirect_y();
         // 3. Assert
         let expected_val = 0xFA;
         // Verify that the Program Counter jumped to the target address.
-        assert_eq!(cpu.pc, expected_pc, "PC should be incremented according to instruction");
+        assert_eq!(
+            cpu.pc, expected_pc,
+            "PC should be incremented according to instruction"
+        );
         // Verify that the stack pointer was decremented twice.
-        assert_eq!(cpu.acc, expected_val, "Should store the value of x in memory at the expected address");
-        assert_eq!(cpu.cycles,expected_cycles,"Cycles should be incremented according to instruction");
+        assert_eq!(
+            cpu.acc, expected_val,
+            "Should store the value of x in memory at the expected address"
+        );
+        assert_eq!(
+            cpu.cycles, expected_cycles,
+            "Cycles should be incremented according to instruction"
+        );
         assert_eq!(cpu.sr, 0b1000_0001);
     }
 }
-

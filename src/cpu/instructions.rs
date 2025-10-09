@@ -5,25 +5,20 @@ use super::MyCpu;
 impl MyCpu {
     fn read(&self, address: u16) -> u8 {
         // TODO: this is just a simple implementation
-        if address < 0x2000
-        {
+        if address < 0x2000 {
             self.memory[(address & 0x7FF) as usize]
-        }
-        else {
+        } else {
             self.memory[address as usize]
         }
     }
 
     fn write(&mut self, address: u16, data: u8) {
         // TODO: this is just a simple implementation
-        if address < 0x2000
-        {
+        if address < 0x2000 {
             self.memory[(address & 0x7FF) as usize] = data;
-        }
-        else {
+        } else {
             self.memory[address as usize] = data;
         }
-        
     }
 
     pub fn next_byte(&mut self) -> u8 {
@@ -433,9 +428,8 @@ impl MyCpu {
         self.set_zero_and_negative_flags(self.sr);
     }
     /// Return from Subroutine Instruction - Opcode 0x60 | Addressing Mode - Implied | Bytes - 1 | Cycles - 6
-    /// Pull the address from stack and assign to pc. 
-    pub fn rts(&mut self)
-    {
+    /// Pull the address from stack and assign to pc.
+    pub fn rts(&mut self) {
         let low_byte = self.stack_pull();
         let high_byte = self.stack_pull();
         let target_addr = u16::from_le_bytes([low_byte, high_byte]);
@@ -444,294 +438,264 @@ impl MyCpu {
     }
     /// Set Carry Flag Instruction - Opcode 0x38 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
     /// Set the carry flag(bit 0) in Status Register to 1.
-    pub fn sec(&mut self)
-    {   self.set_flag(FLAG_CARRY, true);
+    pub fn sec(&mut self) {
+        self.set_flag(FLAG_CARRY, true);
         self.cycles += 2;
     }
     /// Set Decimal Flag Instruction - Opcode 0xF8 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
     /// Set the decimal flag (bit 3) in Status Register to 1.
-    pub fn sed(&mut self)
-    {
+    pub fn sed(&mut self) {
         self.set_flag(FLAG_DECIMAL_MODE, true);
         self.cycles += 2;
     }
     /// Set Interrupt Disable Instruction - Opcode 0x78 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
     /// Set the Interrupt flag (bit 2) in Status Register to 1.
-    pub fn sei(&mut self)
-    {
+    pub fn sei(&mut self) {
         self.set_flag(FLAG_INTERRUPT_DISABLE, true);
         self.cycles += 2;
     }
     /// Transfer accumulator to X - Opcode 0xAA | Addressing Mode - Implied | Bytes - 1| Cycles - 2
     /// Transfer the value in accumulator to special register X and update status register if the value is negative or zero
-    pub fn tax(&mut self)
-    {
+    pub fn tax(&mut self) {
         self.x = self.acc;
         self.set_zero_and_negative_flags(self.x);
         self.cycles += 2;
     }
     /// Transfer accumulator to Y - Opcode 0xA8 | Addressing Mode - Implied | Bytes - 1| Cycles - 2
     /// Transfer the value in accumulator to special register Y and update status register if the value is negative or zero
-    pub fn tay(&mut self)
-    {
+    pub fn tay(&mut self) {
         self.y = self.acc;
         self.set_zero_and_negative_flags(self.y);
         self.cycles += 2;
     }
     /// Transfer stack pointer to X - Opcode 0xBA | Addressing Mode - Implied | Bytes - 1| Cycles - 2
     /// Transfer the value in stack pointer to special register X and update status register if the value is negative or zero
-    pub fn tsx(&mut self)
-    {
+    pub fn tsx(&mut self) {
         self.x = self.sp;
         self.set_zero_and_negative_flags(self.x);
         self.cycles += 2;
     }
     /// Transfer  value in X to accumulator - Opcode 0x8A | Addressing Mode - Implied | Bytes - 1| Cycles - 2
     /// Transfer the value in special register X to accumulator and update status register if the value is negative or zero
-    pub fn txa(&mut self)
-    {
+    pub fn txa(&mut self) {
         self.acc = self.x;
         self.set_zero_and_negative_flags(self.acc);
         self.cycles += 2;
     }
     /// Transfer  value in X to stack pointer - Opcode 0x9A | Addressing Mode - Implied | Bytes - 1| Cycles - 2
     /// Transfer the value in special register X to stack pointer
-    pub fn txs(&mut self)
-    {
+    pub fn txs(&mut self) {
         self.sp = self.x;
         self.cycles += 2;
     }
     /// Transfer  value in Y to accumulator - Opcode 0x98 | Addressing Mode - Implied | Bytes - 1| Cycles - 2
     /// Transfer the value in special register Y to accumulator and update status register if the value is negative or zero
-    pub fn tya(&mut self)
-    {
+    pub fn tya(&mut self) {
         self.acc = self.y;
         self.set_zero_and_negative_flags(self.acc);
         self.cycles += 2;
     }
     /// Store value in X to Memory  - Opcode 0x86 | Addressing Mode - Zero Page | Bytes - 2| Cycles - 3
     /// Store the value in special register X to memory
-    pub fn stx_zeropage(&mut self)
-    {
+    pub fn stx_zeropage(&mut self) {
         let (_, addr) = self.get_zeropage_value();
         self.write(addr, self.x);
         self.cycles += 3;
     }
     /// Store value in X to Memory  - Opcode 0x96 | Addressing Mode - Zero Page, Y indexed| Bytes - 2| Cycles - 4
     /// Store the value in special register X to memory
-    pub fn stx_zeropage_yindexed(&mut self)
-    {
+    pub fn stx_zeropage_yindexed(&mut self) {
         let (_, addr) = self.get_zeropage_y_value();
         self.write(addr, self.x);
         self.cycles += 4;
     }
     /// Store value in X to Memory  - Opcode 0x8E | Addressing Mode - Absolute | Bytes - 3| Cycles - 4
     /// Store the value in special register X to memory
-    pub fn stx_absolute(&mut self)
-    {
-        let (_,addr) = self.get_absolute_value();
+    pub fn stx_absolute(&mut self) {
+        let (_, addr) = self.get_absolute_value();
         self.write(addr, self.x);
         self.cycles += 4;
     }
     /// Store value in Y to Memory  - Opcode 0x84 | Addressing Mode - Zero Page | Bytes - 2| Cycles - 3
     /// Store the value in special register Y to memory
-    pub fn sty_zeropage(&mut self)
-    {
+    pub fn sty_zeropage(&mut self) {
         let (_, addr) = self.get_zeropage_value();
         self.write(addr, self.y);
         self.cycles += 3;
     }
     /// Store value in Y to Memory  - Opcode 0x94 | Addressing Mode - Zero Page, X indexed| Bytes - 2| Cycles - 4
     /// Store the value in special register Y to memory
-    pub fn sty_zeropage_xindexed(&mut self)
-    {
+    pub fn sty_zeropage_xindexed(&mut self) {
         let (_, addr) = self.get_zeropage_x_value();
         self.write(addr as u16, self.y);
         self.cycles += 4;
     }
     /// Store value in Y to Memory  - Opcode 0x8C | Addressing Mode - Absolute | Bytes - 3| Cycles - 4
     /// Store the value in special register X to memory
-    pub fn sty_absolute(&mut self)
-    {
-        let (_,addr) = self.get_absolute_value();
+    pub fn sty_absolute(&mut self) {
+        let (_, addr) = self.get_absolute_value();
         self.write(addr, self.y);
         self.cycles += 4;
     }
     /// Store accumulator in Memory - Opcode 0x85 | Addressing Mode - Zeropage | Bytes - 2 | Cycles - 3
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_zeropage(&mut self)
-    {
+    pub fn sta_zeropage(&mut self) {
         let (_, addr) = self.get_zeropage_value();
         self.write(addr, self.acc);
         self.cycles += 3;
     }
     /// Store accumulator in Memory - Opcode 0x95 | Addressing Mode - Zeropage X indexed | Bytes - 2 | Cycles - 4
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_zeropage_xindexed(&mut self)
-    {
+    pub fn sta_zeropage_xindexed(&mut self) {
         let (_, addr) = self.get_zeropage_x_value();
         self.write(addr, self.acc);
         self.cycles += 4;
     }
     /// Store accumulator in Memory - Opcode 0x8D | Addressing Mode - Absolute | Bytes - 3 | Cycles - 4
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_absolute(&mut self)
-    {
+    pub fn sta_absolute(&mut self) {
         let (_, addr) = self.get_absolute_value();
         self.write(addr, self.acc);
         self.cycles += 4;
     }
     /// Store accumulator in Memory - Opcode 0x9D | Addressing Mode - Absolute, X indexed | Bytes - 3 | Cycles - 5
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_absolute_xindexed(&mut self)
-    {
+    pub fn sta_absolute_xindexed(&mut self) {
         let (_, addr) = self.get_absolute_x_value();
         self.write(addr, self.acc);
         self.cycles += 5;
     }
     /// Store accumulator in Memory - Opcode 0x99 | Addressing Mode - Absolute, Y indexed | Bytes - 3 | Cycles - 5
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_absolute_yindexed(&mut self)
-    {
+    pub fn sta_absolute_yindexed(&mut self) {
         let (_, addr) = self.get_absolute_y_value();
         self.write(addr, self.acc);
         self.cycles += 5;
     }
     /// Store accumulator in Memory - Opcode 0x81 | Addressing Mode - Indirect(X) | Bytes - 2 | Cycles - 6
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_indirect_x(&mut self)
-    {
+    pub fn sta_indirect_x(&mut self) {
         let (_, addr) = self.get_indirect_x_value();
         self.write(addr, self.acc);
         self.cycles += 6;
     }
     /// Store accumulator in Memory - Opcode 0x91 | Addressing Mode - Indirect (Y) | Bytes - 2 | Cycles - 6
     /// Store the value in accumulator to the memory address prescribed by operands
-    pub fn sta_indirect_y(&mut self)
-    {
+    pub fn sta_indirect_y(&mut self) {
         let (_, addr) = self.get_indirect_y_value();
         self.write(addr, self.acc);
         self.cycles += 6;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xE9 | Addressing Mode - Immediate | Bytes - 2 | Cycles - 2
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_immediate(&mut self)
-    {
-        let imm:u8 = self.get_immediate_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !imm as u16 + carry as u16;
+    pub fn sbc_immediate(&mut self) {
+        let imm: u8 = self.get_immediate_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !imm as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!imm ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
-        self.set_zero_and_negative_flags(result as u8);   
+        let overflow = (self.acc ^ (result as u8)) & (!imm ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
+        self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
-        self.cycles += 2;  
+        self.cycles += 2;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xE5 | Addressing Mode - Zeropage | Bytes - 2 | Cycles - 3
-    /// Subtract from the accumulator the value from memory from the address and the carry if borrow is present. 
+    /// Subtract from the accumulator the value from memory from the address and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_zeropage(&mut self)
-    {
-        let (operand,_)= self.get_zeropage_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_zeropage(&mut self) {
+        let (operand, _) = self.get_zeropage_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
-        self.set_zero_and_negative_flags(result as u8); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
+        self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 3;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xF5 | Addressing Mode - Zeropage_xindexed | Bytes - 2 | Cycles - 4
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_zeropage_xindexed(&mut self)
-    {
-        let (operand,_) = self.get_zeropage_x_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_zeropage_xindexed(&mut self) {
+        let (operand, _) = self.get_zeropage_x_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
-        self.set_zero_and_negative_flags(result as u8); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
+        self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 4;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xED | Addressing Mode - Absolute | Bytes - 3 | Cycles - 4
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_absolute(&mut self)
-    {
-        let (operand,_) = self.get_absolute_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_absolute(&mut self) {
+        let (operand, _) = self.get_absolute_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 4;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xFD | Addressing Mode - Absolute X indexed | Bytes - 3 | Cycles - 4*
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_absolute_xindexed(&mut self)
-    {
-        let (operand,_)= self.get_absolute_x_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_absolute_xindexed(&mut self) {
+        let (operand, _) = self.get_absolute_x_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
-        self.cycles  += 4;
+        self.cycles += 4;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xF9 | Addressing Mode - Absolute Y indexed | Bytes - 3 | Cycles - 4*
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_absolute_yindexed(&mut self)
-    {
-        let (operand,_)= self.get_absolute_y_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_absolute_yindexed(&mut self) {
+        let (operand, _) = self.get_absolute_y_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 4;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xE1 | Addressing Mode - Indirect X | Bytes - 2 | Cycles - 6
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_indirect_x(&mut self)
-    {
-        let (operand,_) = self.get_indirect_x_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_indirect_x(&mut self) {
+        let (operand, _) = self.get_indirect_x_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 6;
     }
     /// Subtract Memory + Borrow Carry from Accumulator - Opcode 0xF1 | Addressing Mode - Indirect Y | Bytes - 2 | Cycles - 5*
-    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present. 
+    /// Subtract from the accumulator the value prescribed by the operand and the carry if borrow is present.
     /// Equivalent to A+~M+C where ~M is the ones complement
-    pub fn sbc_indirect_y(&mut self)
-    {
-        let (operand,_) = self.get_indirect_y_value();
-        let carry:u8 = if self.get_carry_flag() {1} else {0};
-        let result:u16 = self.acc as u16 + !operand as u16 + carry as u16;
+    pub fn sbc_indirect_y(&mut self) {
+        let (operand, _) = self.get_indirect_y_value();
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !operand as u16 + carry as u16;
         self.set_flag(FLAG_CARRY, result > 0xFF);
-        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80  !=0 ;
-        self.set_flag(FLAG_OVERFLOW, overflow); 
+        let overflow = (self.acc ^ (result as u8)) & (!operand ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 5;
     }
-    
 }

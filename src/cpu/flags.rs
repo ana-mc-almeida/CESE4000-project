@@ -41,13 +41,10 @@ impl MyCpu {
         self.set_negative_flag(value);
     }
 
-    pub fn get_carry_flag(&mut self) ->bool
-    {
-        if self.sr & FLAG_CARRY == FLAG_CARRY
-        {
+    pub fn get_carry_flag(&mut self) -> bool {
+        if self.sr & FLAG_CARRY == FLAG_CARRY {
             true
-        }
-        else {
+        } else {
             false
         }
     }

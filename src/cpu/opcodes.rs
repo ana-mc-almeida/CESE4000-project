@@ -81,31 +81,31 @@ pub const OPCODE_RTS: u8 = 0x60; // Implied
 
 //Set Carry Flag
 pub const OPCODE_SEC: u8 = 0x38; // Implied
-//Set Decimal Flag
+                                 //Set Decimal Flag
 pub const OPCODE_SED: u8 = 0xF8; //Implied
-//Set Interrupt Flag
+                                 //Set Interrupt Flag
 pub const OPCODE_SEI: u8 = 0x78; //Implied
-//Transfer Accumulator to X register
+                                 //Transfer Accumulator to X register
 pub const OPCODE_TAX: u8 = 0xAA; //Implied
-//Transfer Accumulator to Y register
+                                 //Transfer Accumulator to Y register
 pub const OPCODE_TAY: u8 = 0xA8; //Implied
-//Transfer Stack Pointer to X register
+                                 //Transfer Stack Pointer to X register
 pub const OPCODE_TSX: u8 = 0xBA; //Implied
-//Transfer  X register to accumulator
+                                 //Transfer  X register to accumulator
 pub const OPCODE_TXA: u8 = 0x8A; //Implied
-//Transfer  X register to stack pointer
+                                 //Transfer  X register to stack pointer
 pub const OPCODE_TXS: u8 = 0x9A; //Implied
-//Transfer  Y register to Accumulator
+                                 //Transfer  Y register to Accumulator
 pub const OPCODE_TYA: u8 = 0x98; //Implied
-//Store X at address
+                                 //Store X at address
 pub const OPCODE_STX_ZP: u8 = 0x86; //zeropage
 pub const OPCODE_STX_ZPY: u8 = 0x96; //zeropage_yindexed
 pub const OPCODE_STX_ABS: u8 = 0x8E; //absolute
-//Store Y at address
+                                     //Store Y at address
 pub const OPCODE_STY_ZP: u8 = 0x84; //zeropage
 pub const OPCODE_STY_ZPX: u8 = 0x94; //zeropage_xindexed
 pub const OPCODE_STY_ABS: u8 = 0x8C; //absolute
-//Store Accumulator at address
+                                     //Store Accumulator at address
 pub const OPCODE_STA_ZP: u8 = 0x85; //zeropage
 pub const OPCODE_STA_ZPX: u8 = 0x95; //zeropage_xindexed
 pub const OPCODE_STA_ABS: u8 = 0x8D; //absolute
@@ -113,7 +113,7 @@ pub const OPCODE_STA_ABSX: u8 = 0x9D; //absolute X indexed
 pub const OPCODE_STA_ABSY: u8 = 0x99; //absolute y indexed
 pub const OPCODE_STA_INDX: u8 = 0x81; //indirect X
 pub const OPCODE_STA_INDY: u8 = 0x91; //indirect Y
-//Subtract Accumulator with borrow
+                                      //Subtract Accumulator with borrow
 pub const OPCODE_SBC_IMM: u8 = 0xE9; //immediate
 pub const OPCODE_SBC_ZP: u8 = 0xE5; //zeropage
 pub const OPCODE_SBC_ZPX: u8 = 0xF5; //zeropage_xindexed
