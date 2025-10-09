@@ -826,7 +826,7 @@ impl MyCpu {
     /// The interrupt disable flag is not set automatically.
     pub fn brk(&mut self) {
         self.set_flag(FLAG_INTERRUPT_DISABLE, true);
-        
+
         // Pushing pc to stack
         let low_byte = (self.pc + 2 & 0xFF) as u8;
         let high_byte = ((self.pc + 2 >> 8) & 0xFF) as u8;
@@ -840,5 +840,17 @@ impl MyCpu {
         // Setting pc to the IRQ vector address
         self.pc = self.fetch_word(0xFFFE);
         self.cycles += 7;
+    }
+
+    /// BVC - Branch on Overflow Clear
+    pub fn bvc(&mut self) {
+        let is_overflow_clear = !self.has_flag(FLAG_OVERFLOW);
+        self.branch_if_relative(is_overflow_clear);
+    }
+
+    /// BVS - Branch on Overflow Set
+    pub fn bvs(&mut self) {
+        let is_overflow_set = self.has_flag(FLAG_OVERFLOW);
+        self.branch_if_relative(is_overflow_set);
     }
 }

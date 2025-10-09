@@ -174,3 +174,9 @@ pub const OPCODE_BPL_RELATIVE: u8 = 0x10;
 
 // BRK - Force Break
 pub const OPCODE_BRK_IMPLIED: u8 = 0x00;
+
+// BVC - Branch on Overflow Clear
+pub const OPCODE_BVC_RELATIVE: u8 = 0x50;
+
+// BVS - Branch on Overflow Set
+pub const OPCODE_BVS_RELATIVE: u8 = 0x70;

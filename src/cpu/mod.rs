@@ -362,6 +362,12 @@ impl Cpu for MyCpu {
             // BRK
             OPCODE_BRK_IMPLIED => self.brk(),
 
+            // BVC
+            OPCODE_BVC_RELATIVE => self.bvc(),
+
+            // BVS
+            OPCODE_BVS_RELATIVE => self.bvs(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };
