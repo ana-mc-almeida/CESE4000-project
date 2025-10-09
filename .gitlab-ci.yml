@@ -10,7 +10,6 @@ variables:
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - target/
     - ~/.cargo/registry/
     - ~/.cargo/git/
 
@@ -20,10 +19,6 @@ build:
   script:
     - echo "Building project..."
     - cargo build --release
-  artifacts:
-    paths:
-      - target/release/
-    expire_in: 1 week
   only:
     - merge_requests
     - main
