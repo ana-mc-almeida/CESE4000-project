@@ -356,6 +356,9 @@ impl Cpu for MyCpu {
             // BNE
             OPCODE_BNE_RELATIVE => self.bne(),
 
+            // BPL
+            OPCODE_BPL_RELATIVE => self.blp(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

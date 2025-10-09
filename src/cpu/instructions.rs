@@ -808,4 +808,10 @@ impl MyCpu {
         let is_result_zero = self.has_flag(FLAG_ZERO);
         self.branch_if_relative(!is_result_zero);
     }
+
+    /// BLP - Branch on Result Plus
+    pub fn blp(&mut self) {
+        let is_result_negative = self.has_flag(FLAG_NEGATIVE);
+        self.branch_if_relative(!is_result_negative);
+    }
 }

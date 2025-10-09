@@ -168,3 +168,6 @@ pub const OPCODE_BMI_RELATIVE: u8 = 0x30;
 
 // BNE - Branch on Result not Zero
 pub const OPCODE_BNE_RELATIVE: u8 = 0xD0;
+
+// BPL - Branch on Result Plus
+pub const OPCODE_BPL_RELATIVE: u8 = 0x10;
