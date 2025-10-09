@@ -263,28 +263,82 @@ impl Cpu for MyCpu {
             OPCODE_JSR_ABSOLUTE => self.jsr(),
 
             // LDA
-            OPCODE_LDA_IMMEDIATE => { let value = self.get_immediate_value(); self.lda(value); }
-            OPCODE_LDA_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.lda(value); }
-            OPCODE_LDA_ZEROPAGE_X => { let (value, _) = self.get_zeropage_x_value(); self.lda(value); }
-            OPCODE_LDA_ABSOLUTE => { let (value, _) = self.get_absolute_value(); self.lda(value); }
-            OPCODE_LDA_ABSOLUTE_X => { let (value, _) = self.get_absolute_x_value(); self.lda(value); }
-            OPCODE_LDA_ABSOLUTE_Y => { let (value, _) = self.get_absolute_y_value(); self.lda(value); }
-            OPCODE_LDA_INDIRECT_X => { let (value, _) = self.get_indirect_x_value(); self.lda(value); }
-            OPCODE_LDA_INDIRECT_Y => { let (value, _) = self.get_indirect_y_value(); self.lda(value); }
+            OPCODE_LDA_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_ZEROPAGE_X => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_ABSOLUTE_X => {
+                let (value, _) = self.get_absolute_x_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_ABSOLUTE_Y => {
+                let (value, _) = self.get_absolute_y_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_INDIRECT_X => {
+                let (value, _) = self.get_indirect_x_value();
+                self.lda(value);
+            }
+            OPCODE_LDA_INDIRECT_Y => {
+                let (value, _) = self.get_indirect_y_value();
+                self.lda(value);
+            }
 
             // LDX
-            OPCODE_LDX_IMMEDIATE => { let value = self.get_immediate_value(); self.ldx(value); }
-            OPCODE_LDX_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.ldx(value); }
-            OPCODE_LDX_ZEROPAGE_Y => { let (value, _) = self.get_zeropage_y_value(); self.ldx(value); }
-            OPCODE_LDX_ABSOLUTE => { let (value, _)= self.get_absolute_value(); self.ldx(value); }
-            OPCODE_LDX_ABSOLUTE_Y => { let (value, _) = self.get_absolute_y_value(); self.ldx(value); }
+            OPCODE_LDX_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.ldx(value);
+            }
+            OPCODE_LDX_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.ldx(value);
+            }
+            OPCODE_LDX_ZEROPAGE_Y => {
+                let (value, _) = self.get_zeropage_y_value();
+                self.ldx(value);
+            }
+            OPCODE_LDX_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.ldx(value);
+            }
+            OPCODE_LDX_ABSOLUTE_Y => {
+                let (value, _) = self.get_absolute_y_value();
+                self.ldx(value);
+            }
 
             // LDY
-            OPCODE_LDY_IMMEDIATE => { let value = self.get_immediate_value(); self.ldy(value); }
-            OPCODE_LDY_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.ldy(value); }
-            OPCODE_LDY_ZEROPAGE_X => { let (value, _) = self.get_zeropage_x_value(); self.ldy(value); }
-            OPCODE_LDY_ABSOLUTE => { let (value, _) = self.get_absolute_value(); self.ldy(value); }
-            OPCODE_LDY_ABSOLUTE_X => { let (value, _) = self.get_absolute_x_value(); self.ldy(value); }
+            OPCODE_LDY_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.ldy(value);
+            }
+            OPCODE_LDY_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.ldy(value);
+            }
+            OPCODE_LDY_ZEROPAGE_X => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.ldy(value);
+            }
+            OPCODE_LDY_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.ldy(value);
+            }
+            OPCODE_LDY_ABSOLUTE_X => {
+                let (value, _) = self.get_absolute_x_value();
+                self.ldy(value);
+            }
 
             // LSR
             OPCODE_LSR_ACCUMULATOR => self.acc = self.lsr(self.acc),
@@ -317,14 +371,38 @@ impl Cpu for MyCpu {
             OPCODE_NOP => { /* No operation */ }
 
             // ORA
-            OPCODE_ORA_IMMEDIATE => { let value = self.get_immediate_value(); self.ora(value); }
-            OPCODE_ORA_ZEROPAGE => { let (value, _) = self.get_zeropage_value(); self.ora(value); }
-            OPCODE_ORA_ZEROPAGE_X => { let (value, _) = self.get_zeropage_x_value(); self.ora(value); }
-            OPCODE_ORA_ABSOLUTE => { let (value, _) = self.get_absolute_value(); self.ora(value); }
-            OPCODE_ORA_ABSOLUTE_X => { let (value, _) = self.get_absolute_x_value(); self.ora(value); }
-            OPCODE_ORA_ABSOLUTE_Y => { let (value, _) = self.get_absolute_y_value(); self.ora(value); }
-            OPCODE_ORA_INDIRECT_X => { let (value, _) = self.get_indirect_x_value(); self.ora(value); }
-            OPCODE_ORA_INDIRECT_Y => { let (value, _) = self.get_indirect_y_value(); self.ora(value); }
+            OPCODE_ORA_IMMEDIATE => {
+                let value = self.get_immediate_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_ZEROPAGE => {
+                let (value, _) = self.get_zeropage_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_ZEROPAGE_X => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_ABSOLUTE => {
+                let (value, _) = self.get_absolute_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_ABSOLUTE_X => {
+                let (value, _) = self.get_absolute_x_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_ABSOLUTE_Y => {
+                let (value, _) = self.get_absolute_y_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_INDIRECT_X => {
+                let (value, _) = self.get_indirect_x_value();
+                self.ora(value);
+            }
+            OPCODE_ORA_INDIRECT_Y => {
+                let (value, _) = self.get_indirect_y_value();
+                self.ora(value);
+            }
 
             // STACK
             OPCODE_PHA => self.pha(),
