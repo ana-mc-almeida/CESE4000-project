@@ -122,3 +122,13 @@ pub const OPCODE_SBC_ABSX: u8 = 0xFD; //absolute X indexed
 pub const OPCODE_SBC_ABSY: u8 = 0xF9; //absolute y indexed
 pub const OPCODE_SBC_INDX: u8 = 0xE1; //indirect X
 pub const OPCODE_SBC_INDY: u8 = 0xF1; //indirect Y
+
+// ADC - Add with Carry
+pub const OPCODE_ADC_IMMEDIATE: u8 = 0x69;
+pub const OPCODE_ADC_ZEROPAGE: u8 = 0x65;
+pub const OPCODE_ADC_ZEROPAGE_X: u8 = 0x75;
+pub const OPCODE_ADC_ABSOLUTE: u8 = 0x6D;
+pub const OPCODE_ADC_ABSOLUTE_X: u8 = 0x7D;
+pub const OPCODE_ADC_ABSOLUTE_Y: u8 = 0x79;
+pub const OPCODE_ADC_INDIRECT_X: u8 = 0x61;
+pub const OPCODE_ADC_INDIRECT_Y: u8 = 0x71;

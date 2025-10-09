@@ -63,49 +63,49 @@ impl MyCpu {
     // Instruction implementations
 
     // Addressing mode value getters
-    fn get_immediate_value(&mut self) -> u8 {
+    pub fn get_immediate_value(&mut self) -> u8 {
         self.next_byte()
     }
 
-    fn get_zeropage_value(&mut self) -> (u8, u16) {
+    pub fn get_zeropage_value(&mut self) -> (u8, u16) {
         let address = self.next_byte() as u16;
         (self.read(address), address)
     }
 
-    fn get_zeropage_x_value(&mut self) -> (u8, u16) {
+    pub fn get_zeropage_x_value(&mut self) -> (u8, u16) {
         let address = self.next_byte().wrapping_add(self.x) as u16;
         (self.read(address), address)
     }
 
-    fn get_zeropage_y_value(&mut self) -> (u8, u16) {
+    pub fn get_zeropage_y_value(&mut self) -> (u8, u16) {
         let address = self.next_byte().wrapping_add(self.y) as u16;
         (self.read(address), address)
     }
 
-    fn get_absolute_value(&mut self) -> (u8, u16) {
+    pub fn get_absolute_value(&mut self) -> (u8, u16) {
         let address = self.next_word();
         (self.read(address), address)
     }
 
-    fn get_absolute_x_value(&mut self) -> (u8, u16) {
+    pub fn get_absolute_x_value(&mut self) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.x as u16);
         (self.read(address), address)
     }
 
-    fn get_absolute_y_value(&mut self) -> (u8, u16) {
+    pub fn get_absolute_y_value(&mut self) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.y as u16);
         (self.read(address), address)
     }
 
-    fn get_indirect_x_value(&mut self) -> (u8, u16) {
+    pub fn get_indirect_x_value(&mut self) -> (u8, u16) {
         let temporary_address = self.next_byte().wrapping_add(self.x);
         let address = self.fetch_word(temporary_address as u16);
         (self.read(address), address)
     }
 
-    fn get_indirect_y_value(&mut self) -> (u8, u16) {
+    pub fn get_indirect_y_value(&mut self) -> (u8, u16) {
         let zero_page_address = self.next_byte();
         let base_address = self.fetch_word(zero_page_address as u16);
         let address = base_address.wrapping_add(self.y as u16);
@@ -697,5 +697,27 @@ impl MyCpu {
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
         self.cycles += 5;
+    }
+
+    /// Add Memory to Accumulator with Carry
+    pub fn adc(&mut self, value: u8) {
+        let carry: u16 = if self.has_flag(FLAG_CARRY) { 1 } else { 0 };
+
+        let sum: u16 = self.acc as u16 + value as u16 + carry;
+
+        let result = sum as u8; // only the 8 last bits
+
+        self.set_zero_and_negative_flags(result);
+
+        // true if the sum is > 255
+        self.set_flag(FLAG_CARRY, sum > 0xFF);
+
+        // true if the sign bit of the result is different from the sign bit of the value
+        self.set_flag(
+            FLAG_OVERFLOW,
+            (self.acc ^ result) & (value ^ result) & 0x80 != 0,
+        );
+
+        self.acc = result
     }
 }

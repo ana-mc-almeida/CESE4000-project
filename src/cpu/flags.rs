@@ -20,6 +20,10 @@ impl MyCpu {
         }
     }
 
+    pub fn has_flag(&self, flag: u8) -> bool {
+        self.sr & flag == flag
+    }
+
     fn set_zero_flag(&mut self, value: u8) {
         if value == 0 {
             self.set_flag(FLAG_ZERO, true);
