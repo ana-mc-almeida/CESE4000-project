@@ -802,4 +802,10 @@ impl MyCpu {
         let is_result_minus = self.has_flag(FLAG_NEGATIVE);
         self.branch_if_relative(is_result_minus);
     }
+
+    /// BNE - Branch on Result not Zero
+    pub fn bne(&mut self) {
+        let is_result_zero = self.has_flag(FLAG_ZERO);
+        self.branch_if_relative(!is_result_zero);
+    }
 }
