@@ -342,10 +342,12 @@ impl Cpu for MyCpu {
             OPCODE_BIT_ZEROPAGE => {
                 let (value, _) = self.get_zeropage_value();
                 self.bit(value);
+                self.cycles += 3;
             }
             OPCODE_BIT_ABSOLUTE => {
                 let (value, _) = self.get_absolute_value();
                 self.bit(value);
+                self.cycles += 4;
             }
 
             // Unknown instruction
