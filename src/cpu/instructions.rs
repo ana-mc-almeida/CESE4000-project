@@ -177,21 +177,25 @@ impl MyCpu {
     pub fn inc_zeropage(&mut self) {
         let (value, address) = self.get_zeropage_value();
         self.write(address, value.wrapping_add(1));
+        self.set_zero_and_negative_flags(value.wrapping_add(1));
     }
 
     pub fn inc_zeropage_x(&mut self) {
         let (value, address) = self.get_zeropage_x_value();
         self.write(address, value.wrapping_add(1));
+        self.set_zero_and_negative_flags(value.wrapping_add(1));
     }
 
     pub fn inc_absolute(&mut self) {
         let (value, address) = self.get_absolute_value();
         self.write(address, value.wrapping_add(1));
+        self.set_zero_and_negative_flags(value.wrapping_add(1));
     }
 
     pub fn inc_absolute_x(&mut self) {
         let (value, address) = self.get_absolute_x_value();
         self.write(address, value.wrapping_add(1));
+        self.set_zero_and_negative_flags(value.wrapping_add(1));
     }
 
     // INX - Increment X Register by One

@@ -1188,4 +1188,45 @@ mod instruction_unittests {
         );
         assert_eq!(cpu.sr, 0b1000_0001);
     }
+    #[test]
+    pub fn utest_inc() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8001; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x35, 0xFF);
+        cpu.inc_zeropage();
+        assert_eq!(cpu.memory.read(0x35), 0x00);
+        assert_eq!(cpu.sr, 0b0000_0010);
+
+        cpu.pc = 0x8001;
+        cpu.x = 0x3; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x38, 0x7F);
+        cpu.inc_zeropage_x();
+        assert_eq!(cpu.memory.read(0x38), 0x80);
+        assert_eq!(cpu.sr, 0b1000_0000);
+
+        cpu.pc = 0x8001;
+        cpu.x = 0x3; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x00);
+        cpu.memory.write(0x0035, 0x23);
+        cpu.inc_absolute();
+        assert_eq!(cpu.memory.read(0x35), 0x24);
+        assert_eq!(cpu.sr, 0b0000_0000);
+
+        cpu.pc = 0x8001;
+        cpu.x = 0x5; // Accumulator
+        cpu.sr = 0b0000_0010;
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x00);
+        cpu.memory.write(0x003A, 0x00);
+        cpu.inc_absolute_x();
+        assert_eq!(cpu.memory.read(0x3A), 0x01);
+        assert_eq!(cpu.sr, 0b0000_0000);
+    }
 }
