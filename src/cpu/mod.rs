@@ -1,10 +1,12 @@
 mod errors;
 mod flags;
 mod instructions;
+mod memory;
 mod opcodes;
 mod tests;
 
 use crate::cpu::errors::*;
+use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
 use tudelft_nes_ppu::{Cpu, Ppu};
 use tudelft_nes_test::TestableCpu;
@@ -18,7 +20,7 @@ pub struct MyCpu {
     sr: u8,  // status register - flags
     sp: u8,  // stack pointer
     // Memory
-    memory: [u8; 0x10000], // 10KB
+    memory: Bus,
     //Cycle count
     cycles: u32,
 }
@@ -32,7 +34,7 @@ impl Default for MyCpu {
             y: Default::default(),
             sr: Default::default(),
             sp: Default::default(),
-            memory: [0; 0x10000],
+            memory: Bus::default(),
             cycles: Default::default(),
         }
     }
@@ -501,6 +503,6 @@ impl TestableCpu for MyCpu {
 
     fn memory_read(&self, address: u16) -> u8 {
         // TODO: this is just an simple implementation
-        self.memory[address as usize]
+        self.memory.read(address)
     }
 }
