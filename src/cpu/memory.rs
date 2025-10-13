@@ -1,8 +1,8 @@
 pub struct Bus {
     ram: [u8; 0x800], // 2KB RAM
-                      // mapper: Box<dyn Mapper>,
+    // mapper: Box<dyn Mapper>,
+    memory: [u8; 0x10000], // FIXME: only for tests. shuld be removed
 }
-
 // pub trait Mapper {
 //     fn write(&mut self, address: u16, data: u8);
 //     fn read(&self, address: u16) -> u8;
@@ -13,6 +13,7 @@ impl Default for Bus {
         Self {
             ram: [0; 0x800],
             // mapper: Box::new(NROM {}),
+            memory: [0; 0x10000],
         }
     }
 }
@@ -33,7 +34,7 @@ impl Bus {
             RAM_START..=RAM_END => self.ram[(address & 0x7FF) as usize],
             _ => {
                 // TODO: this should throw an error
-                self.ram[(address) as usize]
+                self.memory[(address) as usize]
             }
         }
     }
@@ -47,7 +48,7 @@ impl Bus {
             // }
             _ => {
                 // TODO: this should throw an error
-                self.ram[(address) as usize] = data
+                self.memory[(address) as usize] = data
             }
         }
     }
