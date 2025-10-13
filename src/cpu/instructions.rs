@@ -7,21 +7,18 @@ use super::flags::FLAG_CARRY;
 use super::MyCpu;
 impl MyCpu {
     pub fn read(&self, address: u16) -> u8 {
-        // TODO: this is just a simple implementation
-        if address < 0x2000 {
-            self.memory[(address & 0x7FF) as usize]
-        } else {
-            self.memory[address as usize]
-        }
+        self.memory.read(address)
     }
 
     pub fn write(&mut self, address: u16, data: u8) {
-        // TODO: this is just a simple implementation
-        if address < 0x2000 {
-            self.memory[(address & 0x7FF) as usize] = data;
-        } else {
-            self.memory[address as usize] = data;
-        }
+        self.memory.write(address, data);
+    }
+
+    fn write_word(&mut self, address: u16, data: u16) {
+        let low = (data & 0xFF) as u8;
+        let high = (data >> 8) as u8;
+        self.write(address, low);
+        self.write(address.wrapping_add(1), high);
     }
 
     pub fn next_byte(&mut self) -> u8 {
@@ -62,7 +59,7 @@ impl MyCpu {
     fn stack_pull(&mut self) -> u8 {
         self.sp = self.sp.wrapping_add(1);
         let addr = 0x0100 + self.sp as u16;
-        self.memory[addr as usize]
+        self.memory.read(addr)
     }
 
     ///Stack Page  0x100 - 0x1FF
@@ -71,7 +68,7 @@ impl MyCpu {
     ///Use wrapping_add and wrapping_sub to achieve the wrapping behaviour of the stack
     fn stack_push(&mut self, value: u8) {
         let addr = 0x0100 + self.sp as u16;
-        self.memory[addr as usize] = value;
+        self.memory.write(addr, value);
         self.sp = self.sp.wrapping_sub(1);
     }
 
