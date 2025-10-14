@@ -469,6 +469,85 @@ impl Cpu for MyCpu {
             // RTI
             OPCODE_RTI => self.rti(),
 
+            OPCODE_CLD => self.cld(),
+            OPCODE_CLI => self.cli(),
+            OPCODE_CLV => self.clv(),
+
+            OPCODE_CMP_IMM => {
+                let value = self.get_immediate_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_ZP => {
+                let (value, _) = self.get_zeropage_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_ZPX => {
+                let (value, _) = self.get_zeropage_x_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_ABS => {
+                let (value, _) = self.get_absolute_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_ABSX => {
+                let (value, _) = self.get_absolute_x_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_ABSY => {
+                let (value, _) = self.get_absolute_y_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_INDX => {
+                let (value, _) = self.get_indirect_x_value();
+                self.cmp(value);
+            }
+            OPCODE_CMP_INDY => {
+                let (value, _) = self.get_indirect_y_value();
+                self.cmp(value);
+            }
+            OPCODE_CPX_IMM => {
+                let value = self.get_immediate_value();
+                self.cpx(value);
+            }
+            OPCODE_CPX_ZP => {
+                let (value, _) = self.get_zeropage_value();
+                self.cpx(value);
+            }
+            OPCODE_CPX_ABS => {
+                let (value, _) = self.get_absolute_value();
+                self.cpx(value);
+            }
+            OPCODE_CPY_IMM => {
+                let value = self.get_immediate_value();
+                self.cpy(value);
+            }
+            OPCODE_CPY_ZP => {
+                let (value, _) = self.get_zeropage_value();
+                self.cpy(value);
+            }
+            OPCODE_CPY_ABS => {
+                let (value, _) = self.get_absolute_value();
+                self.cpy(value);
+            }
+            OPCODE_DEC_ZP => {
+                let (value, addr) = self.get_zeropage_value();
+                self.dec(value, addr);
+            }
+            OPCODE_DEC_ZPX => {
+                let (value, addr) = self.get_zeropage_x_value();
+                self.dec(value, addr);
+            }
+            OPCODE_DEC_ABS => {
+                let (value, addr) = self.get_absolute_value();
+                self.dec(value, addr);
+            }
+            OPCODE_DEC_ABSX => {
+                let (value, addr) = self.get_absolute_x_value();
+                self.dec(value, addr);
+            }
+            OPCODE_DEX => self.dex(),
+            OPCODE_DEY => self.dey(),
+
             // Unknown instruction
             _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };

@@ -759,4 +759,75 @@ impl MyCpu {
         self.set_flag(FLAG_CARRY, false);
         self.cycles += 2;
     }
+
+    /// Clear Decimal Flag - Opcode 0xD8 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
+    /// Clear the bit 3 in SR Register
+    pub fn cld(&mut self) {
+        self.set_flag(FLAG_DECIMAL_MODE, false);
+        self.cycles += 2;
+    }
+
+    /// Clear Interrupt Disable Flag - Opcode 0x58 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
+    /// Clear the bit 2 in SR Register
+    pub fn cli(&mut self) {
+        self.set_flag(FLAG_INTERRUPT_DISABLE, false);
+        self.cycles += 2;
+    }
+
+    /// Clear Overflow Flag - Opcode 0xB8 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
+    /// Clear the bit 6 in SR Register
+    pub fn clv(&mut self) {
+        self.set_flag(FLAG_OVERFLOW, false);
+        self.cycles += 2;
+    }
+    /// Compare Accumulator - Opcode 0xC9, 0xC5, 0xD5, 0xCD, 0xDD, 0xD9, 0xC1, 0xD1 |
+    /// Addressing Mode - Immediate, Zeropage, Zeropage X, Absolute, Absolute X, Absolute Y, Indirect X, Indirect Y |
+    /// Bytes - 2,2,2,3,3,3,2,2 | Cycles - 2,3,4,4,4,4*,4*,6,5*
+    /// All the cmp opcodes are mapped to this function with value extracted from addressing mode as input
+    /// Compare value in Memory to X register and update Z, N, C bits in SR Register
+    pub fn cmp(&mut self, value: u8) {
+        self.set_flag(FLAG_CARRY, self.acc >= value);
+        self.set_flag(FLAG_ZERO, self.acc == value);
+        self.set_flag(FLAG_NEGATIVE, self.acc.wrapping_sub(value) & 0x80 == 0x80);
+    }
+
+    /// Compare X register - Opcode 0xE0,0xE4,0xEC | Addressing Mode - Immediate, Zeropage, Absolute | Bytes - 2,2,3 | Cycles - 2,3,4
+    /// All the cpx opcodes are mapped to this function with value extracted from addressing mode as input
+    /// Compare value in Memory to X register and update Z, N, C bits in SR Register
+    pub fn cpx(&mut self, value: u8) {
+        self.set_flag(FLAG_CARRY, self.x >= value);
+        self.set_flag(FLAG_ZERO, self.x == value);
+        self.set_flag(FLAG_NEGATIVE, (self.x.wrapping_sub(value)) & 0x80 == 0x80);
+    }
+    /// Compare Y register - Opcode 0xC0,0xC4,0xCC | Addressing Mode - Immediate, Zeropage, Absolute | Bytes - 2,2,3 | Cycles - 2,3,4
+    /// All the cpy opcodes are mapped to this function with value extracted from addressing mode as input
+    /// Compare value in Memory to Y register and update Z, N, C bits in SR Register
+    pub fn cpy(&mut self, value: u8) {
+        self.set_flag(FLAG_CARRY, self.y >= value);
+        self.set_flag(FLAG_ZERO, self.y == value);
+        self.set_flag(FLAG_NEGATIVE, (self.y.wrapping_sub(value)) & 0x80 == 0x80);
+    }
+    /// Decrement Memory by One - Opcode 0xC6,0xD6,0xCE,0xDE | Addressing Mode - Zeropage, Zeropage X, Absolute, Absolute X | Bytes - 2,2,3,3 | Cycles - 5,6,6,7
+    /// All the dec opcodes are mapped to this function with value and address extracted from addressing mode as imput arguments
+    /// Decrement value in Memory and update Z, N bits in SR Register
+    pub fn dec(&mut self, value: u8, address: u16) {
+        let data: u8 = value.wrapping_sub(1);
+        self.write(address, data);
+        self.set_flag(FLAG_ZERO, data == 0x00);
+        self.set_flag(FLAG_NEGATIVE, data & 0x80 == 0x80);
+    }
+    /// Decrement X register by One - Opcode 0xCA | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
+    /// Decrement value in X register and update Z, N bits in SR Register
+    pub fn dex(&mut self) {
+        self.x = self.x.wrapping_sub(1);
+        self.set_flag(FLAG_ZERO, self.x == 0x00);
+        self.set_flag(FLAG_NEGATIVE, self.x & 0x80 == 0x80);
+    }
+    /// Decrement Y register by One - Opcode 0x88 | Addressing Mode - Implied | Bytes - 1 | Cycles - 2
+    /// Decrement value in Y register and update Z, N bits in SR Register
+    pub fn dey(&mut self) {
+        self.y = self.y.wrapping_sub(1);
+        self.set_flag(FLAG_ZERO, self.y == 0x00);
+        self.set_flag(FLAG_NEGATIVE, self.y & 0x80 == 0x80);
+    }
 }
