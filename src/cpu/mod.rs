@@ -42,12 +42,10 @@ impl Default for MyCpu {
     }
 }
 
-/// See docs of `Cpu` for explanations of each function
-impl Cpu for MyCpu {
-    type TickError = MyTickError;
-
-    fn tick(&mut self, _ppu: &mut Ppu) -> Result<(), MyTickError> {
+impl MyCpu {
+    fn execute(&mut self) -> Result<(), MyCpuError> {
         let opcode = self.next_byte();
+
         match opcode {
             // EOR - Exclusive-OR Memory with Accumulator
             OPCODE_EOR_IMM => {
@@ -830,9 +828,18 @@ impl Cpu for MyCpu {
             | OPCODE_JAM12 => self.jam(),
 
             // Unknown instruction
-            _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
+            _ => return Err(MyCpuError::UnknownInstruction(opcode.to_string())),
         };
+        Ok(())
+    }
+}
 
+/// See docs of `Cpu` for explanations of each function
+impl Cpu for MyCpu {
+    type TickError = MyTickError;
+
+    fn tick(&mut self, _ppu: &mut Ppu) -> Result<(), MyTickError> {
+        self.execute();
         Ok(())
     }
 
