@@ -1,0 +1,96 @@
+use thiserror::Error;
+use tudelft_nes_ppu::Mirroring;
+
+mod tests;
+
+#[derive(Debug, Error)]
+pub enum MyCartridgeError {
+    #[error("Invalid ROM: {0}")]
+    InvalidRom(String),
+}
+
+pub struct Cartridge {
+    pub prg_rom: Vec<u8>,
+    pub chr_rom: Option<Vec<u8>>,
+    pub chr_ram: Option<[u8; 0x2000]>, // 8KB CHR
+    pub mirroring: Mirroring,
+    pub mapper_id: u8,
+}
+
+impl Cartridge {
+    fn parse_header(rom: &[u8]) -> Result<(usize, usize, Mirroring, u8), MyCartridgeError> {
+        if rom.len() < 16 {
+            return Err(MyCartridgeError::InvalidRom(
+                "ROM data is too short to contain a valid header".to_string(),
+            ));
+        }
+
+        // NES
+        if &rom[0..3] != b"NES" {
+            return Err(MyCartridgeError::InvalidRom(
+                "Invalid NES file signature".to_string(),
+            ));
+        }
+
+        // 26 ASCII character that implied the end of a file on old computers
+        if rom[3] != 26 {
+            return Err(MyCartridgeError::InvalidRom(
+                "Invalid NES file signature".to_string(),
+            ));
+        }
+
+        // program ROM size
+        let prg_rom_size = rom[4] as usize * 1024; // Size in bytes
+        if prg_rom_size == 0 {
+            return Err(MyCartridgeError::InvalidRom(
+                "PRG ROM size cannot be zero".to_string(),
+            ));
+        }
+
+        // character ROM size
+        let chr_rom_size = rom[5] as usize * 1024; // Size in bytes
+
+        // mirroring
+        let seventh_byte = rom[6];
+        let mirroring = match seventh_byte & 0x01 {
+            0 => Mirroring::Horizontal,
+            1 => Mirroring::Vertical,
+            _ => {
+                return Err(MyCartridgeError::InvalidRom(
+                    "Invalid mirroring flag".to_string(),
+                ))
+            }
+        };
+
+        // mapper ID
+        let eighth_byte = rom[7];
+        let mapper_id = eighth_byte >> 4;
+
+        Ok((prg_rom_size, chr_rom_size, mirroring, mapper_id))
+    }
+
+    pub fn new(rom: &[u8]) -> Result<Self, MyCartridgeError> {
+        let (prg_rom_size, chr_rom_size, mirroring, mapper_id) = Self::parse_header(rom)?;
+
+        let prg_rom = rom[16..16 + prg_rom_size].to_vec();
+
+        // If chr_rom_size is 0, we use character RAM instead of ROM
+        let chr_ram;
+        let chr_rom;
+        if chr_rom_size == 0 {
+            chr_ram = Some([0; 0x2000]);
+            chr_rom = None;
+        } else {
+            chr_ram = None;
+            chr_rom = Some(rom[16 + prg_rom_size..16 + prg_rom_size + chr_rom_size].to_vec());
+        }
+
+        Ok(Cartridge {
+            mirroring,
+            mapper_id,
+            prg_rom,
+            chr_rom,
+            chr_ram,
+        })
+    }
+}
