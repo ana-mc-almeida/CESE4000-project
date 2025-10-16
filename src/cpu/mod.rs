@@ -9,6 +9,8 @@ use crate::cartridge::Cartridge;
 use crate::cpu::errors::{MyGetCpuError, MyTickError};
 use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
+use crate::mapper::{self, *};
+use tudelft_nes_ppu::Mirroring;
 use tudelft_nes_ppu::{Cpu, Ppu};
 use tudelft_nes_test::TestableCpu;
 
@@ -24,6 +26,8 @@ pub struct MyCpu {
     memory: Bus,
     //Cycle count
     cycles: u32,
+    //mapper
+    mapper: Box<dyn MapperTrait>,
 }
 
 impl Default for MyCpu {
@@ -37,6 +41,13 @@ impl Default for MyCpu {
             sp: Default::default(),
             memory: Bus::default(),
             cycles: Default::default(),
+            mapper: Box::new(NRom {
+                prg_rom: vec![],
+                chr_rom: Some(vec![]),
+                mapper: 0,
+                screen_mirroring: Mirroring::Horizontal,
+                chr_ram: None,
+            }),
         }
     }
 }
@@ -572,8 +583,30 @@ impl TestableCpu for MyCpu {
     type GetCpuError = MyGetCpuError;
 
     fn get_cpu(rom: &[u8]) -> Result<Self, MyGetCpuError> {
-        let _cartridge = Cartridge::new(rom).map_err(|e| MyGetCpuError::CartridgeError(e))?;
-        Ok(MyCpu::default())
+        let cartridge = Cartridge::new(rom).map_err(|e| MyGetCpuError::CartridgeError(e))?;
+
+        let mapper = mapper::Mapper::new(
+            cartridge.prg_rom,
+            cartridge.chr_rom,
+            cartridge.mirroring,
+            cartridge.mapper_id,
+            cartridge.chr_ram,
+        )
+        .map_err(|e| MyGetCpuError::MapperError(e))?;
+
+        let mut cpu = MyCpu {
+            pc: 0,
+            acc: 0,
+            x: 0,
+            y: 0,
+            sr: 0b0010_0100, // Set unused flag to 1
+            sp: 0xFD,        // Stack pointer starts at 0xFD
+            memory: Bus::default(),
+            cycles: 0,
+            mapper,
+        };
+
+        Ok(cpu)
     }
 
     fn set_program_counter(&mut self, value: u16) {

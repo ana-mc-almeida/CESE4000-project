@@ -1,6 +1,7 @@
 use log::LevelFilter;
 use tudelft_nes_ppu::{run_cpu, Mirroring};
 mod cpu;
+mod mapper;
 mod tests;
 use cpu::MyCpu;
 mod cartridge;
