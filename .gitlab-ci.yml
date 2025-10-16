@@ -1,0 +1,46 @@
+stages:
+  - build
+  - test
+  - fmt
+
+variables:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: full
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - ~/.cargo/registry/
+    - ~/.cargo/git/
+
+build:
+  stage: build
+  image: rust:latest
+  script:
+    - echo "Building project..."
+    - cargo build --release
+  only:
+    - merge_requests
+    - main
+
+test:
+  stage: test
+  image: rust:latest
+  script:
+    - echo "Running tests..."
+    - cargo test --verbose
+  only:
+    - merge_requests
+    - main
+
+fmt:
+  stage: fmt
+  image: rust:latest
+  script:
+    - rustup component add rustfmt
+    - echo "Checking formatting..."
+    - cargo fmt --all -- --check
+  allow_failure: false
+  only:
+    - merge_requests
+    - main

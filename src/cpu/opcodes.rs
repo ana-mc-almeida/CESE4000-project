@@ -197,3 +197,32 @@ pub const OPCODE_ROR_ABSOLUTE_X: u8 = 0x7E;
 
 // RTI
 pub const OPCODE_RTI: u8 = 0x40;
+
+pub const OPCODE_CLD: u8 = 0xD8; // Clear Decimal Flag - Implied
+pub const OPCODE_CLI: u8 = 0x58; // Clear Interrupt Disable Flag - Implied
+pub const OPCODE_CLV: u8 = 0xB8; // Clear Overflow Flag - Implied
+
+pub const OPCODE_CMP_IMM: u8 = 0xC9; // Compare Accumulator - Immediate
+pub const OPCODE_CMP_ZP: u8 = 0xC5; // Compare Accumulator - ZeroPage
+pub const OPCODE_CMP_ZPX: u8 = 0xD5; // Compare Accumulator - ZeroPage X
+pub const OPCODE_CMP_ABS: u8 = 0xCD; // Compare Accumulator - Absolute
+pub const OPCODE_CMP_ABSX: u8 = 0xDD; // Compare Accumulator - Absolute X
+pub const OPCODE_CMP_ABSY: u8 = 0xD9; // Compare Accumulator - Absolute Y
+pub const OPCODE_CMP_INDX: u8 = 0xC1; // Compare Accumulator - Indirect X
+pub const OPCODE_CMP_INDY: u8 = 0xD1; // Compare Accumulator - Indirect Y
+
+pub const OPCODE_CPX_IMM: u8 = 0xE0; // Compare X register - Immediate
+pub const OPCODE_CPX_ZP: u8 = 0xE4; // Compare X register - Zeropage
+pub const OPCODE_CPX_ABS: u8 = 0xEC; // Compare X register - Absolute
+
+pub const OPCODE_CPY_IMM: u8 = 0xC0; // Compare Y register - Immediate
+pub const OPCODE_CPY_ZP: u8 = 0xC4; // Compare Y register - Zeropage
+pub const OPCODE_CPY_ABS: u8 = 0xCC; // Compare Y register - Absolute
+
+pub const OPCODE_DEC_ZP: u8 = 0xC6; // Decrement Memory - Zeropage
+pub const OPCODE_DEC_ZPX: u8 = 0xD6; // Decrement Memory - Zeropage X
+pub const OPCODE_DEC_ABS: u8 = 0xCE; // Decrement Memory - Absolute
+pub const OPCODE_DEC_ABSX: u8 = 0xDE; // Decrement Memory - Absolute X
+
+pub const OPCODE_DEX: u8 = 0xCA; // Decrement X register - Implied
+pub const OPCODE_DEY: u8 = 0x88; // Decrement Y register - Implied

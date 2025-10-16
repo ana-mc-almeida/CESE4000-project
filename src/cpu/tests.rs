@@ -53,9 +53,9 @@ mod instruction_unittests {
         // 1. Setup
         let mut cpu = MyCpu::default();
         cpu.sp = 0xF6;
-        cpu.memory[0x8010] = 0x60; // JSR opcode
-        cpu.memory[0x1F8] = 0x80;
-        cpu.memory[0x1F7] = 0x05;
+        cpu.memory.write(0x8010, 0x60); // JSR opcode
+        cpu.memory.write(0x1F8, 0x80);
+        cpu.memory.write(0x1F7, 0x05);
         let expected_pc: u16 = 0x8006;
         let expected_cycles: u32 = 6;
         // 2. Execute -  call the function we want to test.
@@ -465,8 +465,8 @@ mod instruction_unittests {
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.x = 0xDD;
-        cpu.memory[0x8010] = 0x86;
-        cpu.memory[0x8011] = 0x45;
+        cpu.memory.write(0x8010, 0x86);
+        cpu.memory.write(0x8011, 0x45);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
@@ -479,7 +479,8 @@ mod instruction_unittests {
         );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(
-            cpu.x, cpu.memory[0x0045],
+            cpu.x,
+            cpu.memory.read(0x0045),
             "Should store the value of x in memory at the expected address"
         );
         assert_eq!(
@@ -496,8 +497,8 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.x = 0x45;
         cpu.y = 0x29;
-        cpu.memory[0x8010] = 0x96;
-        cpu.memory[0x8011] = 0x80;
+        cpu.memory.write(0x8010, 0x96);
+        cpu.memory.write(0x8011, 0x80);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
@@ -510,7 +511,8 @@ mod instruction_unittests {
         );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(
-            cpu.x, cpu.memory[0x00A9],
+            cpu.x,
+            cpu.memory.read(0x00A9),
             "Should store the value of x in memory at the expected address"
         );
         assert_eq!(
@@ -526,15 +528,15 @@ mod instruction_unittests {
         cpu.pc = 0x8011;
         cpu.x = 0x56;
         cpu.cycles = 18;
-        cpu.memory[0x8010] = 0x8E;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x8012] = 0x1F;
+        cpu.memory.write(0x8010, 0x8E);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x8012, 0x1F);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.stx_absolute();
         // 3. Assert
-        let expected_val = cpu.memory[0x1F80 & 0x07FF];
+        let expected_val = cpu.memory.read(0x1F80 & 0x07FF);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -558,8 +560,8 @@ mod instruction_unittests {
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.y = 0x88;
-        cpu.memory[0x8010] = 0x84;
-        cpu.memory[0x8011] = 0x45;
+        cpu.memory.write(0x8010, 0x84);
+        cpu.memory.write(0x8011, 0x45);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
@@ -572,7 +574,8 @@ mod instruction_unittests {
         );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(
-            cpu.y, cpu.memory[0x0045],
+            cpu.y,
+            cpu.memory.read(0x0045),
             "Should store the value of x in memory at the expected address"
         );
         assert_eq!(
@@ -589,8 +592,8 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.y = 0x29;
         cpu.x = 0xFF;
-        cpu.memory[0x8010] = 0x94;
-        cpu.memory[0x8011] = 0x80;
+        cpu.memory.write(0x8010, 0x94);
+        cpu.memory.write(0x8011, 0x80);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
@@ -603,7 +606,8 @@ mod instruction_unittests {
         );
         // Verify that the stack pointer was decremented twice.
         assert_eq!(
-            cpu.y, cpu.memory[0x007F],
+            cpu.y,
+            cpu.memory.read(0x007F),
             "Should store the value of x in memory at the expected address"
         );
         assert_eq!(
@@ -618,16 +622,16 @@ mod instruction_unittests {
         let mut cpu = MyCpu::default();
         cpu.pc = 0x8011;
         cpu.cycles = 18;
-        cpu.memory[0x8010] = 0x8C;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x8012] = 0x1F;
+        cpu.memory.write(0x8010, 0x8C);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x8012, 0x1F);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 22;
         cpu.y = 0x29;
         // 2. Execute -  call the function we want to test.
         cpu.sty_absolute();
         // 3. Assert
-        let expected_val = cpu.memory[0x1F80 & 0x07FF];
+        let expected_val = cpu.memory.read(0x1F80 & 0x07FF);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -651,14 +655,14 @@ mod instruction_unittests {
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
-        cpu.memory[0x8010] = 0x85;
-        cpu.memory[0x8011] = 0x80;
+        cpu.memory.write(0x8010, 0x85);
+        cpu.memory.write(0x8011, 0x80);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
         cpu.sta_zeropage();
         // 3. Assert
-        let expected_val = cpu.memory[0x080];
+        let expected_val = cpu.memory.read(0x080);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -683,14 +687,14 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.x = 0x89;
-        cpu.memory[0x8010] = 0x95;
-        cpu.memory[0x8011] = 0x80;
+        cpu.memory.write(0x8010, 0x95);
+        cpu.memory.write(0x8011, 0x80);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sta_zeropage_xindexed();
         // 3. Assert
-        let expected_val = cpu.memory[0x009];
+        let expected_val = cpu.memory.read(0x009);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -714,15 +718,15 @@ mod instruction_unittests {
         cpu.pc = 0x8011;
         cpu.cycles = 18;
         cpu.acc = 0x98;
-        cpu.memory[0x8010] = 0x8D;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x8012] = 0x02;
+        cpu.memory.write(0x8010, 0x8D);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x8012, 0x02);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
         cpu.sta_absolute();
         // 3. Assert
-        let expected_val = cpu.memory[0x0280];
+        let expected_val = cpu.memory.read(0x0280);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -747,15 +751,15 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.x = 0x56;
-        cpu.memory[0x8010] = 0x9D;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x8012] = 0x02;
+        cpu.memory.write(0x8010, 0x9D);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x8012, 0x02);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
         cpu.sta_absolute_xindexed();
         // 3. Assert
-        let expected_val = cpu.memory[0x02D6];
+        let expected_val = cpu.memory.read(0x02D6);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -780,15 +784,15 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.y = 0x53;
-        cpu.memory[0x8010] = 0x99;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x8012] = 0x01;
+        cpu.memory.write(0x8010, 0x99);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x8012, 0x01);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
         cpu.sta_absolute_yindexed();
         // 3. Assert
-        let expected_val = cpu.memory[0x01D3];
+        let expected_val = cpu.memory.read(0x01D3);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -813,16 +817,16 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.x = 0x53;
-        cpu.memory[0x8010] = 0x81;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0xD3] = 0x34;
-        cpu.memory[0xD4] = 0x10;
+        cpu.memory.write(0x8010, 0x81);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0xD3, 0x34);
+        cpu.memory.write(0xD4, 0x10);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 24;
         // 2. Execute -  call the function we want to test.
         cpu.sta_indirect_x();
         // 3. Assert
-        let expected_val = cpu.memory[0x1034 & 0x7ff];
+        let expected_val = cpu.memory.read(0x1034 & 0x7ff);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -847,16 +851,16 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.y = 0x53;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x080] = 0x01;
-        cpu.memory[0x081] = 0x01;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x080, 0x01);
+        cpu.memory.write(0x081, 0x01);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 24;
         // 2. Execute -  call the function we want to test.
         cpu.sta_indirect_y();
         // 3. Assert
-        let expected_val = cpu.memory[0x0154];
+        let expected_val = cpu.memory.read(0x0154);
         // Verify that the Program Counter jumped to the target address.
         assert_eq!(
             cpu.pc, expected_pc,
@@ -881,8 +885,8 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.sr = 0b0101_0001;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x80;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x80);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 20;
         // 2. Execute -  call the function we want to test.
@@ -910,8 +914,8 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x98;
         cpu.sr = 0b0101_0000;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x98;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x98);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 20;
         // 2. Execute -  call the function we want to test.
@@ -943,9 +947,9 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x80;
         cpu.sr = 0b0000_0001;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x80] = 0x1;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x80, 0x1);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 21;
         // 2. Execute -  call the function we want to test.
@@ -978,9 +982,9 @@ mod instruction_unittests {
         cpu.acc = 0x34;
         cpu.x = 0x89;
         cpu.sr = 0b0000_0000;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x80;
-        cpu.memory[0x09] = 0x1;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x80);
+        cpu.memory.write(0x09, 0x1);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
@@ -1012,10 +1016,10 @@ mod instruction_unittests {
         cpu.cycles = 18;
         cpu.acc = 0x10;
         cpu.sr = 0b0000_0001;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x56;
-        cpu.memory[0x8012] = 0x00;
-        cpu.memory[0x0056] = 0x90;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x56);
+        cpu.memory.write(0x8012, 0x00);
+        cpu.memory.write(0x0056, 0x90);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
@@ -1048,10 +1052,10 @@ mod instruction_unittests {
         cpu.acc = 0x10;
         cpu.sr = 0b0000_0001;
         cpu.x = 0x20;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0x56;
-        cpu.memory[0x8012] = 0x00;
-        cpu.memory[0x0076] = 0x30;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0x56);
+        cpu.memory.write(0x8012, 0x00);
+        cpu.memory.write(0x0076, 0x30);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
@@ -1084,10 +1088,10 @@ mod instruction_unittests {
         cpu.acc = 0xFE;
         cpu.sr = 0b0000_0001;
         cpu.y = 0x40;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0xF0;
-        cpu.memory[0x8012] = 0x00;
-        cpu.memory[0x0130] = 0x36;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0xF0);
+        cpu.memory.write(0x8012, 0x00);
+        cpu.memory.write(0x0130, 0x36);
         let expected_pc: u16 = 0x8013;
         let expected_cycles: u32 = 22;
         // 2. Execute -  call the function we want to test.
@@ -1120,11 +1124,11 @@ mod instruction_unittests {
         cpu.acc = 0xFF;
         cpu.sr = 0b0000_0001;
         cpu.x = 0x40;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0xF0;
-        cpu.memory[0x0030] = 0x36;
-        cpu.memory[0x0031] = 0x00;
-        cpu.memory[0x0036] = 0x4;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0xF0);
+        cpu.memory.write(0x0030, 0x36);
+        cpu.memory.write(0x0031, 0x00);
+        cpu.memory.write(0x0036, 0x4);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 24;
         // 2. Execute -  call the function we want to test.
@@ -1157,11 +1161,11 @@ mod instruction_unittests {
         cpu.acc = 0xFF;
         cpu.sr = 0b0000_0000;
         cpu.y = 0x40;
-        cpu.memory[0x8010] = 0x91;
-        cpu.memory[0x8011] = 0xF0;
-        cpu.memory[0x00F0] = 0x36;
-        cpu.memory[0x00F1] = 0x00;
-        cpu.memory[0x0076] = 0x4;
+        cpu.memory.write(0x8010, 0x91);
+        cpu.memory.write(0x8011, 0xF0);
+        cpu.memory.write(0x00F0, 0x36);
+        cpu.memory.write(0x00F1, 0x00);
+        cpu.memory.write(0x0076, 0x4);
         let expected_pc: u16 = 0x8012;
         let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
@@ -1183,5 +1187,185 @@ mod instruction_unittests {
             "Cycles should be incremented according to instruction"
         );
         assert_eq!(cpu.sr, 0b1000_0001);
+    }
+    #[test]
+    pub fn utest_inc() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8001; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x35, 0xFF);
+        cpu.inc_zeropage();
+        assert_eq!(cpu.memory.read(0x35), 0x00);
+        assert_eq!(cpu.sr, 0b0000_0010);
+
+        cpu.pc = 0x8001;
+        cpu.x = 0x3; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x38, 0x7F);
+        cpu.inc_zeropage_x();
+        assert_eq!(cpu.memory.read(0x38), 0x80);
+        assert_eq!(cpu.sr, 0b1000_0000);
+
+        cpu.pc = 0x8001;
+        cpu.x = 0x3; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x00);
+        cpu.memory.write(0x0035, 0x23);
+        cpu.inc_absolute();
+        assert_eq!(cpu.memory.read(0x35), 0x24);
+        assert_eq!(cpu.sr, 0b0000_0000);
+
+        cpu.pc = 0x8001;
+        cpu.x = 0x5; // Accumulator
+        cpu.sr = 0b0000_0010;
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x00);
+        cpu.memory.write(0x003A, 0x00);
+        cpu.inc_absolute_x();
+        assert_eq!(cpu.memory.read(0x3A), 0x01);
+        assert_eq!(cpu.sr, 0b0000_0000);
+    }
+    #[test]
+    pub fn utest_cld() {
+        let mut cpu = MyCpu::default();
+        cpu.sr = 0x7F;
+        cpu.cld();
+        assert_eq!(cpu.sr, 0x77);
+        cpu.cld();
+        assert_eq!(cpu.sr, 0x77);
+    }
+    #[test]
+    pub fn utest_cli() {
+        let mut cpu = MyCpu::default();
+        cpu.sr = 0x76;
+        cpu.cli();
+        assert_eq!(cpu.sr, 0x72);
+        cpu.cli();
+        assert_eq!(cpu.sr, 0x72);
+    }
+    #[test]
+    pub fn utest_clv() {
+        let mut cpu = MyCpu::default();
+        cpu.sr = 0x76;
+        cpu.clv();
+        assert_eq!(cpu.sr, 0x36);
+        cpu.clv();
+        assert_eq!(cpu.sr, 0x36);
+    }
+    #[test]
+    pub fn utest_dex() {
+        let mut cpu = MyCpu::default();
+        cpu.sr = 0x74;
+        cpu.x = 0x00;
+        cpu.dex();
+        assert_eq!(cpu.sr, 0xF4);
+        assert_eq!(cpu.x, 0xFF);
+        cpu.x = 0x01;
+        cpu.dex();
+        assert_eq!(cpu.sr, 0x76);
+        assert_eq!(cpu.x, 0x00);
+        cpu.x = 0x51;
+        cpu.dex();
+        assert_eq!(cpu.sr, 0x74);
+        assert_eq!(cpu.x, 0x50);
+    }
+    #[test]
+    pub fn utest_dey() {
+        let mut cpu = MyCpu::default();
+        cpu.sr = 0x74;
+        cpu.y = 0x00;
+        cpu.dey();
+        assert_eq!(cpu.sr, 0xF4);
+        assert_eq!(cpu.y, 0xFF);
+        cpu.y = 0x01;
+        cpu.dey();
+        assert_eq!(cpu.sr, 0x76);
+        assert_eq!(cpu.y, 0x00);
+        cpu.y = 0x51;
+        cpu.dey();
+        assert_eq!(cpu.sr, 0x74);
+        assert_eq!(cpu.y, 0x50);
+    }
+    #[test]
+    pub fn utest_cmp() {
+        let mut cpu = MyCpu::default();
+        let mut test_inp = 0xFF;
+        cpu.sr = 0x75;
+        cpu.acc = 0x1A;
+        cpu.cmp(test_inp);
+        assert_eq!(cpu.sr, 0x74);
+        assert_eq!(cpu.acc, 0x1A);
+        test_inp = 0x1A;
+        cpu.cmp(test_inp);
+        assert_eq!(cpu.sr, 0x77);
+        assert_eq!(cpu.acc, 0x1A);
+        test_inp = 0x1B;
+        cpu.cmp(test_inp);
+        assert_eq!(cpu.sr, 0xF4);
+        assert_eq!(cpu.acc, 0x1A);
+    }
+    #[test]
+    pub fn utest_cpx() {
+        let mut cpu = MyCpu::default();
+        let mut test_inp = 0xFF;
+        cpu.sr = 0x75;
+        cpu.x = 0x1A;
+        cpu.cpx(test_inp);
+        assert_eq!(cpu.sr, 0x74);
+        assert_eq!(cpu.x, 0x1A);
+        test_inp = 0x1A;
+        cpu.cpx(test_inp);
+        assert_eq!(cpu.sr, 0x77);
+        assert_eq!(cpu.x, 0x1A);
+        test_inp = 0x1B;
+        cpu.cpx(test_inp);
+        assert_eq!(cpu.sr, 0xF4);
+        assert_eq!(cpu.x, 0x1A);
+    }
+    #[test]
+    pub fn utest_cpy() {
+        let mut cpu = MyCpu::default();
+        let mut test_inp = 0xFF;
+        cpu.sr = 0x75;
+        cpu.y = 0x1A;
+        cpu.cpy(test_inp);
+        assert_eq!(cpu.sr, 0x74);
+        assert_eq!(cpu.y, 0x1A);
+        test_inp = 0x1A;
+        cpu.cpy(test_inp);
+        assert_eq!(cpu.sr, 0x77);
+        assert_eq!(cpu.y, 0x1A);
+        test_inp = 0x1B;
+        cpu.cpy(test_inp);
+        assert_eq!(cpu.sr, 0xF4);
+        assert_eq!(cpu.y, 0x1A);
+    }
+    #[test]
+    pub fn utest_dec() {
+        let mut cpu = MyCpu::default();
+        let test_val: u8 = 0x00;
+        let test_addr: u16 = 0x0056;
+        cpu.write(test_addr, test_val);
+        cpu.dec(test_val, test_addr);
+        assert_eq!(cpu.read(test_addr), 0xFF);
+        assert_eq!(cpu.sr, 0x80);
+
+        let test_val: u8 = 0x01;
+        let test_addr: u16 = 0x0056;
+        cpu.write(test_addr, test_val);
+        cpu.dec(test_val, test_addr);
+        assert_eq!(cpu.read(test_addr), 0x00);
+        assert_eq!(cpu.sr, 0x02);
+
+        let test_val: u8 = 0x49;
+        let test_addr: u16 = 0x0056;
+        cpu.write(test_addr, test_val);
+        cpu.dec(test_val, test_addr);
+        assert_eq!(cpu.read(test_addr), 0x48);
+        assert_eq!(cpu.sr, 0x00);
     }
 }

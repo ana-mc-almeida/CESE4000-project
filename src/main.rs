@@ -3,6 +3,7 @@ use tudelft_nes_ppu::{run_cpu, Mirroring};
 mod cpu;
 mod tests;
 use cpu::MyCpu;
+mod cartridge;
 
 fn main() {
     env_logger::builder().filter_level(LevelFilter::Info).init();
