@@ -5,7 +5,8 @@ mod memory;
 mod opcodes;
 mod tests;
 
-use crate::cpu::errors::*;
+use crate::cartridge::Cartridge;
+use crate::cpu::errors::{MyGetCpuError, MyTickError};
 use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
 use tudelft_nes_ppu::{Cpu, Ppu};
@@ -570,8 +571,8 @@ impl Cpu for MyCpu {
 impl TestableCpu for MyCpu {
     type GetCpuError = MyGetCpuError;
 
-    fn get_cpu(_rom: &[u8]) -> Result<Self, MyGetCpuError> {
-        // TODO: this is just an simple implementation
+    fn get_cpu(rom: &[u8]) -> Result<Self, MyGetCpuError> {
+        let _cartridge = Cartridge::new(rom).map_err(|e| MyGetCpuError::CartridgeError(e))?;
         Ok(MyCpu::default())
     }
 
