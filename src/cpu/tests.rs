@@ -1368,4 +1368,776 @@ mod instruction_unittests {
         assert_eq!(cpu.read(test_addr), 0x48);
         assert_eq!(cpu.sr, 0x00);
     }
+    #[test]
+    pub fn utest_alr() {
+        let mut cpu = MyCpu::default();
+        let test_val: u8 = 0xFF;
+        cpu.sr = 0x00;
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, test_val);
+        cpu.acc = 0x01;
+        cpu.alr();
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x03);
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, test_val);
+        cpu.acc = 0x80;
+        cpu.alr();
+        assert_eq!(cpu.acc, 0x40);
+        assert_eq!(cpu.sr, 0x00);
+    }
+    #[test]
+    pub fn utest_anc() {
+        let mut cpu = MyCpu::default();
+        let test_val: u8 = 0x80;
+        cpu.sr = 0x00;
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, test_val);
+        cpu.acc = 0xFF;
+        cpu.anc();
+        assert_eq!(cpu.acc, 0x80);
+        assert_eq!(cpu.sr, 0x81);
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, 0x01);
+        cpu.acc = 0x01;
+        cpu.anc();
+        assert_eq!(cpu.acc, 0x01);
+        assert_eq!(cpu.sr, 0x00);
+    }
+    #[test]
+    pub fn utest_ane() {
+        let mut cpu = MyCpu::default();
+        let test_val: u8 = 0xFF;
+        cpu.sr = 0x00;
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, test_val);
+        cpu.acc = 0x00;
+        cpu.x = 0x00;
+        cpu.ane();
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, 0x80);
+        cpu.acc = 0xFF;
+        cpu.x = 0xFF;
+        cpu.ane();
+        assert_eq!(cpu.acc, 0x80);
+        assert_eq!(cpu.sr, 0x80);
+    }
+    #[test]
+    pub fn utest_arr() {
+        let mut cpu = MyCpu::default();
+        let test_val: u8 = 0xFF;
+        cpu.sr = 0x01;
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, test_val);
+        cpu.acc = 0xFF;
+        cpu.arr();
+        assert_eq!(cpu.acc, 0xFF);
+        assert_eq!(cpu.sr, 0x81);
+        cpu.pc = 0x8002;
+        cpu.write(cpu.pc, 0x00);
+        cpu.acc = 0x01;
+        cpu.sr = 0x00;
+        cpu.arr();
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+    }
+    #[test]
+    pub fn utest_dcp() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0x05;
+        let test_add: u16 = 0x10;
+        cpu.sr = 0x00;
+        cpu.acc = 0x01;
+        cpu.dcp(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x04);
+        assert_eq!(cpu.sr, 0x80);
+        cpu.acc = 0x7F;
+        cpu.sr = 0x00;
+        test_val = 0x80;
+        cpu.dcp(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x7F);
+        assert_eq!(cpu.sr, 0x03);
+    }
+    #[test]
+    pub fn utest_isc() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0xFF;
+        let test_add: u16 = 0x10;
+        cpu.sr = 0x00;
+        cpu.acc = 0x00;
+        cpu.isc(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0xFF);
+        assert_eq!(cpu.sr, 0x80);
+        cpu.acc = 0x01;
+        cpu.sr = 0x01;
+        test_val = 0x00;
+        cpu.isc(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x01);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x03);
+    }
+    #[test]
+    pub fn utest_las() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0xFF;
+        cpu.sr = 0x00;
+        cpu.sp = 0x00;
+        cpu.las(test_val);
+        assert_eq!(cpu.sp, 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.x, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        cpu.sp = 0x80;
+        test_val = 0xFF;
+        cpu.las(test_val);
+        assert_eq!(cpu.sp, 0x80);
+        assert_eq!(cpu.acc, 0x80);
+        assert_eq!(cpu.x, 0x80);
+        assert_eq!(cpu.sr, 0x80);
+    }
+    #[test]
+    pub fn utest_lax() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0xFF;
+        cpu.sr = 0x00;
+        cpu.acc = 0x00;
+        cpu.x = 0x00;
+        cpu.lax(test_val);
+        assert_eq!(cpu.acc, 0xFF);
+        assert_eq!(cpu.x, 0xFF);
+        assert_eq!(cpu.sr, 0x80);
+        test_val = 0x00;
+        cpu.lax(test_val);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.x, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+    }
+    #[test]
+    pub fn utest_lxa() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0xFF;
+        cpu.sr = 0x00;
+        cpu.acc = 0x00;
+        cpu.x = 0x00;
+        cpu.lxa(test_val);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.x, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        test_val = 0x80;
+        cpu.acc = 0xFF;
+        cpu.lxa(test_val);
+        assert_eq!(cpu.acc, 0x80);
+        assert_eq!(cpu.x, 0x80);
+        assert_eq!(cpu.sr, 0x80);
+    }
+    #[test]
+    pub fn utest_rla() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0x00;
+        let test_add: u16 = 0x10;
+        cpu.sr = 0x00;
+        cpu.acc = 0x00;
+        cpu.rla(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        test_val = 0x80;
+        cpu.acc = 0xFF;
+        cpu.rla(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x03);
+        test_val = 0x70;
+        cpu.acc = 0xFF;
+        cpu.rla(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0xE1);
+        assert_eq!(cpu.acc, 0xE1);
+        assert_eq!(cpu.sr, 0x80);
+    }
+    #[test]
+    pub fn utest_rra() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0x00;
+        let test_add: u16 = 0x10;
+        cpu.sr = 0x00;
+        cpu.acc = 0x00;
+        cpu.rra(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        cpu.sr = 0x01;
+        test_val = 0x01;
+        cpu.acc = 0x80;
+        cpu.rra(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x80);
+        assert_eq!(cpu.acc, 0x01);
+        assert_eq!(cpu.sr, 0x41);
+        test_val = 0x70;
+        cpu.acc = 0xFF;
+        cpu.rra(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0xB8);
+        assert_eq!(cpu.acc, 0xB7);
+        assert_eq!(cpu.sr, 0x81);
+    }
+    #[test]
+    pub fn utest_sax() {
+        let mut cpu = MyCpu::default();
+        let test_add: u16 = 0x10;
+        cpu.x = 0xFF;
+        cpu.acc = 0x00;
+        cpu.sax(test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.x, 0xFF);
+        cpu.x = 0xFF;
+        cpu.acc = 0x80;
+        cpu.sax(test_add);
+        assert_eq!(cpu.read(test_add), 0x80);
+        assert_eq!(cpu.acc, 0x80);
+        assert_eq!(cpu.x, 0xFF);
+    }
+    #[test]
+    pub fn utest_sbx() {
+        let mut cpu = MyCpu::default();
+        let mut test_val: u8 = 0x00;
+        cpu.sr = 0x01;
+        cpu.acc = 0x01;
+        cpu.x = 0x01;
+        cpu.sbx(test_val);
+        assert_eq!(cpu.sr, 0x01);
+        assert_eq!(cpu.x, 0x01);
+        cpu.x = 0xF0;
+        cpu.acc = 0xFF;
+        test_val = 0x0F;
+        cpu.sbx(test_val);
+        assert_eq!(cpu.sr, 0x81);
+        assert_eq!(cpu.x, 0xE1);
+    }
+    #[test]
+    pub fn utest_sha() {
+        let mut cpu = MyCpu::default();
+        let mut test_add: u16 = 0x1210;
+        cpu.acc = 0x01;
+        cpu.x = 0x01;
+        cpu.sha(test_add);
+        assert_eq!(cpu.read(test_add), 0x01);
+        cpu.x = 0xF0;
+        cpu.acc = 0xFF;
+        test_add = 0x000F;
+        cpu.sha(test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+    }
+    #[test]
+    pub fn utest_shx() {
+        let mut cpu = MyCpu::default();
+        let mut test_add: u16 = 0x1210;
+        cpu.x = 0x01;
+        cpu.shx(test_add);
+        assert_eq!(cpu.read(test_add), 0x01);
+        cpu.x = 0xF0;
+        test_add = 0x400F;
+        cpu.shx(test_add);
+        assert_eq!(cpu.read(test_add), 0x40);
+    }
+    #[test]
+
+    pub fn utest_shy() {
+        let mut cpu = MyCpu::default();
+        let mut test_add: u16 = 0x1210;
+        cpu.y = 0x01;
+        cpu.shy(test_add);
+        assert_eq!(cpu.read(test_add), 0x01);
+        cpu.y = 0xF0;
+        test_add = 0x400F;
+        cpu.shy(test_add);
+        assert_eq!(cpu.read(test_add), 0x40);
+    }
+    #[test]
+    pub fn utest_slo() {
+        let mut cpu = MyCpu::default();
+        let test_add: u16 = 0x10;
+        let mut test_val = 0x00;
+        cpu.acc = 0x00;
+        cpu.slo(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        test_val = 0x80;
+        cpu.acc = 0x00;
+        cpu.slo(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x03);
+        test_val = 0xF0;
+        cpu.acc = 0x04;
+        cpu.slo(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0xE0);
+        assert_eq!(cpu.acc, 0xE4);
+        assert_eq!(cpu.sr, 0x81);
+    }
+    #[test]
+    pub fn utest_sre() {
+        let mut cpu = MyCpu::default();
+        let test_add: u16 = 0x10;
+        let mut test_val = 0x00;
+        cpu.acc = 0x00;
+        cpu.sre(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x02);
+        test_val = 0x81;
+        cpu.acc = 0xFF;
+        cpu.sre(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x40);
+        assert_eq!(cpu.acc, 0xBF);
+        assert_eq!(cpu.sr, 0x81);
+        test_val = 0xFF;
+        cpu.acc = 0x7F;
+        cpu.sre(test_val, test_add);
+        assert_eq!(cpu.read(test_add), 0x7F);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr, 0x03);
+    }
+    #[test]
+    pub fn utest_tas() {
+        let mut cpu = MyCpu::default();
+        let mut test_add: u16 = 0x10;
+        cpu.acc = 0x00;
+        cpu.x = 0xFF;
+        cpu.tas(test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.sp, 0x00);
+        test_add = 0x1381;
+        cpu.acc = 0x80;
+        cpu.x = 0x86;
+        cpu.tas(test_add);
+        assert_eq!(cpu.read(test_add), 0x00);
+        assert_eq!(cpu.sp, 0x80);
+    }
+    #[test]
+    #[should_panic(expected = "CPU Froze! Reset required.")]
+    pub fn utest_jam() {
+        let mut cpu = MyCpu::default();
+        cpu.jam();
+    }
+    #[test]
+    pub fn utest_eor() {
+        let mut cpu = MyCpu::default();
+        cpu.acc = 0b10101010; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0b01001100); // Operand (#$CC)
+        cpu.pc = 0x8001;
+        cpu.eor_immediate();
+        assert_eq!(cpu.pc, 0x8002);
+        assert_eq!(cpu.acc, 0b11100110);
+        assert_eq!(cpu.sr & 0x80, 0x80);
+
+        cpu.acc = 0b11111111; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x35, 0b11111111); // Operand (#$CC)
+        cpu.pc = 0x8001;
+        cpu.eor_absolute();
+        assert_eq!(cpu.pc, 0x8003);
+        assert_eq!(cpu.acc, 0b00000000);
+        assert_eq!(cpu.sr & 0x02, 0x02);
+
+        cpu.y = 0xD;
+        cpu.acc = 0b11111101; // Accumulator
+        cpu.memory.write(0x8000, 0x49); // EOR immediate opcode
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x35, 0x45);
+        cpu.memory.write(0x52, 0b11111111); // Operand (#$CC)
+        cpu.pc = 0x8001;
+        cpu.eor_indirect_y();
+        assert_eq!(cpu.pc, 0x8002);
+        assert_eq!(cpu.acc, 0b00000010);
+        assert_eq!(cpu.sr, 0x00);
+    }
+    #[test]
+    pub fn utest_inx() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8001;
+        cpu.x = 0xFF;
+        cpu.inx();
+        assert_eq!(cpu.x, 0x00);
+        assert_eq!(cpu.sr, 0b0000_0010);
+
+        cpu.pc = 0x8002;
+        cpu.x = 0x7F;
+        cpu.inx();
+        assert_eq!(cpu.x, 0x80);
+        assert_eq!(cpu.sr, 0b1000_0000);
+
+        cpu.pc = 0x8002;
+        cpu.x = 0x4F;
+        cpu.inx();
+        assert_eq!(cpu.x, 0x50);
+        assert_eq!(cpu.sr, 0b0000_0000);
+    }
+
+    #[test]
+    pub fn utest_jmp() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8001;
+        cpu.memory.write(0x8001, 0x34);
+        cpu.memory.write(0x8002, 0x12);
+        cpu.jmp_absolute();
+        assert_eq!(cpu.pc, 0x1234);
+
+        cpu.pc = 0x8001;
+        cpu.memory.write(0x8001, 0x34);
+        cpu.memory.write(0x8002, 0x22);
+        cpu.memory.write(0x2234, 0xAD);
+        cpu.memory.write(0x2235, 0xDE);
+        cpu.jmp_indirect();
+        assert_eq!(cpu.pc, 0xDEAD);
+    }
+    #[test]
+    pub fn utest_jsr() {
+        let mut cpu = MyCpu::default();
+        cpu.sp = 0xFF; //initializing SP
+        cpu.pc = 0x8001;
+        cpu.memory.write(0x8000, 0x20);
+        cpu.memory.write(0x8001, 0xAD);
+        cpu.memory.write(0x8002, 0x80);
+        cpu.jsr();
+        assert_eq!(cpu.pc, 0x80AD);
+        assert_eq!(cpu.sp, 0xFD);
+        assert_eq!(cpu.memory.read(0x1FF), 0x80);
+        assert_eq!(cpu.memory.read(0x1FE), 0x02);
+    }
+    #[test]
+    pub fn utest_lda() {
+        let mut cpu = MyCpu::default();
+        cpu.sp = 0xFF; //initializing SP
+        cpu.pc = 0x8001;
+        cpu.acc = 0x80;
+        cpu.lda(0x34);
+        assert_eq!(cpu.acc, 0x34);
+        assert_ne!(cpu.sr & 0x82, 0x82);
+
+        cpu.lda(0xFF);
+        assert_eq!(cpu.acc, 0xFF);
+        assert_eq!(cpu.sr & 0x80, 0x80);
+
+        cpu.lda(0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr & 0x02, 0x02);
+    }
+
+    #[test]
+    pub fn utest_ldx() {
+        let mut cpu = MyCpu::default();
+        cpu.sp = 0xFF; //initializing SP
+        cpu.pc = 0x8001;
+        cpu.x = 0x80;
+        cpu.ldx(0x34);
+        assert_eq!(cpu.x, 0x34);
+        assert_ne!(cpu.sr & 0x82, 0x82);
+
+        cpu.ldx(0xFF);
+        assert_eq!(cpu.x, 0xFF);
+        assert_eq!(cpu.sr & 0x80, 0x80);
+
+        cpu.ldx(0x00);
+        assert_eq!(cpu.x, 0x00);
+        assert_eq!(cpu.sr & 0x02, 0x02);
+    }
+    #[test]
+    pub fn utest_ldy() {
+        let mut cpu = MyCpu::default();
+        cpu.sp = 0xFF; //initializing SP
+        cpu.pc = 0x8001;
+        cpu.y = 0x80;
+        cpu.ldy(0x34);
+        assert_eq!(cpu.y, 0x34);
+        assert_ne!(cpu.sr & 0x82, 0x82);
+
+        cpu.ldy(0xFF);
+        assert_eq!(cpu.y, 0xFF);
+        assert_eq!(cpu.sr & 0x80, 0x80);
+
+        cpu.ldy(0x00);
+        assert_eq!(cpu.y, 0x00);
+        assert_eq!(cpu.sr & 0x02, 0x02);
+    }
+    #[test]
+    pub fn utest_lsr() {
+        let mut cpu = MyCpu::default();
+        let mut result = cpu.lsr(0x34);
+        assert_eq!(result, 0x1A);
+        assert_eq!(cpu.sr & 0x1, 0x0);
+        assert_ne!(cpu.sr & 0x82, 0x82);
+
+        result = cpu.lsr(0xFF);
+        assert_eq!(result, 0x7F);
+        assert_eq!(cpu.sr & 0x1, 0x1);
+        assert_ne!(cpu.sr & 0x80, 0x80);
+
+        result = cpu.lsr(0x01);
+        assert_eq!(result, 0x00);
+        assert_eq!(cpu.sr & 0x1, 0x1);
+        assert_eq!(cpu.sr & 0x02, 0x02);
+    }
+    #[test]
+    pub fn utest_ora() {
+        let mut cpu = MyCpu::default();
+        cpu.acc = 0x34;
+        cpu.ora(0xFF);
+        assert_eq!(cpu.acc, 0xFF);
+        assert_eq!(cpu.sr & 0x80, 0x80);
+        cpu.acc = 0x23;
+        cpu.ora(0x34);
+        assert_eq!(cpu.acc, 0x37);
+        assert_ne!(cpu.sr & 0x82, 0x82);
+        cpu.acc = 0x0;
+        cpu.ora(0x00);
+        assert_eq!(cpu.acc, 0x00);
+        assert_eq!(cpu.sr & 0x02, 0x02);
+    }
+
+    #[test]
+    pub fn utest_pha() {
+        let mut cpu = MyCpu::default();
+        // Setup
+        cpu.acc = 0x42;
+        cpu.sp = 0xFF;
+        cpu.pc = 0x8000;
+        cpu.memory.write(0x8000, 0x48); // PHA opcode
+        cpu.pha();
+        // Expected
+        assert_eq!(cpu.memory.read(0x01FF), 0x42); // Value pushed
+        assert_eq!(cpu.sp, 0xFE); // SP decremented
+    }
+    #[test]
+    pub fn utest_php() {
+        let mut cpu = MyCpu::default();
+        // Setup
+        cpu.sr = 0x42;
+        cpu.sp = 0xFE;
+        cpu.php();
+        // Expected
+        assert_eq!(cpu.memory.read(0x01FE), 0x72); // Value pushed
+        assert_eq!(cpu.sp, 0xFD); // SP decremented
+    }
+    #[test]
+    pub fn utest_pla() {
+        let mut cpu = MyCpu::default();
+        // Setup
+        cpu.acc = 0x42;
+        cpu.sp = 0xFA;
+        cpu.memory.write(0x1FB, 0x80);
+        cpu.pla();
+        // Expected
+        assert_eq!(cpu.acc, 0x80); // Value pushed
+        assert_eq!(cpu.sp, 0xFB);
+        assert_eq!(cpu.sr & 0x80, 0x80);
+
+        cpu.memory.write(0x1FC, 0x00);
+        cpu.pla();
+        // Expected
+        assert_eq!(cpu.acc, 0x00); // Value pushed
+        assert_eq!(cpu.sp, 0xFC);
+        assert_eq!(cpu.sr & 0x82, 0x02);
+
+        cpu.memory.write(0x1FD, 0x75);
+        cpu.pla();
+        // Expected
+        assert_eq!(cpu.acc, 0x75); // Value pushed
+        assert_eq!(cpu.sp, 0xFD);
+        assert_ne!(cpu.sr & 0x82, 0x82);
+    }
+    #[test]
+    pub fn utest_plp() {
+        let mut cpu = MyCpu::default();
+        // Setup
+        cpu.sp = 0xFA;
+        cpu.memory.write(0x1FB, 0x72);
+        cpu.plp();
+        // Expected
+        assert_eq!(cpu.sr, 0x42); // Value pushed
+        assert_eq!(cpu.sp, 0xFB);
+    }
+    #[test]
+    pub fn utest_rol() {
+        let mut cpu = MyCpu::default();
+        // Setup
+        cpu.sr = 0x01;
+        let mut result = cpu.rol(0x45);
+        // Expected
+        assert_eq!(result, 0x8B); // Value pushed
+        assert_eq!(cpu.sr, 0x80);
+        cpu.sr = 0x0;
+        result = cpu.rol(0x80);
+        assert_eq!(result, 0x00); // Value pushed
+        assert_eq!(cpu.sr, 0x03);
+        cpu.sr = 0x1;
+        result = cpu.rol(0x36);
+        assert_eq!(result, 0x6D); // Value pushed
+        assert_eq!(cpu.sr, 0x00);
+    }
+    #[test]
+    pub fn utest_ror() {
+        let mut cpu = MyCpu::default();
+        // Setup
+        cpu.sr = 0x01;
+        let mut result = cpu.ror(0x45);
+        // Expected
+        assert_eq!(result, 0xA2); // Value pushed
+        assert_eq!(cpu.sr, 0x81);
+        cpu.sr = 0x0;
+        result = cpu.ror(0x1);
+        assert_eq!(result, 0x00); // Value pushed
+        assert_eq!(cpu.sr, 0x03);
+
+        cpu.sr = 0x0;
+        result = cpu.ror(0x36);
+        assert_eq!(result, 0x1B); // Value pushed
+        assert_eq!(cpu.sr, 0x00);
+    }
+    #[test]
+    pub fn utest_rti() {
+        let mut cpu = MyCpu::default();
+        cpu.sp = 0xFA;
+        cpu.memory.write(0x01FC, 0x34); // Return PC low
+        cpu.memory.write(0x01FD, 0x80); // Return PC high
+        cpu.memory.write(0x01FB, 0b00110100); // Status flags pushed by IRQ
+        cpu.pc = 0x9000; // Current PC (in interrupt)
+        cpu.memory.write(0x9000, 0x40); // RTI opcode
+        cpu.rti();
+        // Expected
+        assert_eq!(cpu.pc, 0x8034); // Resumes at saved PC
+        assert_ne!(cpu.sr & 0x30, 0x30);
+        assert_eq!(cpu.sp, 0xFD);
+    }
+}
+
+mod addressingmodes_unittests {
+    use crate::cpu::flags::{self, *};
+    use crate::MyCpu;
+    use tudelft_nes_ppu::Cpu;
+    #[test]
+    pub fn utest_get_immediate_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.pc += 1;
+        let result = cpu.get_immediate_value();
+        assert_eq!(result, 0x35);
+        assert_eq!(cpu.pc, 0x8002);
+    }
+    #[test]
+    pub fn utest_zero_page_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x0035, 0x45);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_zeropage_value();
+        assert_eq!(result, 0x45);
+        assert_eq!(cpu.pc, 0x8002);
+    }
+    #[test]
+    pub fn utest_zero_page_x_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.x = 0x2;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x0037, 0x45);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_zeropage_x_value();
+        assert_eq!(result, 0x45);
+        assert_eq!(cpu.pc, 0x8002);
+    }
+    #[test]
+    pub fn utest_zero_page_y_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.y = 0x5;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x003A, 0x4D);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_zeropage_y_value();
+        assert_eq!(result, 0x4D);
+        assert_eq!(cpu.pc, 0x8002);
+    }
+    #[test]
+    pub fn utest_absolute_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x45);
+        cpu.memory.write(0x4535, 0x4D);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_absolute_value();
+        assert_eq!(result, 0x4D);
+        assert_eq!(cpu.pc, 0x8003);
+    }
+    #[test]
+    pub fn utest_absolute_x_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.x = 0xA;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x45);
+        cpu.memory.write(0x453F, 0x4D);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_absolute_x_value();
+        assert_eq!(result, 0x4D);
+        assert_eq!(cpu.pc, 0x8003);
+    }
+    #[test]
+    pub fn utest_absolute_y_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.y = 0xD3;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x8002, 0x45);
+        cpu.memory.write(0x4608, 0x4D);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_absolute_y_value();
+        assert_eq!(result, 0x4D);
+        assert_eq!(cpu.pc, 0x8003);
+    }
+    #[test]
+    pub fn utest_indirect_x_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.x = 0xD;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x0042, 0x4D);
+        cpu.memory.write(0x0043, 0x00);
+        cpu.memory.write(0x004D, 0x1);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_indirect_x_value();
+        assert_eq!(result, 0x1);
+        assert_eq!(cpu.pc, 0x8002);
+    }
+    #[test]
+    pub fn utest_indirect_y_value() {
+        let mut cpu = MyCpu::default();
+        cpu.pc = 0x8000;
+        cpu.y = 0xD;
+        cpu.memory.write(0x8000, 0x34);
+        cpu.memory.write(0x8001, 0x35);
+        cpu.memory.write(0x0035, 0x45);
+        cpu.memory.write(0x0036, 0x00);
+        cpu.memory.write(0x0052, 0x04);
+        cpu.pc += 1;
+        let (result, _) = cpu.get_indirect_y_value();
+        assert_eq!(result, 0x4);
+        assert_eq!(cpu.pc, 0x8002);
+    }
 }

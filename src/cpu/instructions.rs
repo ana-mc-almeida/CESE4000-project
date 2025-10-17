@@ -830,4 +830,173 @@ impl MyCpu {
         self.set_flag(FLAG_ZERO, self.y == 0x00);
         self.set_flag(FLAG_NEGATIVE, self.y & 0x80 == 0x80);
     }
+    /// Unofficial Opcode Implementation
+    pub fn alr(&mut self) {
+        let value = self.get_immediate_value();
+        let result = self.acc & value;
+        self.set_flag(FLAG_CARRY, result & 0x01 == 0x01);
+        self.acc = result >> 1;
+        self.set_flag(FLAG_NEGATIVE, self.acc & 0x80 == 0x80);
+        self.set_flag(FLAG_ZERO, self.acc == 0x00);
+        self.cycles += 2;
+    }
+    pub fn anc(&mut self) {
+        let value = self.get_immediate_value();
+        self.acc = self.acc & value;
+        self.set_flag(FLAG_CARRY, self.acc & 0x80 == 0x80);
+        self.set_flag(FLAG_NEGATIVE, self.acc & 0x80 == 0x80);
+        self.set_flag(FLAG_ZERO, self.acc == 0x00);
+        self.cycles += 2;
+    }
+    /// ANE - Highly unstable and real implementation involves OR with a constant that is
+    /// hardware dependent - Practical approximation of this instruction is implemented which is
+    ///  Acc = X & Operand
+    pub fn ane(&mut self) {
+        let value = self.get_immediate_value();
+        self.acc = self.x & value;
+        self.set_flag(FLAG_NEGATIVE, self.acc & 0x80 == 0x80);
+        self.set_flag(FLAG_ZERO, self.acc == 0x00);
+        self.cycles += 2;
+    }
+    pub fn arr(&mut self) {
+        let value = self.get_immediate_value();
+        let temp = self.acc & value;
+        let old_carry = self.has_flag(FLAG_CARRY);
+        self.set_flag(FLAG_CARRY, (temp & 0x01) != 0);
+        let mut rotated = temp >> 1;
+        if old_carry {
+            rotated |= 0x80;
+        }
+        self.acc = rotated;
+        self.set_zero_and_negative_flags(self.acc);
+        self.set_flag(FLAG_CARRY, self.acc & 0x40 != 0x00);
+        self.set_flag(
+            FLAG_OVERFLOW,
+            ((self.acc >> 6) ^ (self.acc >> 5)) & 0x01 != 0x00,
+        );
+    }
+    pub fn dcp(&mut self, value: u8, addr: u16) {
+        let data: u8 = value.wrapping_sub(1);
+        self.write(addr, data);
+        self.set_flag(FLAG_CARRY, self.acc >= data);
+        self.set_flag(FLAG_ZERO, self.acc.wrapping_sub(data) == 0x00);
+        self.set_flag(FLAG_NEGATIVE, self.acc.wrapping_sub(data) & 0x80 == 0x80);
+    }
+    pub fn isc(&mut self, value: u8, address: u16) {
+        let data = value.wrapping_add(1);
+        self.write(address, data);
+        let carry: u8 = if self.get_carry_flag() { 1 } else { 0 };
+        let result: u16 = self.acc as u16 + !data as u16 + carry as u16;
+        self.set_flag(FLAG_CARRY, result > 0xFF);
+        let overflow = (self.acc ^ (result as u8)) & (!data ^ (result as u8)) & 0x80 != 0;
+        self.set_flag(FLAG_OVERFLOW, overflow);
+        self.set_zero_and_negative_flags(result as u8);
+        self.acc = result as u8;
+    }
+    pub fn las(&mut self, value: u8) {
+        let result = self.sp & value;
+        self.acc = result;
+        self.x = result;
+        self.sp = result;
+        self.set_zero_and_negative_flags(result);
+    }
+    pub fn lax(&mut self, value: u8) {
+        self.acc = value;
+        self.x = value;
+        self.set_zero_and_negative_flags(value);
+    }
+    pub fn lxa(&mut self, value: u8) {
+        let magic_const: u8 = 0x00;
+        let result = (self.acc | magic_const) & value;
+        self.acc = result;
+        self.x = result;
+        self.set_flag(FLAG_NEGATIVE, result & 0x80 == 0x80);
+        self.set_flag(FLAG_ZERO, result == 0x00);
+        self.cycles += 2;
+    }
+
+    pub fn rla(&mut self, value: u8, addr: u16) {
+        let old_carry = self.has_flag(FLAG_CARRY);
+        self.set_flag(FLAG_CARRY, (value & 0x80) != 0);
+        let mut result = value << 1;
+        if old_carry {
+            result |= 0x01;
+        }
+        self.write(addr, result);
+        self.acc = self.acc & result;
+        self.set_zero_and_negative_flags(self.acc);
+    }
+
+    pub fn rra(&mut self, value: u8, addr: u16) {
+        let old_carry = self.has_flag(FLAG_CARRY);
+        self.set_flag(FLAG_CARRY, (value & 0x01) != 0);
+        let mut rotated = value >> 1;
+        if old_carry {
+            rotated |= 0x80;
+        }
+        self.write(addr, rotated);
+        let carry: u16 = if self.has_flag(FLAG_CARRY) { 1 } else { 0 };
+        let sum: u16 = self.acc as u16 + rotated as u16 + carry;
+        let result = sum as u8; // only the 8 last bits
+        self.set_zero_and_negative_flags(result);
+        // true if the sum is > 255
+        self.set_flag(FLAG_CARRY, sum > 0xFF);
+        // true if the sign bit of the result is different from the sign bit of the value
+        self.set_flag(
+            FLAG_OVERFLOW,
+            (self.acc ^ result) & (rotated ^ result) & 0x80 != 0,
+        );
+
+        self.acc = result;
+    }
+    pub fn sax(&mut self, addr: u16) {
+        let result = self.acc & self.x;
+        self.write(addr, result);
+    }
+    pub fn sbx(&mut self, value: u8) {
+        let temp = self.acc & self.x;
+        let result = temp.wrapping_sub(value);
+        self.set_flag(FLAG_CARRY, temp >= value);
+        self.set_zero_and_negative_flags(result);
+        self.x = result;
+        self.cycles += 2;
+    }
+    pub fn sha(&mut self, addr: u16) {
+        let high_byte = (addr >> 8) as u8 + 0x01;
+        let temp = self.acc & self.x & high_byte;
+        self.write(addr, temp);
+    }
+    pub fn shx(&mut self, addr: u16) {
+        let high_byte = (addr >> 8) as u8 + 0x01;
+        let temp = self.x & high_byte;
+        self.write(addr, temp);
+    }
+    pub fn shy(&mut self, addr: u16) {
+        let high_byte = (addr >> 8) as u8 + 0x01;
+        let temp = self.y & high_byte;
+        self.write(addr, temp);
+    }
+    pub fn slo(&mut self, value: u8, addr: u16) {
+        self.set_flag(FLAG_CARRY, value & 0x80 == 0x80);
+        let result = value << 1;
+        self.write(addr, result);
+        self.acc = self.acc | result;
+        self.set_zero_and_negative_flags(self.acc);
+    }
+    pub fn sre(&mut self, value: u8, addr: u16) {
+        self.set_flag(FLAG_CARRY, value & 0x01 == 0x01);
+        let result = value >> 1;
+        self.write(addr, result);
+        self.acc ^= result;
+        self.set_zero_and_negative_flags(self.acc);
+    }
+    pub fn tas(&mut self, addr: u16) {
+        self.sp = self.acc & self.x;
+        let high_plus = (addr >> 8) as u8 + 0x01;
+        let temp = self.acc & self.x & high_plus;
+        self.write(addr, temp);
+    }
+    pub fn jam(&mut self) {
+        panic!("CPU Froze! Reset required.")
+    }
 }
