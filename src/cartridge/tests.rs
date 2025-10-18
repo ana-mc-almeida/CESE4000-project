@@ -5,7 +5,7 @@ mod cartridge_tests {
 
     #[test]
     fn test_cartridge_creation() {
-        let rom = include_bytes!("./test_files/Super_mario_brothers.nes");
+        let rom = include_bytes!("../test_files/Super_mario_brothers.nes");
         let cartridge = Cartridge::new(rom).unwrap();
         assert_eq!(cartridge.prg_rom.len(), 0x2 * 16 * 1024);
         assert!(cartridge.chr_ram.is_none());
