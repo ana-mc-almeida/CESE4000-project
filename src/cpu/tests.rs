@@ -50,6 +50,21 @@ mod cpu_tests {
         let cpu = <MyCpu as TestableCpu>::get_cpu(rom);
         assert!(cpu.is_ok());
     }
+
+    #[test]
+    pub fn utest_reset() {
+        let mut cpu = MyCpu::default();
+        cpu.memory.write(0xFFFC, 0x00);
+        cpu.memory.write(0xFFFD, 0x80);
+        cpu.reset();
+        assert_eq!(cpu.acc, 0);
+        assert_eq!(cpu.x, 0);
+        assert_eq!(cpu.y, 0);
+        assert_eq!(cpu.sp, 0xFD);
+        assert_eq!(cpu.sr, 0x24);
+        assert_eq!(cpu.cycles, 7);
+        assert_eq!(cpu.pc, 0x8000);
+    }
 }
 
 mod instruction_unittests {
