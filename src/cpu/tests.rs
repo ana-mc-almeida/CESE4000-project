@@ -1,5 +1,7 @@
 #[cfg(test)]
 mod cpu_tests {
+    use tudelft_nes_test::TestableCpu;
+
     use crate::cpu::flags::{self, *};
     use crate::MyCpu;
 
@@ -40,6 +42,13 @@ mod cpu_tests {
                 "Setting flag to the same value modified the status register"
             );
         }
+    }
+
+    #[test]
+    fn smoke_test_get_cpu() {
+        let rom = include_bytes!("../test_files/Super_mario_brothers.nes");
+        let cpu = <MyCpu as TestableCpu>::get_cpu(rom);
+        assert!(cpu.is_ok());
     }
 }
 
