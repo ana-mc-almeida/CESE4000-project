@@ -41,6 +41,22 @@ mod cpu_tests {
             );
         }
     }
+    #[test]
+    pub fn utest_reset()
+    {
+        let mut cpu = MyCpu::default();
+        cpu.memory.write(0xFFFC, 0x00);
+        cpu.memory.write(0xFFFD, 0x80);
+        cpu.reset();
+        assert_eq!(cpu.acc, 0);
+        assert_eq!(cpu.x,0);
+        assert_eq!(cpu.y,0);
+        assert_eq!(cpu.sp,0xFD);
+        assert_eq!(cpu.sr,0x24);
+        assert_eq!(cpu.cycles,7);
+        assert_eq!(cpu.pc,0x8000);
+
+    }
 }
 
 mod instruction_unittests {
@@ -2092,7 +2108,7 @@ mod addressingmodes_unittests {
         cpu.memory.write(0x8002, 0x45);
         cpu.memory.write(0x453F, 0x4D);
         cpu.pc += 1;
-        let (result, _) = cpu.get_absolute_x_value();
+        let (result, _) = cpu.get_absolute_x_value(true);
         assert_eq!(result, 0x4D);
         assert_eq!(cpu.pc, 0x8003);
     }
@@ -2106,7 +2122,7 @@ mod addressingmodes_unittests {
         cpu.memory.write(0x8002, 0x45);
         cpu.memory.write(0x4608, 0x4D);
         cpu.pc += 1;
-        let (result, _) = cpu.get_absolute_y_value();
+        let (result, _) = cpu.get_absolute_y_value(true);
         assert_eq!(result, 0x4D);
         assert_eq!(cpu.pc, 0x8003);
     }
@@ -2136,7 +2152,7 @@ mod addressingmodes_unittests {
         cpu.memory.write(0x0036, 0x00);
         cpu.memory.write(0x0052, 0x04);
         cpu.pc += 1;
-        let (result, _) = cpu.get_indirect_y_value();
+        let (result, _) = cpu.get_indirect_y_value(true);
         assert_eq!(result, 0x4);
         assert_eq!(cpu.pc, 0x8002);
     }
