@@ -40,7 +40,7 @@ impl Cartridge {
         }
 
         // program ROM size
-        let prg_rom_size = rom[4] as usize * 1024; // Size in bytes
+        let prg_rom_size = rom[4] as usize * 16 * 1024; // Size in 16KiB (16384 byte) units
         if prg_rom_size == 0 {
             return Err(MyCartridgeError::InvalidRom(
                 "PRG ROM size cannot be zero".to_string(),
@@ -48,7 +48,7 @@ impl Cartridge {
         }
 
         // character ROM size
-        let chr_rom_size = rom[5] as usize * 1024; // Size in bytes
+        let chr_rom_size = rom[5] as usize * 8 * 1024; // Size in 8KiB (8192 byte) units
 
         // mirroring
         let seventh_byte = rom[6];
