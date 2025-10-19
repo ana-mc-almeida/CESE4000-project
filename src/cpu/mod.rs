@@ -55,8 +55,7 @@ impl Default for MyCpu {
 }
 
 impl MyCpu {
-    fn reset(&mut self)
-    {
+    fn reset(&mut self) {
         self.pc = (self.memory.read(RESET_HIGH) as u16) << 8 | (self.memory.read(RESET_LOW) as u16);
         self.sp = 0xFD;
         self.cycles = 7;
@@ -64,7 +63,6 @@ impl MyCpu {
         self.acc = 0x00;
         self.x = 0x00;
         self.y = 0x00;
-        
     }
     fn execute(&mut self) -> Result<(), MyCpuError> {
         let opcode = self.next_byte();
@@ -398,12 +396,13 @@ impl MyCpu {
                 let value = self.memory_read(addr);
                 let result = self.lsr(value);
                 self.write(addr, result);
-                self.cycles+=7;
+                self.cycles += 7;
             }
 
             // NOP
-            OPCODE_NOP => { /* No operation */ 
-                self.cycles+=2;
+            OPCODE_NOP => {
+                /* No operation */
+                self.cycles += 2;
             }
 
             // ORA
@@ -483,7 +482,7 @@ impl MyCpu {
             // ROR
             OPCODE_ROR_ACCUMULATOR => {
                 self.acc = self.ror(self.acc);
-                self.cycles +=2;
+                self.cycles += 2;
             }
             OPCODE_ROR_ZEROPAGE => {
                 let addr = self.get_zeropage_address(0);
@@ -580,7 +579,7 @@ impl MyCpu {
             OPCODE_DEC_ZP => {
                 let (value, addr) = self.get_zeropage_value();
                 self.dec(value, addr);
-                self.cycles+=2;
+                self.cycles += 2;
             }
             OPCODE_DEC_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value();
@@ -661,7 +660,7 @@ impl MyCpu {
             OPCODE_ISC_ABSY => {
                 let (value, addr) = self.get_absolute_y_value(false);
                 self.isc(value, addr);
-                 self.cycles += 3;
+                self.cycles += 3;
             }
             OPCODE_ISC_INDX => {
                 let (value, addr) = self.get_indirect_x_value();
@@ -897,12 +896,11 @@ impl MyCpu {
             OPCODE_NOP1_IMM | OPCODE_NOP2_IMM | OPCODE_NOP3_IMM | OPCODE_NOP4_IMM
             | OPCODE_NOP5_IMM => {
                 let _ = self.get_immediate_value(); // To increment PC. Operand Ignored
-                                          // No operation with 2 cycles
+                                                    // No operation with 2 cycles
             }
             OPCODE_NOP1_ZP | OPCODE_NOP2_ZP | OPCODE_NOP3_ZP => {
                 let (_, _) = self.get_zeropage_value(); // To increment PC. Operand Ignored
                                                         // No operation with 3 cycles
-                
             }
             OPCODE_NOP1_ZPX | OPCODE_NOP2_ZPX | OPCODE_NOP3_ZPX | OPCODE_NOP4_ZPX
             | OPCODE_NOP5_ZPX | OPCODE_NOP6_ZPX => {
@@ -916,7 +914,7 @@ impl MyCpu {
             OPCODE_NOP1_ABSX | OPCODE_NOP2_ABSX | OPCODE_NOP3_ABSX | OPCODE_NOP4_ABSX
             | OPCODE_NOP5_ABSX | OPCODE_NOP6_ABSX => {
                 let (_, _) = self.get_absolute_x_value(true); // To increment PC. Operand Ignored
-                                                          // No operation with 4 cycles
+                                                              // No operation with 4 cycles
             }
             OPCODE_JAM1 | OPCODE_JAM2 | OPCODE_JAM3 | OPCODE_JAM4 | OPCODE_JAM5 | OPCODE_JAM6
             | OPCODE_JAM7 | OPCODE_JAM8 | OPCODE_JAM9 | OPCODE_JAM10 | OPCODE_JAM11

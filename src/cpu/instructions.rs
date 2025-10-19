@@ -42,9 +42,13 @@ impl MyCpu {
     fn branch_if_relative(&mut self, should_branch: bool) {
         let relative_offset = self.next_byte() as i8;
 
-        if should_branch {  
-            let new_pc = self.pc.wrapping_add(relative_offset as i16 as u16);        
-            let extra = if (self.pc & 0xFF00) != (new_pc & 0xFF00) {1} else {0};
+        if should_branch {
+            let new_pc = self.pc.wrapping_add(relative_offset as i16 as u16);
+            let extra = if (self.pc & 0xFF00) != (new_pc & 0xFF00) {
+                1
+            } else {
+                0
+            };
             self.pc = new_pc;
             self.cycles += 3 + extra;
         } else {
@@ -78,7 +82,7 @@ impl MyCpu {
     // Addressing mode value getters
     pub fn get_immediate_value(&mut self) -> u8 {
         self.cycles += 2;
-        self.next_byte()        
+        self.next_byte()
     }
 
     pub fn get_zeropage_value(&mut self) -> (u8, u16) {
@@ -105,29 +109,32 @@ impl MyCpu {
         (self.read(address), address)
     }
 
-    pub fn get_absolute_x_value(&mut self, page_check:bool) -> (u8, u16) {
+    pub fn get_absolute_x_value(&mut self, page_check: bool) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.x as u16);
-        if page_check
-        {
-            self.cycles += if (base_address & 0xFF00)!= (address & 0xFF00) {5} else {4};
-        }
-        else {
+        if page_check {
+            self.cycles += if (base_address & 0xFF00) != (address & 0xFF00) {
+                5
+            } else {
+                4
+            };
+        } else {
             self.cycles += 4;
         }
-        
 
         (self.read(address), address)
     }
 
-    pub fn get_absolute_y_value(&mut self, page_check:bool) -> (u8, u16) {
+    pub fn get_absolute_y_value(&mut self, page_check: bool) -> (u8, u16) {
         let base_address = self.next_word();
         let address = base_address.wrapping_add(self.y as u16);
-        if page_check
-        {
-            self.cycles += if (base_address & 0xFF00)!= (address & 0xFF00) {5} else {4};
-        }
-        else {
+        if page_check {
+            self.cycles += if (base_address & 0xFF00) != (address & 0xFF00) {
+                5
+            } else {
+                4
+            };
+        } else {
             self.cycles += 4;
         }
         (self.read(address), address)
@@ -142,17 +149,19 @@ impl MyCpu {
         (self.read(address), address)
     }
 
-    pub fn get_indirect_y_value(&mut self, page_check:bool) -> (u8, u16) {
+    pub fn get_indirect_y_value(&mut self, page_check: bool) -> (u8, u16) {
         let zero_page_address = self.next_byte();
         let address_low = self.read(zero_page_address as u16) as u16;
         let address_high = self.read(zero_page_address.wrapping_add(1) as u16 & 0x00FF) as u16;
         let base_address = (address_high << 8) | address_low;
         let address = base_address.wrapping_add(self.y as u16);
-        if page_check
-        {
-            self.cycles += if (base_address & 0xFF00)!= (address & 0xFF00) {6} else {5};
-        }
-        else {
+        if page_check {
+            self.cycles += if (base_address & 0xFF00) != (address & 0xFF00) {
+                6
+            } else {
+                5
+            };
+        } else {
             self.cycles += 5;
         }
         (self.read(address), address)
@@ -236,21 +245,21 @@ impl MyCpu {
     pub fn inx(&mut self) {
         self.x = self.x.wrapping_add(1);
         self.set_zero_and_negative_flags(self.x);
-        self.cycles+=2;
+        self.cycles += 2;
     }
 
     // INY - Increment Y Register by One
     pub fn iny(&mut self) {
         self.y = self.y.wrapping_add(1);
         self.set_zero_and_negative_flags(self.y);
-        self.cycles+=2;
+        self.cycles += 2;
     }
 
     // JMP - Jump to New Location
     pub fn jmp_absolute(&mut self) {
         let address = self.next_word();
         self.pc = address;
-        self.cycles +=3;
+        self.cycles += 3;
     }
 
     pub fn jmp_indirect(&mut self) {
@@ -259,7 +268,7 @@ impl MyCpu {
         let address_low = self.read(pointer);
         let high_addr = (pointer & 0xFF00) | ((pointer + 1) & 0x00FF);
         let address_high = self.read(high_addr);
-        let address = ((address_high as u16) << 8 ) | (address_low as u16);
+        let address = ((address_high as u16) << 8) | (address_low as u16);
         self.pc = address;
         self.cycles += 5;
     }
@@ -324,14 +333,14 @@ impl MyCpu {
     // PHA - Push Accumulator
     pub fn pha(&mut self) {
         self.stack_push(self.acc);
-        self.cycles+=3;
+        self.cycles += 3;
     }
 
     // PHP - Push Processor Status
     pub fn php(&mut self) {
         // Break and Unused flags are set when pushed
         self.stack_push(self.sr | FLAG_BREAK_COMMAND | FLAG_UNUSED);
-        self.cycles+=3;
+        self.cycles += 3;
     }
 
     // PLA - Pull Accumulator
@@ -339,7 +348,7 @@ impl MyCpu {
         self.acc = self.stack_pull();
         self.set_flag(FLAG_ZERO, self.acc == 0);
         self.set_flag(FLAG_NEGATIVE, (self.acc & 0x80) != 0);
-        self.cycles+=4;
+        self.cycles += 4;
     }
 
     // PLP - Pull Processor Status
@@ -350,7 +359,7 @@ impl MyCpu {
         //self.set_flag(FLAG_UNUSED, false);
         self.sr &= 0xEF;
         self.sr |= 0x20;
-        self.cycles+=4;
+        self.cycles += 4;
     }
 
     // ROL - Rotate Left
@@ -518,7 +527,7 @@ impl MyCpu {
     pub fn sta_absolute_xindexed(&mut self) {
         let (_, addr) = self.get_absolute_x_value(false);
         self.write(addr, self.acc);
-        self.cycles +=1;
+        self.cycles += 1;
     }
     /// Store accumulator in Memory - Opcode 0x99 | Addressing Mode - Absolute, Y indexed | Bytes - 3 | Cycles - 5
     /// Store the value in accumulator to the memory address prescribed by operands
@@ -683,7 +692,7 @@ impl MyCpu {
         let value = self.acc << 1;
         self.set_zero_and_negative_flags(value);
         self.acc = value;
-        self.cycles +=2;
+        self.cycles += 2;
     }
 
     /// ASL - Shift Left One Bit - Memory
@@ -862,7 +871,7 @@ impl MyCpu {
         self.y = self.y.wrapping_sub(1);
         self.set_flag(FLAG_ZERO, self.y == 0x00);
         self.set_flag(FLAG_NEGATIVE, self.y & 0x80 == 0x80);
-        self.cycles +=2;
+        self.cycles += 2;
     }
     /// Unofficial Opcode Implementation
     pub fn alr(&mut self) {

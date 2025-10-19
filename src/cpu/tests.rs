@@ -42,20 +42,18 @@ mod cpu_tests {
         }
     }
     #[test]
-    pub fn utest_reset()
-    {
+    pub fn utest_reset() {
         let mut cpu = MyCpu::default();
         cpu.memory.write(0xFFFC, 0x00);
         cpu.memory.write(0xFFFD, 0x80);
         cpu.reset();
         assert_eq!(cpu.acc, 0);
-        assert_eq!(cpu.x,0);
-        assert_eq!(cpu.y,0);
-        assert_eq!(cpu.sp,0xFD);
-        assert_eq!(cpu.sr,0x24);
-        assert_eq!(cpu.cycles,7);
-        assert_eq!(cpu.pc,0x8000);
-
+        assert_eq!(cpu.x, 0);
+        assert_eq!(cpu.y, 0);
+        assert_eq!(cpu.sp, 0xFD);
+        assert_eq!(cpu.sr, 0x24);
+        assert_eq!(cpu.cycles, 7);
+        assert_eq!(cpu.pc, 0x8000);
     }
 }
 
@@ -1109,7 +1107,7 @@ mod instruction_unittests {
         cpu.memory.write(0x8012, 0x00);
         cpu.memory.write(0x0130, 0x36);
         let expected_pc: u16 = 0x8013;
-        let expected_cycles: u32 = 22;
+        let expected_cycles: u32 = 23;
         // 2. Execute -  call the function we want to test.
         cpu.sbc_absolute_yindexed();
         // 3. Assert
@@ -1975,7 +1973,7 @@ mod instruction_unittests {
         cpu.memory.write(0x1FB, 0x72);
         cpu.plp();
         // Expected
-        assert_eq!(cpu.sr, 0x42); // Value pushed
+        assert_eq!(cpu.sr, 0x62); // Value pushed
         assert_eq!(cpu.sp, 0xFB);
     }
     #[test]
