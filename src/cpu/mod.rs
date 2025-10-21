@@ -6,7 +6,7 @@ mod opcodes;
 mod tests;
 
 use crate::cartridge::Cartridge;
-use crate::cpu::errors::{MyCpuError, MyGetCpuError, MyTickError};
+use crate::cpu::errors::{MyGetCpuError, MyTickError};
 use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
 use crate::mapper::{self, *};
@@ -16,6 +16,7 @@ use tudelft_nes_test::TestableCpu;
 
 pub const RESET_HIGH: u16 = 0xFFFD;
 pub const RESET_LOW: u16 = 0xFFFC;
+
 pub struct MyCpu {
     // Registers
     pc: u16, // program counter
@@ -64,7 +65,8 @@ impl MyCpu {
         self.x = 0x00;
         self.y = 0x00;
     }
-    fn execute(&mut self) -> Result<(), MyCpuError> {
+
+    fn execute(&mut self) -> Result<(), MyTickError> {
         let opcode = self.next_byte();
 
         match opcode {
@@ -921,18 +923,24 @@ impl MyCpu {
             | OPCODE_JAM12 => self.jam(),
 
             // Unknown instruction
-            _ => return Err(MyCpuError::UnknownInstruction(opcode.to_string())),
+            _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };
         Ok(())
     }
 }
+
 
 /// See docs of `Cpu` for explanations of each function
 impl Cpu for MyCpu {
     type TickError = MyTickError;
 
     fn tick(&mut self, _ppu: &mut Ppu) -> Result<(), MyTickError> {
-        self.execute();
+        if self.cycles == 0 {
+            self.execute()?;
+        } else {
+            // Busy with previous instruction
+            self.cycles -= 1;
+        }
         Ok(())
     }
 
