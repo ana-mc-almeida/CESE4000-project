@@ -18,8 +18,6 @@ pub enum NromError {
     InvalidPrgSize,
     #[error("Invalid CHR ROM size for NROM")]
     InvalidChrSize,
-    #[error("Invalid mapper type (not NROM)")]
-    InvalidMapperType,
 }
 
 impl NRom {
