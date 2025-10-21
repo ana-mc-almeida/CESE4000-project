@@ -14,7 +14,7 @@ impl MyCpu {
         self.memory.write(address, data);
     }
 
-    fn write_word(&mut self, address: u16, data: u16) {
+    pub fn write_word(&mut self, address: u16, data: u16) {
         let low = (data & 0xFF) as u8;
         let high = (data >> 8) as u8;
         self.write(address, low);

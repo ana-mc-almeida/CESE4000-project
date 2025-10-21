@@ -2,6 +2,7 @@
 mod cartridge_tests {
     use crate::cartridge::Cartridge;
     use tudelft_nes_ppu::Mirroring;
+    use crate::mapper::MAPPER_ID_NROM;
 
     #[test]
     fn test_cartridge_creation() {
@@ -12,6 +13,6 @@ mod cartridge_tests {
         assert!(cartridge.chr_rom.is_some());
         assert_eq!(cartridge.chr_rom.unwrap().len(), 0x1 * 8 * 1024);
         assert_eq!(cartridge.mirroring, Mirroring::Vertical);
-        assert_eq!(cartridge.mapper_id, 0);
+        assert_eq!(cartridge.mapper_id, MAPPER_ID_NROM);
     }
 }

@@ -5,8 +5,10 @@ mod memory;
 mod opcodes;
 mod tests;
 
+use std::ops::Deref;
 use crate::cartridge::Cartridge;
 use crate::cpu::errors::{MyGetCpuError, MyTickError};
+use crate::cpu::flags::{FLAG_BREAK_COMMAND, FLAG_INTERRUPT_DISABLE, FLAG_UNUSED};
 use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
 use crate::mapper::{self, *};
@@ -30,7 +32,7 @@ pub struct MyCpu {
     //Cycle count
     cycles: u32,
     //mapper
-    mapper: Box<dyn MapperTrait>,
+    mapper: Box<dyn Mapper>,
 }
 
 impl Default for MyCpu {
@@ -47,7 +49,6 @@ impl Default for MyCpu {
             mapper: Box::new(NRom {
                 prg_rom: vec![],
                 chr_rom: Some(vec![]),
-                mapper: 0,
                 screen_mirroring: Mirroring::Horizontal,
                 chr_ram: None,
             }),
@@ -64,6 +65,42 @@ impl MyCpu {
         self.acc = 0x00;
         self.x = 0x00;
         self.y = 0x00;
+    }
+
+    fn interrupt_request(&mut self) {
+        if !self.has_flag(FLAG_INTERRUPT_DISABLE) {
+            // Write pc to stack
+            self.write(0x0100 + self.sp as u16, (self.pc >> 8) as u8);
+            self.sp = self.sp.wrapping_sub(1);
+            self.write(0x0100 + self.sp as u16, self.pc as u8);
+            self.sp = self.sp.wrapping_sub(1);
+
+            // Push status register to stack
+            self.set_flag(FLAG_BREAK_COMMAND, false);
+            self.set_flag(FLAG_UNUSED, true);
+            self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+            self.write(0x0100 + self.sp as u16, self.sr);
+            self.sp = self.sp.wrapping_sub(1);
+
+            // Set pc to IRQ vector
+            let addr = 0xFFFE;
+            let lo = self.memory.read(addr) as u16;
+            let hi = self.memory.read(addr + 1) as u16;
+            self.pc = (hi << 8) | lo;
+
+            self.cycles += 7;
+        }
+    }
+
+    fn return_from_interrupt(&mut self) {
+        self.sp = self.sp.wrapping_add(1);
+        self.sr = self.read(0x0100 + self.sp as u16);
+        self.sr &= !(FLAG_BREAK_COMMAND | FLAG_UNUSED); // Clear B and U flags
+
+        self.sp = self.sp.wrapping_add(1);
+        self.pc = self.read(0x0100 + self.sp as u16) as u16;
+        self.sp = self.sp.wrapping_add(1);
+        self.pc |= (self.read(0x0100 + self.sp as u16) as u16) << 8;
     }
 
     fn execute(&mut self) -> Result<(), MyTickError> {
@@ -937,19 +974,41 @@ impl Cpu for MyCpu {
     fn tick(&mut self, _ppu: &mut Ppu) -> Result<(), MyTickError> {
         if self.cycles == 0 {
             self.execute()?;
+            self.set_flag(FLAG_UNUSED, true);
+            self.pc = self.pc.wrapping_add(1);
         } else {
             // Busy with previous instruction
             self.cycles -= 1;
         }
+
+        self.interrupt_request();
+
         Ok(())
     }
 
-    fn ppu_read_chr_rom(&self, _offset: u16) -> u8 {
-        todo!()
+    fn ppu_read_chr_rom(&self, address: u16) -> u8 {
+        self.mapper.ppu_read(address).unwrap()
     }
 
     fn non_maskable_interrupt(&mut self) {
-        todo!()
+        // Write pc to stack
+        self.write_word(0x0100 + self.sp as u16, self.pc);
+        self.sp = self.sp.wrapping_sub(2);
+
+        // Push status register to stack
+        self.set_flag(FLAG_BREAK_COMMAND, false);
+        self.set_flag(FLAG_UNUSED, true);
+        self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+        self.write(0x0100 + self.sp as u16, self.sr);
+        self.sp = self.sp.wrapping_sub(1);
+
+        // Get value for the new pc
+        let addr = 0xFFFA;
+        let lo = self.memory.read(addr) as u16;
+        let hi = self.memory.read(addr + 1) as u16;
+        self.pc = (hi << 8) | lo;
+
+        self.cycles += 8;
     }
 }
 
@@ -962,16 +1021,10 @@ impl TestableCpu for MyCpu {
     fn get_cpu(rom: &[u8]) -> Result<Self, MyGetCpuError> {
         let cartridge = Cartridge::new(rom).map_err(|e| MyGetCpuError::CartridgeError(e))?;
 
-        let mapper = mapper::Mapper::new(
-            cartridge.prg_rom,
-            cartridge.chr_rom,
-            cartridge.mirroring,
-            cartridge.mapper_id,
-            cartridge.chr_ram,
-        )
-        .map_err(|e| MyGetCpuError::MapperError(e))?;
+        let mapper = mapper::mapper_from_cartridge(cartridge)
+            .map_err(|e| MyGetCpuError::MapperError(e))?;
 
-        let mut cpu = MyCpu {
+        let cpu = MyCpu {
             pc: 0,
             acc: 0,
             x: 0,
@@ -993,6 +1046,6 @@ impl TestableCpu for MyCpu {
 
     fn memory_read(&self, address: u16) -> u8 {
         // TODO: this is just an simple implementation
-        self.memory.read(address)
+        self.read(address)
     }
 }

@@ -1,6 +1,5 @@
 use crate::mapper::*;
-use std::error::Error;
-use std::fmt;
+
 use thiserror::Error;
 use tudelft_nes_ppu::Mirroring;
 
@@ -8,7 +7,6 @@ use tudelft_nes_ppu::Mirroring;
 pub struct NRom {
     pub prg_rom: Vec<u8>,
     pub chr_rom: Option<Vec<u8>>,
-    pub mapper: u8, // 0 for NROM
     pub screen_mirroring: Mirroring,
     pub chr_ram: Option<[u8; 0x2000]>, // Optional CHR RAM (8KB)
 }
@@ -22,15 +20,26 @@ pub enum NromError {
     InvalidChrSize,
     #[error("Invalid mapper type (not NROM)")]
     InvalidMapperType,
-    #[error("Out of bounds memory access")]
-    OutOfBoundsAccess,
 }
 
 impl NRom {
-    pub fn validate(&self) -> Result<(), NromError> {
-        if self.mapper != 0 {
-            return Err(NromError::InvalidMapperType);
-        }
+    pub fn new(
+        prg_rom: Vec<u8>,
+        chr_rom: Option<Vec<u8>>,
+        screen_mirroring: Mirroring,
+        chr_ram: Option<[u8; 0x2000]>,
+    ) -> Result<Self, NromError> {
+        let nrom = NRom {
+            prg_rom,
+            chr_rom,
+            screen_mirroring,
+            chr_ram,
+        };
+        nrom.validate()?;
+        Ok(nrom)
+    }
+
+    fn validate(&self) -> Result<(), NromError> {
         if self.prg_rom.len() != 0x4000 && self.prg_rom.len() != 0x8000 {
             return Err(NromError::InvalidPrgSize);
         }
@@ -41,30 +50,12 @@ impl NRom {
     }
 }
 
-impl MapperTrait for NRom {
-    fn new(
-        prg_rom: Vec<u8>,
-        chr_rom: Option<Vec<u8>>,
-        screen_mirroring: Mirroring,
-        mapper: u8,
-        chr_ram: Option<[u8; 0x2000]>,
-    ) -> Result<Self, MapperError> {
-        let nrom = NRom {
-            prg_rom,
-            chr_rom,
-            mapper,
-            screen_mirroring,
-            chr_ram,
-        };
-        nrom.validate().map_err(MapperError::NromError)?;
-        Ok(nrom)
-    }
-
+impl Mapper for NRom {
     // defines a function to read a byte from ROM, given an address
     fn cpu_read(&self, addr: u16) -> Result<u8, MapperError> {
         //error if the address is beyond the valid range
         if addr < 0x8000 {
-            return Err(MapperError::NromError(NromError::OutOfBoundsAccess));
+            return Err(MapperError::OutOfBoundsAccess(addr));
         }
         // calculates offset
         let mut offset = addr as usize - 0x8000;
@@ -73,7 +64,7 @@ impl MapperTrait for NRom {
             offset %= 0x4000;
         }
         if offset >= self.prg_rom.len() {
-            return Err(MapperError::NromError(NromError::OutOfBoundsAccess));
+            return Err(MapperError::OutOfBoundsAccess(addr));
         }
         // returns byte if all checks pass
         Ok(self.prg_rom[offset])
@@ -82,8 +73,8 @@ impl MapperTrait for NRom {
     // defines a function to read a byte from the CHR ROM
     fn ppu_read(&self, addr: u16) -> Result<u8, MapperError> {
         // error if outside range
-        if addr >= 0x2000 {
-            return Err(MapperError::NromError(NromError::OutOfBoundsAccess));
+        if addr >= 0x2000 || self.chr_rom.is_none() {
+            return Err(MapperError::OutOfBoundsAccess(addr));
         }
         // returns byte at given address if address is valid
         Ok(self.chr_rom.as_ref().unwrap()[addr as usize])

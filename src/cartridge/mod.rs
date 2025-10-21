@@ -9,16 +9,26 @@ pub enum MyCartridgeError {
     InvalidRom(String),
 }
 
+
+pub struct CartridgeHeader {
+    pub prg_rom_size: usize,
+    pub chr_rom_size: usize,
+    pub mapper_id: u8,
+    pub mirroring: Mirroring,
+}
+
 pub struct Cartridge {
     pub prg_rom: Vec<u8>,
     pub chr_rom: Option<Vec<u8>>,
     pub chr_ram: Option<[u8; 0x2000]>, // 8KB CHR
     pub mirroring: Mirroring,
     pub mapper_id: u8,
+    pub header: CartridgeHeader,
 }
 
+
 impl Cartridge {
-    fn parse_header(rom: &[u8]) -> Result<(usize, usize, Mirroring, u8), MyCartridgeError> {
+    fn parse_header(rom: &[u8]) -> Result<CartridgeHeader, MyCartridgeError> {
         if rom.len() < 16 {
             return Err(MyCartridgeError::InvalidRom(
                 "ROM data is too short to contain a valid header".to_string(),
@@ -66,31 +76,37 @@ impl Cartridge {
         let eighth_byte = rom[7];
         let mapper_id = eighth_byte >> 4;
 
-        Ok((prg_rom_size, chr_rom_size, mirroring, mapper_id))
+        Ok(CartridgeHeader {
+            chr_rom_size,
+            mapper_id,
+            mirroring,
+            prg_rom_size
+        })
     }
 
     pub fn new(rom: &[u8]) -> Result<Self, MyCartridgeError> {
-        let (prg_rom_size, chr_rom_size, mirroring, mapper_id) = Self::parse_header(rom)?;
+        let header = Self::parse_header(rom)?;
 
-        let prg_rom = rom[16..16 + prg_rom_size].to_vec();
+        let prg_rom = rom[16..16 + header.prg_rom_size].to_vec();
 
         // If chr_rom_size is 0, we use character RAM instead of ROM
         let chr_ram;
         let chr_rom;
-        if chr_rom_size == 0 {
+        if header.chr_rom_size == 0 {
             chr_ram = Some([0; 0x2000]);
             chr_rom = None;
         } else {
             chr_ram = None;
-            chr_rom = Some(rom[16 + prg_rom_size..16 + prg_rom_size + chr_rom_size].to_vec());
+            chr_rom = Some(rom[16 + header.prg_rom_size..16 + header.prg_rom_size + header.chr_rom_size].to_vec());
         }
 
         Ok(Cartridge {
-            mirroring,
-            mapper_id,
+            mirroring: header.mirroring,
+            mapper_id: header.mapper_id,
             prg_rom,
             chr_rom,
             chr_ram,
+            header
         })
     }
 }
