@@ -9,7 +9,6 @@ pub enum MyCartridgeError {
     InvalidRom(String),
 }
 
-
 pub struct CartridgeHeader {
     pub prg_rom_size: usize,
     pub chr_rom_size: usize,
@@ -25,7 +24,6 @@ pub struct Cartridge {
     pub mapper_id: u8,
     pub header: CartridgeHeader,
 }
-
 
 impl Cartridge {
     fn parse_header(rom: &[u8]) -> Result<CartridgeHeader, MyCartridgeError> {
@@ -80,7 +78,7 @@ impl Cartridge {
             chr_rom_size,
             mapper_id,
             mirroring,
-            prg_rom_size
+            prg_rom_size,
         })
     }
 
@@ -97,7 +95,10 @@ impl Cartridge {
             chr_rom = None;
         } else {
             chr_ram = None;
-            chr_rom = Some(rom[16 + header.prg_rom_size..16 + header.prg_rom_size + header.chr_rom_size].to_vec());
+            chr_rom = Some(
+                rom[16 + header.prg_rom_size..16 + header.prg_rom_size + header.chr_rom_size]
+                    .to_vec(),
+            );
         }
 
         Ok(Cartridge {
@@ -106,7 +107,7 @@ impl Cartridge {
             prg_rom,
             chr_rom,
             chr_ram,
-            header
+            header,
         })
     }
 }

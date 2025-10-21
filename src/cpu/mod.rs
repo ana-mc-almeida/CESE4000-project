@@ -5,13 +5,13 @@ mod memory;
 mod opcodes;
 mod tests;
 
-use std::ops::Deref;
 use crate::cartridge::Cartridge;
 use crate::cpu::errors::{MyGetCpuError, MyTickError};
 use crate::cpu::flags::{FLAG_BREAK_COMMAND, FLAG_INTERRUPT_DISABLE, FLAG_UNUSED};
 use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
 use crate::mapper::{self, *};
+use std::ops::Deref;
 use tudelft_nes_ppu::Mirroring;
 use tudelft_nes_ppu::{Cpu, Ppu};
 use tudelft_nes_test::TestableCpu;
@@ -966,7 +966,6 @@ impl MyCpu {
     }
 }
 
-
 /// See docs of `Cpu` for explanations of each function
 impl Cpu for MyCpu {
     type TickError = MyTickError;
@@ -1021,8 +1020,8 @@ impl TestableCpu for MyCpu {
     fn get_cpu(rom: &[u8]) -> Result<Self, MyGetCpuError> {
         let cartridge = Cartridge::new(rom).map_err(|e| MyGetCpuError::CartridgeError(e))?;
 
-        let mapper = mapper::mapper_from_cartridge(cartridge)
-            .map_err(|e| MyGetCpuError::MapperError(e))?;
+        let mapper =
+            mapper::mapper_from_cartridge(cartridge).map_err(|e| MyGetCpuError::MapperError(e))?;
 
         let cpu = MyCpu {
             pc: 0,

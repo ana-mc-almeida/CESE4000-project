@@ -46,7 +46,7 @@ mod cpu_tests {
 
     #[test]
     fn smoke_test_get_cpu() {
-        let rom = include_bytes!("../test_files/Super_mario_brothers.nes");
+        let rom = include_bytes!("../../test_files/Super_mario_brothers.nes");
         let cpu = <MyCpu as TestableCpu>::get_cpu(rom);
         assert!(cpu.is_ok());
     }
