@@ -63,7 +63,7 @@ impl MapperTrait for NRom {
     // defines a function to read a byte from ROM, given an address
     fn cpu_read(&self, addr: u16) -> Result<u8, MapperError> {
         //error if the address is beyond the valid range
-        if addr < 0x8000 || addr > 0xFFFF {
+        if addr < 0x8000 {
             return Err(MapperError::NromError(NromError::OutOfBoundsAccess));
         }
         // calculates offset
