@@ -5,7 +5,7 @@ mod tests {
     use tudelft_nes_test::{run_tests, TestSelector};
 
     /// This test fails in the template, since you didn't implement the cpu yet.
-    // #[test]
+    #[test]
     // fn test_all() {
     //     env_logger::builder().filter_level(LevelFilter::Info).init();
     //     let result = run_tests::<MyCpu>(TestSelector::DEFAULT);

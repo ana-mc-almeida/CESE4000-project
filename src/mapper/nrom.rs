@@ -77,4 +77,12 @@ impl Mapper for NRom {
         // returns byte at given address if address is valid
         Ok(self.chr_rom.as_ref().unwrap()[addr as usize])
     }
+
+    fn ppu_write(&self, _address: u16, _value: u8) -> u8 {
+        todo!()
+    }
+
+    fn cpu_write(&mut self, _addr: u16, _value: u8) -> Result<(), MapperError> {
+        todo!()
+    }
 }

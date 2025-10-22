@@ -1,7 +1,7 @@
 mod nrom;
 pub use nrom::NRom; // for use in this file
 
-use crate::cartridge::{Cartridge, CartridgeHeader};
+use crate::cartridge::{Cartridge};
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -17,6 +17,8 @@ pub enum MapperError {
 pub trait Mapper: Send {
     fn cpu_read(&self, addr: u16) -> Result<u8, MapperError>;
     fn ppu_read(&self, addr: u16) -> Result<u8, MapperError>;
+    fn ppu_write(&self, _address: u16, _value: u8) -> u8;
+    fn cpu_write(&mut self, _addr: u16, _value: u8) -> Result<(), MapperError>;
 }
 
 pub const MAPPER_ID_NROM: u8 = 0;

@@ -28,7 +28,7 @@ pub struct MyCpu {
     sr: u8,  // status register - flags
     sp: u8,  // stack pointer
     // Memory
-    memory: Bus,
+    bus: struct {},
     //Cycle count
     cycles: u32,
     //mapper
@@ -44,7 +44,7 @@ impl Default for MyCpu {
             y: Default::default(),
             sr: Default::default(),
             sp: Default::default(),
-            memory: Bus::default(),
+            bus: Bus::new(),
             cycles: Default::default(),
             mapper: Box::new(NRom {
                 prg_rom: vec![],
@@ -57,8 +57,8 @@ impl Default for MyCpu {
 }
 
 impl MyCpu {
-    fn reset(&mut self) {
-        self.pc = (self.memory.read(RESET_HIGH) as u16) << 8 | (self.memory.read(RESET_LOW) as u16);
+    pub fn reset(&mut self, ppu: &mut Ppu) {
+        self.pc = (self.bus.read(ppu, self, RESET_HIGH) as u16) << 8 | (self.bus.read(ppu, self, RESET_LOW) as u16);
         self.sp = 0xFD;
         self.cycles = 7;
         self.sr = 0x24;
@@ -84,8 +84,8 @@ impl MyCpu {
 
             // Set pc to IRQ vector
             let addr = 0xFFFE;
-            let lo = self.memory.read(addr) as u16;
-            let hi = self.memory.read(addr + 1) as u16;
+            let lo = self.memory.read(self, addr) as u16;
+            let hi = self.memory.read(self, addr + 1) as u16;
             self.pc = (hi << 8) | lo;
 
             self.cycles += 7;
@@ -985,8 +985,11 @@ impl Cpu for MyCpu {
         Ok(())
     }
 
-    fn ppu_read_chr_rom(&self, address: u16) -> u8 {
-        self.mapper.ppu_read(address).unwrap()
+    fn ppu_memory_write(&mut self, _address: u16, _value: u8) {
+        todo!()
+    }
+    fn ppu_read_chr_rom(&self, offset: u16) -> u8 {
+        self.mapper.ppu_read(offset).unwrap()
     }
 
     fn non_maskable_interrupt(&mut self) {
@@ -1003,8 +1006,8 @@ impl Cpu for MyCpu {
 
         // Get value for the new pc
         let addr = 0xFFFA;
-        let lo = self.memory.read(addr) as u16;
-        let hi = self.memory.read(addr + 1) as u16;
+        let lo = self.bus.read(addr) as u16;
+        let hi = self.bus.read(addr + 1) as u16;
         self.pc = (hi << 8) | lo;
 
         self.cycles += 8;
@@ -1030,7 +1033,7 @@ impl TestableCpu for MyCpu {
             y: 0,
             sr: 0b0010_0100, // Set unused flag to 1
             sp: 0xFD,        // Stack pointer starts at 0xFD
-            memory: Bus::default(),
+            bus: Bus::default(),
             cycles: 0,
             mapper,
         };
