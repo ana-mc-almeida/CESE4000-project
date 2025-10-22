@@ -1,4 +1,6 @@
+mod mmc1;
 mod nrom;
+pub use mmc1::Mmc1; // for use in this file
 pub use nrom::NRom; // for use in this file
 use tudelft_nes_ppu::Mirroring;
 
@@ -10,7 +12,8 @@ pub enum MapperError {
     UnsupportedMapper(u8),
     #[error("NROM mapper error: {0}")]
     NromError(#[from] nrom::NromError),
-    // TBD MMC1 error
+    #[error("Mmc1 mapper error: {0}")]
+    Mmc1Error(#[from] mmc1::Mmc1Error),
 }
 
 pub trait MapperTrait: Send {
@@ -25,6 +28,8 @@ pub trait MapperTrait: Send {
         Self: Sized;
     fn cpu_read(&self, addr: u16) -> Result<u8, MapperError>;
     fn ppu_read(&self, addr: u16) -> Result<u8, MapperError>;
+    fn cpu_write(&mut self, addr: u16, data: u8) -> Result<(), MapperError>;
+    fn ppu_write(&mut self, addr: u16, data: u8) -> Result<(), MapperError>;
 }
 
 pub struct Mapper;
@@ -42,7 +47,10 @@ impl Mapper {
                 let nrom = NRom::new(prg_rom, chr_rom, mirroring, mapper_id, chr_ram)?;
                 Ok(Box::new(nrom))
             }
-            // match for mmc1 here later
+            1 => {
+                let mmc1 = Mmc1::new(prg_rom, chr_rom, mirroring, mapper_id, chr_ram)?;
+                Ok(Box::new(mmc1))
+            }
             _ => Err(MapperError::UnsupportedMapper(mapper_id)),
         }
     }
