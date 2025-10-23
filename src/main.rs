@@ -15,9 +15,15 @@ fn main() {
 
     let mut buffer = vec![];
     io::stdin().read(&mut buffer).unwrap();
-    let rom = include_bytes!(r"C:\Users\lenovo\group-10\test_files\Super_mario_brothers.nes");
-    let mut cpu = MyCpu::get_cpu(rom).expect("Failed to create CPU");
+    let rom = include_bytes!(r"../test_files/Super_mario_brothers.nes");
+    // let rom = include_bytes!(r"../test_files/nestest.nes");
+    // let rom = include_bytes!(r"../test_files/branch_timing/1.Branch_Basics.nes");
+    // let rom = include_bytes!(r"../test_files/branch_timing/2.Backward_Branch.nes");
+    // let rom = include_bytes!(r"../test_files/branch_timing/3.Forward_Branch.nes");
+    // let rom = include_bytes!(r"../test_files/ppu/color_test.nes");
+    let cpu = MyCpu::get_cpu(rom).expect("Failed to create CPU");
+    let mirroring = cpu.get_mirroring();
 
     log::info!("running cpu");
-    run_cpu(cpu, Mirroring::Horizontal);
+    run_cpu(cpu, mirroring);
 }

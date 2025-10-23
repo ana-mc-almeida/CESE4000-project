@@ -16,10 +16,11 @@ pub enum MapperError {
 }
 
 pub trait Mapper: Send {
-    fn cpu_read(&self, addr: u16) -> Result<u8, MapperError>;
-    fn ppu_read(&self, addr: u16) -> Result<u8, MapperError>;
-    fn ppu_write(&self, _address: u16, _value: u8) -> u8;
-    fn cpu_write(&mut self, _addr: u16, _value: u8) -> Result<(), MapperError>;
+    fn cpu_read(&self, addr: u16) -> u8;
+    fn cpu_write(&mut self, addr: u16, data: u8);
+
+    fn ppu_read(&self, addr: u16) -> u8;
+    fn ppu_write(&mut self, addr: u16, data: u8);
 
     fn get_mirroring(&self) -> Mirroring;
 }
@@ -33,9 +34,7 @@ pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, Ma
                 cartridge.prg_rom,
                 cartridge.chr_rom,
                 cartridge.mirroring,
-                cartridge.chr_ram,
-            )
-            .map_err(|e| MapperError::ValidationFailed(e.to_string()))?,
+            ),
         )),
         _ => Err(MapperError::UnsupportedMapper(cartridge.header.mapper_id)),
     }

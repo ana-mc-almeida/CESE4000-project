@@ -10,7 +10,6 @@ use crate::cpu::flags::{FLAG_BREAK_COMMAND, FLAG_INTERRUPT_DISABLE, FLAG_UNUSED}
 //use crate::cpu::memory::Bus;
 use crate::cpu::opcodes::*;
 use crate::mapper::{self, *};
-use std::ops::Deref;
 use tudelft_nes_ppu::Mirroring;
 use tudelft_nes_ppu::{Cpu, Ppu};
 use tudelft_nes_test::TestableCpu;
@@ -58,8 +57,8 @@ impl MyCpu {
         }
     }
     pub fn reset(&mut self) {
-        let low = self.mapper.cpu_read(RESET_LOW).unwrap();
-        let high = self.mapper.cpu_read(RESET_HIGH).unwrap();
+        let low = self.mapper.cpu_read(RESET_LOW);
+        let high = self.mapper.cpu_read(RESET_HIGH);
         self.pc = (high as u16 )<< 8 | low as u16;
         self.sp = 0xFD;
         self.cycles = 7;
@@ -989,8 +988,13 @@ impl Cpu for MyCpu {
 
         Ok(())
     }
-    fn ppu_read_chr_rom(&self, offset: u16) -> u8 {
-        self.mapper.ppu_read(offset).unwrap()
+
+    fn ppu_read_chr_rom(&self, addr: u16) -> u8 {
+        self.mapper.ppu_read(addr)
+    }
+
+    fn ppu_memory_write(&mut self, addr: u16, data: u8) {
+        self.mapper.ppu_write(addr, data);
     }
 
     fn non_maskable_interrupt(&mut self) {
@@ -1008,8 +1012,8 @@ impl Cpu for MyCpu {
 
         // Get value for the new pc
         let addr = 0xFFFA;
-        let lo = self.mapper.cpu_read(addr).unwrap() as u16;
-        let hi = self.mapper.cpu_read(addr + 1).unwrap() as u16;
+        let lo = self.mapper.cpu_read(addr) as u16;
+        let hi = self.mapper.cpu_read(addr + 1) as u16;
         self.pc = (hi << 8) | lo;
 
         self.cycles += 8;
