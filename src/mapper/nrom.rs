@@ -33,7 +33,7 @@ impl NRom {
             screen_mirroring,
             chr_ram,
         };
-        nrom.validate()?;
+        // nrom.validate()?;
         Ok(nrom)
     }
 
@@ -70,10 +70,15 @@ impl Mapper for NRom {
 
     // defines a function to read a byte from the CHR ROM
     fn ppu_read(&self, addr: u16) -> Result<u8, MapperError> {
+        if self.chr_rom.is_none() {
+            return Ok(self.chr_ram.as_ref().unwrap()[addr as usize]);
+        }
+
         // error if outside range
         if addr >= 0x2000 || self.chr_rom.is_none() {
             return Err(MapperError::OutOfBoundsAccess(addr));
         }
+
         // returns byte at given address if address is valid
         Ok(self.chr_rom.as_ref().unwrap()[addr as usize])
     }
@@ -84,5 +89,9 @@ impl Mapper for NRom {
 
     fn cpu_write(&mut self, _addr: u16, _value: u8) -> Result<(), MapperError> {
         todo!()
+    }
+
+    fn get_mirroring(&self) -> Mirroring {
+        self.screen_mirroring
     }
 }

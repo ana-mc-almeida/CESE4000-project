@@ -966,6 +966,10 @@ impl MyCpu {
         };
         Ok(())
     }
+
+    pub fn get_mirroring(&self) -> Mirroring {
+        self.mapper.get_mirroring()
+    }
 }
 
 /// See docs of `Cpu` for explanations of each function

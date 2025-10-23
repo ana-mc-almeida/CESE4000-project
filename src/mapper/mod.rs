@@ -1,5 +1,6 @@
 mod nrom;
-pub use nrom::NRom; // for use in this file
+pub use nrom::NRom;
+use tudelft_nes_ppu::Mirroring; // for use in this file
 
 use crate::cartridge::{Cartridge};
 use thiserror::Error;
@@ -19,6 +20,8 @@ pub trait Mapper: Send {
     fn ppu_read(&self, addr: u16) -> Result<u8, MapperError>;
     fn ppu_write(&self, _address: u16, _value: u8) -> u8;
     fn cpu_write(&mut self, _addr: u16, _value: u8) -> Result<(), MapperError>;
+
+    fn get_mirroring(&self) -> Mirroring;
 }
 
 pub const MAPPER_ID_NROM: u8 = 0;
