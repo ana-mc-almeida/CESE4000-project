@@ -6,11 +6,11 @@ mod tests {
 
     /// This test fails in the template, since you didn't implement the cpu yet.
     #[test]
-    // fn test_all() {
-    //     env_logger::builder().filter_level(LevelFilter::Info).init();
-    //     let result = run_tests::<MyCpu>(TestSelector::DEFAULT);
-    //     assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
-    // }
+    fn test_all() {
+        env_logger::builder().filter_level(LevelFilter::Info).init();
+        let result = run_tests::<MyCpu>(TestSelector::OFFICIAL_INSTRS);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
 
     #[test]
     fn skip_test() {

@@ -14,6 +14,7 @@ pub struct CartridgeHeader {
     pub chr_rom_size: usize,
     pub mapper_id: u8,
     pub mirroring: Mirroring,
+    pub trainer_present: bool,
 }
 
 pub struct Cartridge {
@@ -46,7 +47,9 @@ impl Cartridge {
                 "Invalid NES file signature".to_string(),
             ));
         }
-
+        //Trainer Present
+        let trainer_present = (rom[6] & 0x04) != 0;
+        
         // program ROM size
         let prg_rom_size = rom[4] as usize * 16 * 1024; // Size in 16KiB (16384 byte) units
         if prg_rom_size == 0 {
@@ -79,24 +82,28 @@ impl Cartridge {
             mapper_id,
             mirroring,
             prg_rom_size,
+            trainer_present
         })
     }
 
     pub fn new(rom: &[u8]) -> Result<Self, MyCartridgeError> {
         let header = Self::parse_header(rom)?;
-
-        let prg_rom = rom[16..16 + header.prg_rom_size].to_vec();
+        let prog_rom_start = if header.trainer_present { 512 + 16 } else { 16 };
+        let prog_rom_end = prog_rom_start + header.prg_rom_size;
+        let prg_rom = rom[prog_rom_start..prog_rom_end].to_vec();
 
         // If chr_rom_size is 0, we use character RAM instead of ROM
         let chr_ram;
         let chr_rom;
+        let chr_rom_start = prog_rom_end;
+        let chr_rom_end = chr_rom_start + header.chr_rom_size;
         if header.chr_rom_size == 0 {
             chr_ram = Some([0; 0x2000]);
             chr_rom = None;
         } else {
             chr_ram = None;
             chr_rom = Some(
-                rom[16 + header.prg_rom_size..16 + header.prg_rom_size + header.chr_rom_size]
+                rom[chr_rom_start..chr_rom_end]
                     .to_vec(),
             );
         }

@@ -15,9 +15,8 @@ fn main() {
 
     let mut buffer = vec![];
     io::stdin().read(&mut buffer).unwrap();
-
-    let mut cpu = MyCpu::get_cpu(buffer.as_slice()).expect("Failed to create CPU");
-    cpu.reset();
+    let rom = include_bytes!(r"C:\Users\lenovo\group-10\test_files\Super_mario_brothers.nes");
+    let mut cpu = MyCpu::get_cpu(rom).expect("Failed to create CPU");
 
     log::info!("running cpu");
     run_cpu(cpu, Mirroring::Horizontal);
