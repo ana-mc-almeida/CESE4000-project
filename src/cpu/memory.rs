@@ -80,7 +80,7 @@ impl MyCpu {
                     5 => ppu.write_ppu_register(PpuRegister::Scroll, data),
                     6 => ppu.write_ppu_register(PpuRegister::Address, data),
                     7 => ppu.write_ppu_register(PpuRegister::Data, data),
-                    _ => unreachable!()
+                    _ => unreachable!(),
                 }
             }
             OAM_DMA => {

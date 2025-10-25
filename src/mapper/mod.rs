@@ -2,7 +2,7 @@ mod nrom;
 pub use nrom::NRom;
 use tudelft_nes_ppu::Mirroring; // for use in this file
 
-use crate::cartridge::{Cartridge};
+use crate::cartridge::Cartridge;
 use thiserror::Error;
 
 #[derive(Debug, Error)]
@@ -29,13 +29,11 @@ pub const MAPPER_ID_NROM: u8 = 0;
 
 pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, MapperError> {
     match cartridge.header.mapper_id {
-        MAPPER_ID_NROM => Ok(Box::new(
-            NRom::new(
-                cartridge.prg_rom,
-                cartridge.chr_rom,
-                cartridge.mirroring,
-            ),
-        )),
+        MAPPER_ID_NROM => Ok(Box::new(NRom::new(
+            cartridge.prg_rom,
+            cartridge.chr_rom,
+            cartridge.mirroring,
+        ))),
         _ => Err(MapperError::UnsupportedMapper(cartridge.header.mapper_id)),
     }
 }

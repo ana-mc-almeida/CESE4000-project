@@ -45,21 +45,20 @@ impl MyCpu {
             sr: Default::default(),
             sp: Default::default(),
             ram: [0; 0x800],
-            memory: [0;0x10000],
+            memory: [0; 0x10000],
             cycles: Default::default(),
-            mapper: mapper
-            //Box::new(NRom {
-            //     prg_rom: vec![],
-            //     chr_rom: Some(vec![]),
-            //     screen_mirroring: Mirroring::Horizontal,
-            //     chr_ram: None,
-            // }),
+            mapper: mapper, //Box::new(NRom {
+                            //     prg_rom: vec![],
+                            //     chr_rom: Some(vec![]),
+                            //     screen_mirroring: Mirroring::Horizontal,
+                            //     chr_ram: None,
+                            // }),
         }
     }
     pub fn reset(&mut self) {
         let low = self.mapper.cpu_read(RESET_LOW);
         let high = self.mapper.cpu_read(RESET_HIGH);
-        self.pc = (high as u16 )<< 8 | low as u16;
+        self.pc = (high as u16) << 8 | low as u16;
         self.sp = 0xFD;
         self.cycles = 7;
         self.sr = 0x24;
@@ -105,7 +104,7 @@ impl MyCpu {
     //     self.pc |= (self.read(0x0100 + self.sp as u16) as u16) << 8;
     // }
 
-    fn execute(&mut self, ppu:&mut Ppu) -> Result<(), MyTickError> {
+    fn execute(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
         let opcode = self.next_byte(ppu);
         //println!("Executing opcode: {:02X} at PC: {:04X}", opcode, self.pc);
         match opcode {
@@ -216,11 +215,11 @@ impl MyCpu {
                 self.adc(value);
             }
             OPCODE_ADC_ABSOLUTE_X => {
-                let (value, _) = self.get_absolute_x_value(true,ppu);
+                let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.adc(value);
             }
             OPCODE_ADC_ABSOLUTE_Y => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.adc(value);
             }
             OPCODE_ADC_INDIRECT_X => {
@@ -228,7 +227,7 @@ impl MyCpu {
                 self.adc(value);
             }
             OPCODE_ADC_INDIRECT_Y => {
-                let (value, _) = self.get_indirect_y_value(true,ppu);
+                let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.adc(value);
             }
 
@@ -250,11 +249,11 @@ impl MyCpu {
                 self.and(value);
             }
             OPCODE_AND_ABSOLUTE_X => {
-                let (value, _) = self.get_absolute_x_value(true,ppu);
+                let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.and(value);
             }
             OPCODE_AND_ABSOLUTE_Y => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.and(value);
             }
             OPCODE_AND_INDIRECT_X => {
@@ -262,7 +261,7 @@ impl MyCpu {
                 self.and(value);
             }
             OPCODE_AND_INDIRECT_Y => {
-                let (value, _) = self.get_indirect_y_value(true,ppu);
+                let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.and(value);
             }
 
@@ -270,19 +269,19 @@ impl MyCpu {
             OPCODE_ASL_ACCUMULATOR => self.asl_accumulator(),
             OPCODE_ASL_ZEROPAGE => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.asl_memory(value, addr, 2,ppu);
+                self.asl_memory(value, addr, 2, ppu);
             }
             OPCODE_ASL_ZEROPAGE_X => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.asl_memory(value, addr, 2,ppu);
+                self.asl_memory(value, addr, 2, ppu);
             }
             OPCODE_ASL_ABSOLUTE => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.asl_memory(value, addr, 2,ppu);
+                self.asl_memory(value, addr, 2, ppu);
             }
             OPCODE_ASL_ABSOLUTE_X => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.asl_memory(value, addr, 3,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.asl_memory(value, addr, 3, ppu);
             }
 
             // BCC
@@ -346,11 +345,11 @@ impl MyCpu {
                 self.lda(value);
             }
             OPCODE_LDA_ABSOLUTE_X => {
-                let (value, _) = self.get_absolute_x_value(true,ppu);
+                let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.lda(value);
             }
             OPCODE_LDA_ABSOLUTE_Y => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.lda(value);
             }
             OPCODE_LDA_INDIRECT_X => {
@@ -358,7 +357,7 @@ impl MyCpu {
                 self.lda(value);
             }
             OPCODE_LDA_INDIRECT_Y => {
-                let (value, _) = self.get_indirect_y_value(true,ppu);
+                let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.lda(value);
             }
 
@@ -376,11 +375,11 @@ impl MyCpu {
                 self.ldx(value);
             }
             OPCODE_LDX_ABSOLUTE => {
-                let (value, _) = self.get_absolute_value( ppu);
+                let (value, _) = self.get_absolute_value(ppu);
                 self.ldx(value);
             }
             OPCODE_LDX_ABSOLUTE_Y => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.ldx(value);
             }
 
@@ -398,11 +397,11 @@ impl MyCpu {
                 self.ldy(value);
             }
             OPCODE_LDY_ABSOLUTE => {
-                let (value, _) = self.get_absolute_value( ppu);
+                let (value, _) = self.get_absolute_value(ppu);
                 self.ldy(value);
             }
             OPCODE_LDY_ABSOLUTE_X => {
-                let (value, _) = self.get_absolute_x_value( true,ppu);
+                let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.ldy(value);
             }
 
@@ -412,31 +411,31 @@ impl MyCpu {
                 self.cycles += 2;
             }
             OPCODE_LSR_ZEROPAGE => {
-                let addr = self.get_zeropage_address(0,ppu);
+                let addr = self.get_zeropage_address(0, ppu);
                 let value = self.memory_read(addr);
                 let result = self.lsr(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 5;
             }
             OPCODE_LSR_ZEROPAGE_X => {
-                let addr = self.get_zeropage_address(self.x,ppu);
+                let addr = self.get_zeropage_address(self.x, ppu);
                 let value = self.memory_read(addr);
                 let result = self.lsr(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 6;
             }
             OPCODE_LSR_ABSOLUTE => {
-                let addr = self.get_absolute_address(0,ppu);
+                let addr = self.get_absolute_address(0, ppu);
                 let value = self.memory_read(addr);
                 let result = self.lsr(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 6;
             }
             OPCODE_LSR_ABSOLUTE_X => {
-                let addr = self.get_absolute_address(self.x,ppu);
+                let addr = self.get_absolute_address(self.x, ppu);
                 let value = self.memory_read(addr);
                 let result = self.lsr(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 7;
             }
 
@@ -464,11 +463,11 @@ impl MyCpu {
                 self.ora(value);
             }
             OPCODE_ORA_ABSOLUTE_X => {
-                let (value, _) = self.get_absolute_x_value(true,ppu);
+                let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.ora(value);
             }
             OPCODE_ORA_ABSOLUTE_Y => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.ora(value);
             }
             OPCODE_ORA_INDIRECT_X => {
@@ -476,7 +475,7 @@ impl MyCpu {
                 self.ora(value);
             }
             OPCODE_ORA_INDIRECT_Y => {
-                let (value, _) = self.get_indirect_y_value(true,ppu);
+                let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.ora(value);
             }
 
@@ -492,31 +491,31 @@ impl MyCpu {
                 self.cycles += 2;
             }
             OPCODE_ROL_ZEROPAGE => {
-                let addr = self.get_zeropage_address(0,ppu);
+                let addr = self.get_zeropage_address(0, ppu);
                 let value = self.memory_read(addr);
                 let result = self.rol(value);
                 self.cycles += 5;
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
             }
             OPCODE_ROL_ZEROPAGE_X => {
-                let addr = self.get_zeropage_address(self.x,ppu);
+                let addr = self.get_zeropage_address(self.x, ppu);
                 let value = self.memory_read(addr);
                 let result = self.rol(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 6;
             }
             OPCODE_ROL_ABSOLUTE => {
-                let addr = self.get_absolute_address(0,ppu);
+                let addr = self.get_absolute_address(0, ppu);
                 let value = self.memory_read(addr);
                 let result = self.rol(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 6;
             }
             OPCODE_ROL_ABSOLUTE_X => {
-                let addr = self.get_absolute_address(self.x,ppu);
+                let addr = self.get_absolute_address(self.x, ppu);
                 let value = self.memory_read(addr);
                 let result = self.rol(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 7;
             }
 
@@ -526,31 +525,31 @@ impl MyCpu {
                 self.cycles += 2;
             }
             OPCODE_ROR_ZEROPAGE => {
-                let addr = self.get_zeropage_address(0,ppu);
+                let addr = self.get_zeropage_address(0, ppu);
                 let value = self.memory_read(addr);
                 let result = self.ror(value);
                 self.cycles += 5;
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
             }
             OPCODE_ROR_ZEROPAGE_X => {
-                let addr = self.get_zeropage_address(self.x,ppu);
+                let addr = self.get_zeropage_address(self.x, ppu);
                 let value = self.memory_read(addr);
                 let result = self.ror(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 6;
             }
             OPCODE_ROR_ABSOLUTE => {
-                let addr = self.get_absolute_address(0,ppu);
+                let addr = self.get_absolute_address(0, ppu);
                 let value = self.memory_read(addr);
                 let result = self.ror(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 6;
             }
             OPCODE_ROR_ABSOLUTE_X => {
-                let addr = self.get_absolute_address(self.x,ppu);
+                let addr = self.get_absolute_address(self.x, ppu);
                 let value = self.memory_read(addr);
                 let result = self.ror(value);
-                self.write(ppu,addr, result);
+                self.write(ppu, addr, result);
                 self.cycles += 7;
             }
 
@@ -578,11 +577,11 @@ impl MyCpu {
                 self.cmp(value);
             }
             OPCODE_CMP_ABSX => {
-                let (value, _) = self.get_absolute_x_value(true,ppu);
+                let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.cmp(value);
             }
             OPCODE_CMP_ABSY => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.cmp(value);
             }
             OPCODE_CMP_INDX => {
@@ -590,7 +589,7 @@ impl MyCpu {
                 self.cmp(value);
             }
             OPCODE_CMP_INDY => {
-                let (value, _) = self.get_indirect_y_value(true,ppu);
+                let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.cmp(value);
             }
             OPCODE_CPX_IMM => {
@@ -619,22 +618,22 @@ impl MyCpu {
             }
             OPCODE_DEC_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.dec(value, addr,ppu);
+                self.dec(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DEC_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.dec(value, addr,ppu);
+                self.dec(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DEC_ABS => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.dec(value, addr,ppu);
+                self.dec(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DEC_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.dec(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.dec(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_DEX => self.dex(),
@@ -645,76 +644,76 @@ impl MyCpu {
             OPCODE_ARR_IMM => self.arr(ppu),
             OPCODE_DCP_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.dcp(value, addr,ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DCP_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.dcp(value, addr,ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DCP_ABS => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.dcp(value, addr,ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DCP_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.dcp(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_DCP_ABSY => {
-                let (value, addr) = self.get_absolute_y_value(false,ppu);
-                self.dcp(value, addr,ppu);
+                let (value, addr) = self.get_absolute_y_value(false, ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_DCP_INDX => {
                 let (value, addr) = self.get_indirect_x_value(ppu);
-                self.dcp(value, addr,ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_DCP_INDY => {
-                let (value, addr) = self.get_indirect_y_value(false,ppu);
-                self.dcp(value, addr,ppu);
+                let (value, addr) = self.get_indirect_y_value(false, ppu);
+                self.dcp(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_ISC_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.isc(value, addr,ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_ISC_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.isc(value, addr,ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_ISC_ABS => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.isc(value, addr,ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_ISC_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.isc(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_ISC_ABSY => {
-                let (value, addr) = self.get_absolute_y_value(false,ppu);
-                self.isc(value, addr,ppu);
+                let (value, addr) = self.get_absolute_y_value(false, ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_ISC_INDX => {
                 let (value, addr) = self.get_indirect_x_value(ppu);
-                self.isc(value, addr,ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_ISC_INDY => {
-                let (value, addr) = self.get_indirect_y_value(false,ppu);
-                self.isc(value, addr,ppu);
+                let (value, addr) = self.get_indirect_y_value(false, ppu);
+                self.isc(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_LAS_ABSY => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.las(value);
             }
             OPCODE_LAX_ZP => {
@@ -730,7 +729,7 @@ impl MyCpu {
                 self.lax(value);
             }
             OPCODE_LAX_ABSY => {
-                let (value, _) = self.get_absolute_y_value(true,ppu);
+                let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.lax(value);
             }
             OPCODE_LAX_INDX => {
@@ -738,7 +737,7 @@ impl MyCpu {
                 self.lax(value);
             }
             OPCODE_LAX_INDY => {
-                let (value, _) = self.get_indirect_y_value(true,ppu);
+                let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.lax(value);
             }
             OPCODE_LXA_IMM => {
@@ -747,122 +746,122 @@ impl MyCpu {
             }
             OPCODE_RLA_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.rla(value, addr,ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RLA_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.rla(value, addr,ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RLA_ABS => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.rla(value, addr,ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RLA_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.rla(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_RLA_ABSY => {
-                let (value, addr) = self.get_absolute_y_value(false,ppu);
-                self.rla(value, addr,ppu);
+                let (value, addr) = self.get_absolute_y_value(false, ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_RLA_INDX => {
                 let (value, addr) = self.get_indirect_x_value(ppu);
-                self.rla(value, addr,ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RLA_INDY => {
-                let (value, addr) = self.get_indirect_y_value(false,ppu);
-                self.rla(value, addr,ppu);
+                let (value, addr) = self.get_indirect_y_value(false, ppu);
+                self.rla(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_RRA_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.rra(value, addr,ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RRA_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.rra(value, addr,ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RRA_ABS => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.rra(value, addr,ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RRA_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.rra(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_RRA_ABSY => {
-                let (value, addr) = self.get_absolute_y_value(false,ppu);
-                self.rra(value, addr,ppu);
+                let (value, addr) = self.get_absolute_y_value(false, ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_RRA_INDX => {
                 let (value, addr) = self.get_indirect_x_value(ppu);
-                self.rra(value, addr,ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_RRA_INDY => {
-                let (value, addr) = self.get_indirect_y_value(false,ppu);
-                self.rra(value, addr,ppu);
+                let (value, addr) = self.get_indirect_y_value(false, ppu);
+                self.rra(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_SAX_ZP => {
                 let (_, addr) = self.get_zeropage_value(ppu);
-                self.sax(addr,ppu);
+                self.sax(addr, ppu);
             }
             OPCODE_SAX_ZPY => {
                 let (_, addr) = self.get_zeropage_y_value(ppu);
-                self.sax(addr,ppu);
+                self.sax(addr, ppu);
             }
             OPCODE_SAX_ABS => {
                 let (_, addr) = self.get_absolute_value(ppu);
-                self.sax(addr,ppu);
+                self.sax(addr, ppu);
             }
             OPCODE_SAX_INDX => {
                 let (_, addr) = self.get_indirect_x_value(ppu);
-                self.sax(addr,ppu);
+                self.sax(addr, ppu);
             }
             OPCODE_SBX_IMM => {
                 let value = self.get_immediate_value(ppu);
                 self.sbx(value);
             }
             OPCODE_SHA_ABSY => {
-                let (_, addr) = self.get_absolute_y_value(false,ppu);
-                self.sha(addr,ppu);
+                let (_, addr) = self.get_absolute_y_value(false, ppu);
+                self.sha(addr, ppu);
                 self.cycles += 1;
             }
             OPCODE_SHA_INDY => {
-                let (_, addr) = self.get_indirect_y_value(false,ppu);
-                self.sha(addr,ppu);
+                let (_, addr) = self.get_indirect_y_value(false, ppu);
+                self.sha(addr, ppu);
                 self.cycles += 1;
             }
             OPCODE_SHX_ABSY => {
-                let (_, addr) = self.get_absolute_y_value(false,ppu);
-                self.shx(addr,ppu);
+                let (_, addr) = self.get_absolute_y_value(false, ppu);
+                self.shx(addr, ppu);
                 self.cycles += 1;
             }
             OPCODE_SHY_ABSX => {
-                let (_, addr) = self.get_absolute_x_value(false,ppu);
-                self.shy(addr,ppu);
+                let (_, addr) = self.get_absolute_x_value(false, ppu);
+                self.shy(addr, ppu);
                 self.cycles += 1;
             }
             OPCODE_SLO_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.slo(value, addr,ppu);
+                self.slo(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SLO_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.slo(value, addr,ppu);
+                self.slo(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SLO_ABS => {
@@ -871,63 +870,63 @@ impl MyCpu {
                 self.cycles += 2;
             }
             OPCODE_SLO_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.slo(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.slo(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_SLO_ABSY => {
-                let (value, addr) = self.get_absolute_y_value(false,ppu);
-                self.slo(value, addr,ppu);
+                let (value, addr) = self.get_absolute_y_value(false, ppu);
+                self.slo(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_SLO_INDX => {
                 let (value, addr) = self.get_indirect_x_value(ppu);
-                self.slo(value, addr,ppu);
+                self.slo(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SLO_INDY => {
-                let (value, addr) = self.get_indirect_y_value(false,ppu);
-                self.slo(value, addr,ppu);
+                let (value, addr) = self.get_indirect_y_value(false, ppu);
+                self.slo(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_SRE_ZP => {
                 let (value, addr) = self.get_zeropage_value(ppu);
-                self.sre(value, addr,ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SRE_ZPX => {
                 let (value, addr) = self.get_zeropage_x_value(ppu);
-                self.sre(value, addr,ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SRE_ABS => {
                 let (value, addr) = self.get_absolute_value(ppu);
-                self.sre(value, addr,ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SRE_ABSX => {
-                let (value, addr) = self.get_absolute_x_value(false,ppu);
-                self.sre(value, addr,ppu);
+                let (value, addr) = self.get_absolute_x_value(false, ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_SRE_ABSY => {
-                let (value, addr) = self.get_absolute_y_value(false,ppu);
-                self.sre(value, addr,ppu);
+                let (value, addr) = self.get_absolute_y_value(false, ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_SRE_INDX => {
                 let (value, addr) = self.get_indirect_x_value(ppu);
-                self.sre(value, addr,ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 2;
             }
             OPCODE_SRE_INDY => {
-                let (value, addr) = self.get_indirect_y_value(false,ppu);
-                self.sre(value, addr,ppu);
+                let (value, addr) = self.get_indirect_y_value(false, ppu);
+                self.sre(value, addr, ppu);
                 self.cycles += 3;
             }
             OPCODE_TAS_ABSY => {
-                let (_, addr) = self.get_absolute_y_value(false,ppu);
-                self.tas(addr,ppu);
+                let (_, addr) = self.get_absolute_y_value(false, ppu);
+                self.tas(addr, ppu);
                 self.cycles += 1;
             }
             OPCODE_NOP1 | OPCODE_NOP2 | OPCODE_NOP3 | OPCODE_NOP4 | OPCODE_NOP5 | OPCODE_NOP6 => {
@@ -937,25 +936,25 @@ impl MyCpu {
             OPCODE_NOP1_IMM | OPCODE_NOP2_IMM | OPCODE_NOP3_IMM | OPCODE_NOP4_IMM
             | OPCODE_NOP5_IMM => {
                 let _ = self.get_immediate_value(ppu); // To increment PC. Operand Ignored
-                                                    // No operation with 2 cycles
+                                                       // No operation with 2 cycles
             }
             OPCODE_NOP1_ZP | OPCODE_NOP2_ZP | OPCODE_NOP3_ZP => {
                 let (_, _) = self.get_zeropage_value(ppu); // To increment PC. Operand Ignored
-                                                        // No operation with 3 cycles
+                                                           // No operation with 3 cycles
             }
             OPCODE_NOP1_ZPX | OPCODE_NOP2_ZPX | OPCODE_NOP3_ZPX | OPCODE_NOP4_ZPX
             | OPCODE_NOP5_ZPX | OPCODE_NOP6_ZPX => {
                 let (_, _) = self.get_zeropage_x_value(ppu); // To increment PC. Operand Ignored
-                                                          // No operation with 4 cycles
+                                                             // No operation with 4 cycles
             }
             OPCODE_NOP1_ABS => {
                 let (_, _) = self.get_absolute_value(ppu); // To increment PC. Operand Ignored
-                                                        // No operation with 4 cycles
+                                                           // No operation with 4 cycles
             }
             OPCODE_NOP1_ABSX | OPCODE_NOP2_ABSX | OPCODE_NOP3_ABSX | OPCODE_NOP4_ABSX
             | OPCODE_NOP5_ABSX | OPCODE_NOP6_ABSX => {
-                let (_, _) = self.get_absolute_x_value(true,ppu); // To increment PC. Operand Ignored
-                                                              // No operation with 4 cycles
+                let (_, _) = self.get_absolute_x_value(true, ppu); // To increment PC. Operand Ignored
+                                                                   // No operation with 4 cycles
             }
             OPCODE_JAM1 | OPCODE_JAM2 | OPCODE_JAM3 | OPCODE_JAM4 | OPCODE_JAM5 | OPCODE_JAM6
             | OPCODE_JAM7 | OPCODE_JAM8 | OPCODE_JAM9 | OPCODE_JAM10 | OPCODE_JAM11

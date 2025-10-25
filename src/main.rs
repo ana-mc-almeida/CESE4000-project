@@ -1,6 +1,6 @@
+use log::LevelFilter;
 use std::io;
 use std::io::Read;
-use log::LevelFilter;
 use tudelft_nes_ppu::{run_cpu, Mirroring};
 use tudelft_nes_test::TestableCpu;
 

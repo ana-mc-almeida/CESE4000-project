@@ -49,7 +49,7 @@ impl Cartridge {
         }
         //Trainer Present
         let trainer_present = (rom[6] & 0x04) != 0;
-        
+
         // program ROM size
         let prg_rom_size = rom[4] as usize * 16 * 1024; // Size in 16KiB (16384 byte) units
         if prg_rom_size == 0 {
@@ -82,7 +82,7 @@ impl Cartridge {
             mapper_id,
             mirroring,
             prg_rom_size,
-            trainer_present
+            trainer_present,
         })
     }
 
@@ -102,10 +102,7 @@ impl Cartridge {
             chr_rom = None;
         } else {
             chr_ram = None;
-            chr_rom = Some(
-                rom[chr_rom_start..chr_rom_end]
-                    .to_vec(),
-            );
+            chr_rom = Some(rom[chr_rom_start..chr_rom_end].to_vec());
         }
 
         Ok(Cartridge {
