@@ -525,8 +525,9 @@ impl MyCpu {
     /// Store accumulator in Memory - Opcode 0x8D | Addressing Mode - Absolute | Bytes - 3 | Cycles - 4
     /// Store the value in accumulator to the memory address prescribed by operands
     pub fn sta_absolute(&mut self, ppu: &mut Ppu) {
-        let (_, addr) = self.get_absolute_value(ppu);
-        self.write(ppu, addr, self.acc);
+        let address = self.next_word(ppu);
+        self.cycles += 4;
+        self.write(ppu, address, self.acc);
     }
     /// Store accumulator in Memory - Opcode 0x9D | Addressing Mode - Absolute, X indexed | Bytes - 3 | Cycles - 5
     /// Store the value in accumulator to the memory address prescribed by operands

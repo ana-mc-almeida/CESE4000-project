@@ -31,9 +31,9 @@ impl MyCpu {
             PPU_START..=PPU_END => {
                 let code = (address - PPU_START) % 8;
                 match code {
-                    2 => ppu.read_ppu_register(PpuRegister::Status, &*self),
-                    4 => ppu.read_ppu_register(PpuRegister::OamData, &*self),
-                    7 => ppu.read_ppu_register(PpuRegister::Data, &*self),
+                    2 => ppu.read_ppu_register(PpuRegister::Status, self),
+                    4 => ppu.read_ppu_register(PpuRegister::OamData, self),
+                    7 => ppu.read_ppu_register(PpuRegister::Data, self),
                     _ => 0,
                 }
             }
@@ -80,7 +80,7 @@ impl MyCpu {
                     5 => ppu.write_ppu_register(PpuRegister::Scroll, data),
                     6 => ppu.write_ppu_register(PpuRegister::Address, data),
                     7 => ppu.write_ppu_register(PpuRegister::Data, data),
-                    _ => {}
+                    _ => unreachable!()
                 }
             }
             OAM_DMA => {

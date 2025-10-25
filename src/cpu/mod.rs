@@ -66,6 +66,7 @@ impl MyCpu {
         self.acc = 0x00;
         self.x = 0x00;
         self.y = 0x00;
+        log::info!("CPU Reset: PC set to {:04X}", self.pc);
     }
 
     // fn interrupt_request(&mut self) {
