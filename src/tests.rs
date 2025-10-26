@@ -8,7 +8,7 @@ mod tests {
     // #[test]
     // fn test_all() {
     //     env_logger::builder().filter_level(LevelFilter::Info).init();
-    //     let result = run_tests::<MyCpu>(TestSelector::DEFAULT);
+    //     let result = run_tests::<MyCpu>(TestSelector::OFFICIAL_INSTRS);
     //     assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     // }
 
