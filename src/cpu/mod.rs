@@ -1,13 +1,14 @@
 mod errors;
 mod flags;
 mod instructions;
+mod joystick;
 mod memory;
 mod opcodes;
 mod tests;
 use crate::cartridge::Cartridge;
 use crate::cpu::errors::{MyGetCpuError, MyTickError};
 use crate::cpu::flags::{FLAG_BREAK_COMMAND, FLAG_INTERRUPT_DISABLE, FLAG_UNUSED};
-//use crate::cpu::memory::Bus;
+use crate::cpu::joystick::Joystick;
 use crate::cpu::opcodes::*;
 use crate::mapper::{self, *};
 use tudelft_nes_ppu::Mirroring;
@@ -28,11 +29,10 @@ pub struct MyCpu {
     // Memory
     ram: [u8; 0x800],
     memory: [u8; 0x10000], // Remove
+    joystick: Joystick,
     pub mapper: Box<dyn Mapper>,
     //Cycle count
     cycles: u32,
-    //mapper
-    //mapper: Box<dyn Mapper>,
 }
 
 impl MyCpu {
@@ -46,6 +46,7 @@ impl MyCpu {
             sp: Default::default(),
             ram: [0; 0x800],
             memory: [0; 0x10000],
+            joystick: Joystick::default(),
             cycles: Default::default(),
             mapper: mapper, //Box::new(NRom {
                             //     prg_rom: vec![],
