@@ -13,6 +13,8 @@ const CARTRIDGE_RAM_START: u16 = 0x6000;
 const CARTRIDGE_RAM_END: u16 = 0x7FFF;
 const CARTRIDGE_ROM_START: u16 = 0x8000;
 const CARTRIDGE_ROM_END: u16 = 0xFFFF;
+const JOYSTICK_1: u16 = 0x4016;
+const JOYSTICK_2: u16 = 0x4017; // tudelft_nes_ppu only allows one joystick
 
 impl MyCpu {
     pub fn read_stack(&mut self, address: u16) -> u8 {
@@ -26,6 +28,14 @@ impl MyCpu {
     pub fn read_mem(&mut self, ppu: &mut Ppu, address: u16) -> u8 {
         match address {
             OAM_DMA => self.memory[address as usize],
+            JOYSTICK_1 => {
+                self.joystick.update_state(ppu);
+                self.joystick.read()
+            }
+            JOYSTICK_2 => {
+                // ignore because tudelft_nes_ppu only supports one joystick
+                0
+            }
             APU_IO_START..=APU_IO_END => 0,
             RAM_START..=RAM_END => self.ram[(address & 0x7FF) as usize],
             PPU_START..=PPU_END => {
@@ -92,6 +102,13 @@ impl MyCpu {
                 }
                 self.cycles += 513;
                 ppu.write_oam_dma(buffer);
+            }
+            JOYSTICK_1 => {
+                // Writing to controller latch/strobe
+                self.joystick.write(data);
+            }
+            JOYSTICK_2 => {
+                // ignore because tudelft_nes_ppu only supports one joystick
             }
             APU_IO_START..APU_IO_END => {
                 self.memory[address as usize] = data;
