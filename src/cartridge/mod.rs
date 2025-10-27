@@ -75,7 +75,7 @@ impl Cartridge {
 
         // mapper ID
         let eighth_byte = rom[7];
-        let mapper_id = eighth_byte >> 4;
+        let mapper_id = ((seventh_byte & 0xF0) >> 4) | (eighth_byte & 0x0F);
 
         Ok(CartridgeHeader {
             chr_rom_size,

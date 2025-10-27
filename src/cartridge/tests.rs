@@ -5,7 +5,7 @@ mod cartridge_tests {
     use tudelft_nes_ppu::Mirroring;
 
     #[test]
-    fn test_cartridge_creation() {
+    fn test_cartridge_creation_super_mario_bros() {
         let rom = include_bytes!("../../test_files/Super_mario_brothers.nes");
         let cartridge = Cartridge::new(rom).unwrap();
         assert_eq!(cartridge.prg_rom.len(), 0x2 * 16 * 1024);
@@ -14,5 +14,16 @@ mod cartridge_tests {
         assert_eq!(cartridge.chr_rom.unwrap().len(), 0x1 * 8 * 1024);
         assert_eq!(cartridge.mirroring, Mirroring::Vertical);
         assert_eq!(cartridge.mapper_id, MAPPER_ID_NROM);
+    }
+
+    #[test]
+    fn test_cartridge_creation_zelda() {
+        let rom = include_bytes!("../../test_files/zelda.nes");
+        let cartridge = Cartridge::new(rom).unwrap();
+        assert_eq!(cartridge.prg_rom.len(), 0x8 * 16 * 1024);
+        assert!(cartridge.chr_rom.is_none());
+        assert!(cartridge.chr_ram.is_some());
+        assert_eq!(cartridge.mirroring, Mirroring::Horizontal);
+        assert_eq!(cartridge.mapper_id, 1); // TODO: Update when mapper 1 is supported
     }
 }
