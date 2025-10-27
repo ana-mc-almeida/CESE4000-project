@@ -1,5 +1,5 @@
-mod nrom;
 mod mmc1;
+mod nrom;
 pub use nrom::NRom;
 use tudelft_nes_ppu::Mirroring; // for use in this file
 

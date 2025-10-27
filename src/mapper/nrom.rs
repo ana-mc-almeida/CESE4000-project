@@ -198,4 +198,22 @@ mod nrom_tests {
         nrom.ppu_write(0x0005, 0xEE);
         assert_eq!(nrom.ppu_read(0x0005), 0x11);
     }
+
+    // NROM boards have no registers to write to, so this function does nothing.
+    fn cpu_write(&mut self, _addr: u16, _data: u8) -> Result<(), MapperError> {
+        // NROM ignores all writes to the cartridge space.
+        Ok(())
+    }
+
+    // NROM cartridges use CHR ROM (Read-Only Memory), so you cannot write to them.
+    fn ppu_write(&mut self, addr: u16, data: u8) -> Result<(), MapperError> {
+        // If the cartridge is one of the very rare NROMs with CHR RAM, write to it.
+        if let Some(ref mut chr_ram) = self.chr_ram {
+            if addr < 0x2000 {
+                chr_ram[addr as usize] = data;
+            }
+        }
+        // Otherwise, the write is ignored.
+        Ok(())
+    }
 }
