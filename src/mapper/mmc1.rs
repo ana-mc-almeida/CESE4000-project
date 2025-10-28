@@ -118,26 +118,26 @@ impl Mapper for MMC1 {
         if addr < 0x8000 {
             return;
         }
-
+    
         // Reset if bit 7 is set
         if data & 0x80 != 0 {
             self.shift_register = 0;
             self.shift_counter = 0;
+            // On reset, control register bits 3 and 4 are set
             self.control.prg_rom_bank_mode = 3;
             return;
         }
-
-        // Write the low bit of data into the shift register
-        self.shift_register >>= 1;
-        self.shift_register |= (data & 1) << 4;
+    
+        // Correctly shift the bit in
+        self.shift_register = (self.shift_register >> 1) | ((data & 1) << 4);
         self.shift_counter += 1;
-
+    
         if self.shift_counter == 5 {
             self.write_register(addr);
             self.shift_register = 0;
             self.shift_counter = 0;
         }
-    }
+    }    
 
     fn ppu_read(&self, addr: u16) -> u8 {
         if addr > 0x1FFF { return 0; }
