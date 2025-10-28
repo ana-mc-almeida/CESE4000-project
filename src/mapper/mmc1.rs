@@ -3,7 +3,7 @@ use tudelft_nes_ppu::Mirroring;
 
 // Internal registers for MMC1 state
 struct Control {
-    mirroring: u8,         // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
+    mirroring: u8, // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
     prg_rom_bank_mode: u8, // 0,1: 32KB mode; 2: 16KB fix first; 3: 16KB fix last
     chr_rom_bank_mode: u8, // 0: 8KB mode; 1: 4KB mode
 }
@@ -29,7 +29,7 @@ pub struct MMC1 {
     prg_banks: u8,
     chr_rom: Option<Vec<u8>>,
     chr_ram: Option<Vec<u8>>,
-    
+
     control: Control,
     shift_register: u8,
     shift_counter: u8,
@@ -47,7 +47,7 @@ impl MMC1 {
             (chr_rom, None)
         } else {
             // MMC1 supports up to 8KB of CHR RAM
-            (None, Some(vec![0; 0x2000])) 
+            (None, Some(vec![0; 0x2000]))
         };
 
         Self {
@@ -87,19 +87,22 @@ impl Mapper for MMC1 {
         let prg_bank_mask = self.prg_banks - 1;
 
         let mapped_addr = match self.control.prg_rom_bank_mode {
-            0 | 1 => { // 32KB mode, switchable bank at $8000
+            0 | 1 => {
+                // 32KB mode, switchable bank at $8000
                 let bank = (self.prg_bank & 0b1110) & prg_bank_mask;
                 (bank as u32 * bank_size_16k) + (addr & 0x7FFF) as u32
-            },
-            2 => { // Fix first bank at $8000, switch 16KB bank at $C000
+            }
+            2 => {
+                // Fix first bank at $8000, switch 16KB bank at $C000
                 if addr >= 0xC000 {
                     let bank = self.prg_bank & prg_bank_mask;
                     (bank as u32 * bank_size_16k) + (addr & 0x3FFF) as u32
                 } else {
                     (addr & 0x3FFF) as u32 // First bank
                 }
-            },
-            3 => { // Fix last bank at $C000, switch 16KB bank at $8000
+            }
+            3 => {
+                // Fix last bank at $C000, switch 16KB bank at $8000
                 if addr < 0xC000 {
                     let bank = self.prg_bank & prg_bank_mask;
                     (bank as u32 * bank_size_16k) + (addr & 0x3FFF) as u32
@@ -107,7 +110,7 @@ impl Mapper for MMC1 {
                     let last_bank = self.prg_banks - 1;
                     (last_bank as u32 * bank_size_16k) + (addr & 0x3FFF) as u32
                 }
-            },
+            }
             _ => unreachable!(),
         };
 
@@ -118,7 +121,7 @@ impl Mapper for MMC1 {
         if addr < 0x8000 {
             return;
         }
-    
+
         // Reset if bit 7 is set
         if data & 0x80 != 0 {
             self.shift_register = 0;
@@ -127,29 +130,33 @@ impl Mapper for MMC1 {
             self.control.prg_rom_bank_mode = 3;
             return;
         }
-    
+
         // Correctly shift the bit in
         self.shift_register = (self.shift_register >> 1) | ((data & 1) << 4);
         self.shift_counter += 1;
-    
+
         if self.shift_counter == 5 {
             self.write_register(addr);
             self.shift_register = 0;
             self.shift_counter = 0;
         }
-    }    
+    }
 
     fn ppu_read(&self, addr: u16) -> u8 {
-        if addr > 0x1FFF { return 0; }
-    
+        if addr > 0x1FFF {
+            return 0;
+        }
+
         let chr_data = self.chr_rom.as_ref().or(self.chr_ram.as_ref()).unwrap();
         let num_banks = (chr_data.len() / 0x1000).max(1); // Get number of 4KB banks
         let bank_size_4k = 0x1000_u32;
-        
-        let mapped_addr = if self.control.chr_rom_bank_mode == 0 { // 8KB mode
+
+        let mapped_addr = if self.control.chr_rom_bank_mode == 0 {
+            // 8KB mode
             let bank = (self.chr_bank_0 & 0b11110) as usize % num_banks;
             (bank as u32 * bank_size_4k) + addr as u32
-        } else { // 4KB mode
+        } else {
+            // 4KB mode
             if addr < 0x1000 {
                 let bank = self.chr_bank_0 as usize % num_banks;
                 (bank as u32 * bank_size_4k) + addr as u32
@@ -160,7 +167,7 @@ impl Mapper for MMC1 {
         };
         chr_data[mapped_addr as usize]
     }
-    
+
     fn ppu_write(&mut self, addr: u16, data: u8) {
         if let Some(ref mut ram) = self.chr_ram {
             let num_banks = (ram.len() / 0x1000).max(1);
@@ -231,10 +238,10 @@ mod mmc1_tests {
         // Write a few bits
         mmc1.cpu_write(0x8000, 0x01);
         mmc1.cpu_write(0x8000, 0x00);
-        
+
         // Reset with bit 7 set
         mmc1.cpu_write(0x8000, 0x80);
-        
+
         assert_eq!(mmc1.shift_register, 0);
         assert_eq!(mmc1.shift_counter, 0);
         assert_eq!(mmc1.control.prg_rom_bank_mode, 3);

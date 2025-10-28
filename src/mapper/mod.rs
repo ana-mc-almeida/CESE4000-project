@@ -1,8 +1,8 @@
 mod mmc1;
 mod nrom;
-pub use nrom::NRom;
 pub use mmc1::MMC1;
-use tudelft_nes_ppu::Mirroring; 
+pub use nrom::NRom;
+use tudelft_nes_ppu::Mirroring;
 
 use crate::cartridge::Cartridge;
 use thiserror::Error;
@@ -37,7 +37,8 @@ pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, Ma
             cartridge.chr_rom,
             cartridge.mirroring,
         ))),
-        MAPPER_ID_MMC1 => Ok(Box::new(MMC1::new( // Added case for MMC1
+        MAPPER_ID_MMC1 => Ok(Box::new(MMC1::new(
+            // Added case for MMC1
             cartridge.prg_rom,
             cartridge.chr_rom,
         ))),
