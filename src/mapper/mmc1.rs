@@ -141,37 +141,41 @@ impl Mapper for MMC1 {
 
     fn ppu_read(&self, addr: u16) -> u8 {
         if addr > 0x1FFF { return 0; }
-
+    
         let chr_data = self.chr_rom.as_ref().or(self.chr_ram.as_ref()).unwrap();
+        let num_banks = (chr_data.len() / 0x1000).max(1); // Get number of 4KB banks
         let bank_size_4k = 0x1000_u32;
         
         let mapped_addr = if self.control.chr_rom_bank_mode == 0 { // 8KB mode
-            let bank = self.chr_bank_0 & 0b11110;
+            let bank = (self.chr_bank_0 & 0b11110) as usize % num_banks;
             (bank as u32 * bank_size_4k) + addr as u32
         } else { // 4KB mode
             if addr < 0x1000 {
-                let bank = self.chr_bank_0;
+                let bank = self.chr_bank_0 as usize % num_banks;
                 (bank as u32 * bank_size_4k) + addr as u32
             } else {
-                let bank = self.chr_bank_1;
+                let bank = self.chr_bank_1 as usize % num_banks;
                 (bank as u32 * bank_size_4k) + (addr & 0x0FFF) as u32
             }
         };
         chr_data[mapped_addr as usize]
     }
-
+    
     fn ppu_write(&mut self, addr: u16, data: u8) {
         if let Some(ref mut ram) = self.chr_ram {
+            let num_banks = (ram.len() / 0x1000).max(1);
             if addr <= 0x1FFF {
                 let bank_size_4k = 0x1000_u32;
                 let mapped_addr = if self.control.chr_rom_bank_mode == 0 {
-                    let bank = self.chr_bank_0 & 0b11110;
+                    let bank = (self.chr_bank_0 & 0b11110) as usize % num_banks;
                     (bank as u32 * bank_size_4k) + addr as u32
                 } else {
                     if addr < 0x1000 {
-                        (self.chr_bank_0 as u32 * bank_size_4k) + addr as u32
+                        let bank = self.chr_bank_0 as usize % num_banks;
+                        (bank as u32 * bank_size_4k) + addr as u32
                     } else {
-                        (self.chr_bank_1 as u32 * bank_size_4k) + (addr & 0x0FFF) as u32
+                        let bank = self.chr_bank_1 as usize % num_banks;
+                        (bank as u32 * bank_size_4k) + (addr & 0x0FFF) as u32
                     }
                 };
                 if (mapped_addr as usize) < ram.len() {
