@@ -15,7 +15,7 @@ fn main() {
 
     let mut buffer = vec![];
     io::stdin().read(&mut buffer).unwrap();
-    let rom = include_bytes!(r"../test_files/Super_mario_brothers.nes");
+    let rom = include_bytes!(r"../test_files/games/Super_mario_brothers.nes");
     // let rom = include_bytes!(r"../test_files/nestest.nes");
     // let rom = include_bytes!(r"../test_files/branch_timing/1.Branch_Basics.nes");
     // let rom = include_bytes!(r"../test_files/branch_timing/2.Backward_Branch.nes");
