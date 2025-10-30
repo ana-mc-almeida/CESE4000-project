@@ -17,22 +17,19 @@ mod tests {
     //     run_cpu(cpu, mirroring);
     // }
 
-    // #[test]
-    // fn test_nestest() {
-    //     env_logger::builder().filter_level(LevelFilter::Info).init();
-    //     let result = run_tests::<MyCpu>(TestSelector::NESTEST);
-    //     assert!(
-    //         result.is_err_and(|e| e.contains("Jam Instruction encountered. Please reset the CPU.")),
-    //         "TEST PASSED unexpectedly"
-    //     );
-    // }
+    #[test]
+    fn test_nestest() {
+        env_logger::builder().filter_level(LevelFilter::Info).init();
+        let result = run_tests::<MyCpu>(TestSelector::NESTEST);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
 
-    // #[test]
-    // fn test_all_instrs() {
-    //     env_logger::builder().filter_level(LevelFilter::Info).init();
-    //     let result = run_tests::<MyCpu>(TestSelector::ALL_INSTRS);
-    //     assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
-    // }
+    #[test]
+    fn test_all_instrs() {
+        env_logger::builder().filter_level(LevelFilter::Info).init();
+        let result = run_tests::<MyCpu>(TestSelector::ALL_INSTRS);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
 
     #[test]
     fn test_official_instrs() {
@@ -41,19 +38,19 @@ mod tests {
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
 
-    // #[test]
-    // fn test_nrom_test() {
-    //     env_logger::builder().filter_level(LevelFilter::Info).init();
-    //     let result = run_tests::<MyCpu>(TestSelector::NROM_TEST);
-    //     assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
-    // }
+    #[test]
+    fn test_nrom_test() {
+        env_logger::builder().filter_level(LevelFilter::Info).init();
+        let result = run_tests::<MyCpu>(TestSelector::NROM_TEST);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
 
-    // #[test]
-    // fn test_all() {
-    //     env_logger::builder().filter_level(LevelFilter::Info).init();
-    //     let result = run_tests::<MyCpu>(TestSelector::ALL);
-    //     assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
-    // }
+    #[test]
+    fn test_all() {
+        env_logger::builder().filter_level(LevelFilter::Info).init();
+        let result = run_tests::<MyCpu>(TestSelector::ALL);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
 
     // #[test]
     // fn test_cpu_branch_timing_tests() {

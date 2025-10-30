@@ -32,6 +32,8 @@ pub struct MyCpu {
     pub mapper: Box<dyn Mapper>,
     //Cycle count
     cycles: u32,
+
+    is_jammed: bool,
 }
 
 impl Default for MyCpu {
@@ -54,11 +56,12 @@ impl MyCpu {
             joystick: Joystick::default(),
             cycles: Default::default(),
             mapper: mapper, //Box::new(NRom {
-                            //     prg_rom: vec![],
-                            //     chr_rom: Some(vec![]),
-                            //     screen_mirroring: Mirroring::Horizontal,
-                            //     chr_ram: None,
-                            // }),
+            //     prg_rom: vec![],
+            //     chr_rom: Some(vec![]),
+            //     screen_mirroring: Mirroring::Horizontal,
+            //     chr_ram: None,
+            // }),
+            is_jammed: false,
         }
     }
     pub fn reset(&mut self) {
@@ -71,6 +74,7 @@ impl MyCpu {
         self.acc = 0x00;
         self.x = 0x00;
         self.y = 0x00;
+        self.is_jammed = false;
         log::info!("CPU Reset: PC set to {:04X}", self.pc);
     }
 
@@ -982,9 +986,13 @@ impl Cpu for MyCpu {
     type TickError = MyTickError;
 
     fn tick(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
+        if self.is_jammed {
+            return Ok(());
+        }
+
         if self.cycles == 0 {
             self.execute(ppu)?;
-            // self.set_flag(FLAG_UNUSED, true);
+            self.set_flag(FLAG_UNUSED, true);
         } else {
             // Busy with previous instruction
             self.cycles -= 1;
