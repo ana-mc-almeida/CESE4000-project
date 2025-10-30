@@ -28,11 +28,17 @@ pub struct MyCpu {
     sp: u8,  // stack pointer
     // Memory
     ram: [u8; 0x800],
-    memory: [u8; 0x10000], // Remove
     joystick: Joystick,
     pub mapper: Box<dyn Mapper>,
     //Cycle count
     cycles: u32,
+}
+
+impl Default for MyCpu {
+    fn default() -> Self {
+        let dummy_mapper = mapper::NRom::new(vec![], Some(vec![]), Mirroring::Horizontal);
+        Self::new(Box::new(dummy_mapper))
+    }
 }
 
 impl MyCpu {
@@ -45,7 +51,6 @@ impl MyCpu {
             sr: Default::default(),
             sp: Default::default(),
             ram: [0; 0x800],
-            memory: [0; 0x10000],
             joystick: Joystick::default(),
             cycles: Default::default(),
             mapper: mapper, //Box::new(NRom {

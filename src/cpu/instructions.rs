@@ -772,19 +772,19 @@ impl MyCpu {
     /// instruction, the break flag will be ignored.
     /// The interrupt disable flag is not set automatically.
     pub fn brk(&mut self, ppu: &mut Ppu) {
-        self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+        let pc_to_push = self.pc.wrapping_add(2);
 
-        // Pushing pc to stack
-        let low_byte = (self.pc + 2 & 0xFF) as u8;
-        let high_byte = ((self.pc + 2 >> 8) & 0xFF) as u8;
-        self.stack_push(high_byte);
+        let low_byte = (pc_to_push & 0xFF) as u8;
+        let high_byte = ((pc_to_push >> 8) & 0xFF) as u8;
         self.stack_push(low_byte);
+        self.stack_push(high_byte);
 
-        // Pushing sr to stack
-        let sr_with_break = self.sr | FLAG_BREAK_COMMAND;
+        const FLAG_UNUSED: u8 = 1 << 5;
+        let sr_with_break = self.sr | FLAG_BREAK_COMMAND | FLAG_UNUSED;
         self.stack_push(sr_with_break);
 
-        // Setting pc to the IRQ vector address
+        self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+
         self.pc = self.fetch_word(0xFFFE, ppu);
         self.cycles += 7;
     }

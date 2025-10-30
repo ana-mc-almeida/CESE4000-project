@@ -3,7 +3,7 @@ use tudelft_nes_ppu::Mirroring;
 
 // Internal registers for MMC1 state
 struct Control {
-    mirroring: u8,         // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
+    mirroring: u8, // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
     prg_rom_bank_mode: u8, // 0,1: 32KB mode; 2: 16KB fix first; 3: 16KB fix last
     chr_rom_bank_mode: u8, // 0: 8KB mode; 1: 4KB mode
 }
@@ -26,10 +26,11 @@ impl Control {
 
 pub struct MMC1 {
     prg_rom: Vec<u8>,
+    prg_ram: Vec<u8>,
     prg_banks: u8,
     chr_rom: Option<Vec<u8>>,
     chr_ram: Option<Vec<u8>>,
-    
+
     control: Control,
     shift_register: u8,
     shift_counter: u8,
@@ -47,12 +48,13 @@ impl MMC1 {
             (chr_rom, None)
         } else {
             // MMC1 supports up to 8KB of CHR RAM
-            (None, Some(vec![0; 0x2000])) 
+            (None, Some(vec![0; 0x2000]))
         };
 
         Self {
             prg_rom,
             prg_banks,
+            prg_ram: vec![0; 0x8000],
             chr_rom,
             chr_ram,
             control: Control::new(),
@@ -68,6 +70,20 @@ impl MMC1 {
     fn write_register(&mut self, addr: u16) {
         let value = self.shift_register;
         match addr {
+            NROM_PRG_RAM_START..=0x7FFF => {
+                let index = (addr - NROM_PRG_RAM_START) as usize;
+                self.prg_ram[index] = value;
+
+                println!(
+                    "write_register Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                    addr,
+                    value,
+                    self.prg_ram[0x5FFF],
+                    self.prg_ram[0x6000],
+                    self.prg_ram[0x6001],
+                    self.prg_ram[0x6002]
+                );
+            }
             0x8000..=0x9FFF => self.control.update(value),
             0xA000..=0xBFFF => self.chr_bank_0 = value & 0x1F,
             0xC000..=0xDFFF => self.chr_bank_1 = value & 0x1F,
@@ -77,8 +93,26 @@ impl MMC1 {
     }
 }
 
+const NROM_PRG_RAM_START: u16 = 0x6000;
+
 impl Mapper for MMC1 {
     fn cpu_read(&self, addr: u16) -> u8 {
+        match addr {
+            NROM_PRG_RAM_START..=0x8000 => {
+                println!(
+                    "cpu_read MMC1 Read from {:04X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                    addr,
+                    self.prg_ram[0x5FFF],
+                    self.prg_ram[0x6000],
+                    self.prg_ram[0x6001],
+                    self.prg_ram[0x6002]
+                );
+                // Cartridge RAM area
+                let index = (addr - NROM_PRG_RAM_START) as usize;
+                return self.prg_ram[index];
+            }
+            _ => (),
+        }
         if addr < 0x8000 {
             return 0;
         }
@@ -87,19 +121,22 @@ impl Mapper for MMC1 {
         let prg_bank_mask = self.prg_banks - 1;
 
         let mapped_addr = match self.control.prg_rom_bank_mode {
-            0 | 1 => { // 32KB mode, switchable bank at $8000
+            0 | 1 => {
+                // 32KB mode, switchable bank at $8000
                 let bank = (self.prg_bank & 0b1110) & prg_bank_mask;
                 (bank as u32 * bank_size_16k) + (addr & 0x7FFF) as u32
-            },
-            2 => { // Fix first bank at $8000, switch 16KB bank at $C000
+            }
+            2 => {
+                // Fix first bank at $8000, switch 16KB bank at $C000
                 if addr >= 0xC000 {
                     let bank = self.prg_bank & prg_bank_mask;
                     (bank as u32 * bank_size_16k) + (addr & 0x3FFF) as u32
                 } else {
                     (addr & 0x3FFF) as u32 // First bank
                 }
-            },
-            3 => { // Fix last bank at $C000, switch 16KB bank at $8000
+            }
+            3 => {
+                // Fix last bank at $C000, switch 16KB bank at $8000
                 if addr < 0xC000 {
                     let bank = self.prg_bank & prg_bank_mask;
                     (bank as u32 * bank_size_16k) + (addr & 0x3FFF) as u32
@@ -107,7 +144,7 @@ impl Mapper for MMC1 {
                     let last_bank = self.prg_banks - 1;
                     (last_bank as u32 * bank_size_16k) + (addr & 0x3FFF) as u32
                 }
-            },
+            }
             _ => unreachable!(),
         };
 
@@ -115,6 +152,25 @@ impl Mapper for MMC1 {
     }
 
     fn cpu_write(&mut self, addr: u16, data: u8) {
+        match addr {
+            NROM_PRG_RAM_START..=0x8000 => {
+                let index = (addr - NROM_PRG_RAM_START) as usize;
+                self.prg_ram[index] = data;
+
+                println!(
+                    "cpu_write MMC1 Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                    addr,
+                    data,
+                    self.prg_ram[0x5FFF],
+                    self.prg_ram[0x6000],
+                    self.prg_ram[0x6001],
+                    self.prg_ram[0x6002]
+                );
+                return;
+            }
+            _ => (),
+        }
+
         if addr < 0x8000 {
             return;
         }
@@ -128,8 +184,7 @@ impl Mapper for MMC1 {
         }
 
         // Write the low bit of data into the shift register
-        self.shift_register >>= 1;
-        self.shift_register |= (data & 1) << 4;
+        self.shift_register = (self.shift_register >> 1) | ((data & 1) << 4);
         self.shift_counter += 1;
 
         if self.shift_counter == 5 {
@@ -140,15 +195,19 @@ impl Mapper for MMC1 {
     }
 
     fn ppu_read(&self, addr: u16) -> u8 {
-        if addr > 0x1FFF { return 0; }
+        if addr > 0x1FFF {
+            return 0;
+        }
 
         let chr_data = self.chr_rom.as_ref().or(self.chr_ram.as_ref()).unwrap();
         let bank_size_4k = 0x1000_u32;
-        
-        let mapped_addr = if self.control.chr_rom_bank_mode == 0 { // 8KB mode
+
+        let mapped_addr = if self.control.chr_rom_bank_mode == 0 {
+            // 8KB mode
             let bank = self.chr_bank_0 & 0b11110;
             (bank as u32 * bank_size_4k) + addr as u32
-        } else { // 4KB mode
+        } else {
+            // 4KB mode
             if addr < 0x1000 {
                 let bank = self.chr_bank_0;
                 (bank as u32 * bank_size_4k) + addr as u32
@@ -227,10 +286,10 @@ mod mmc1_tests {
         // Write a few bits
         mmc1.cpu_write(0x8000, 0x01);
         mmc1.cpu_write(0x8000, 0x00);
-        
+
         // Reset with bit 7 set
         mmc1.cpu_write(0x8000, 0x80);
-        
+
         assert_eq!(mmc1.shift_register, 0);
         assert_eq!(mmc1.shift_counter, 0);
         assert_eq!(mmc1.control.prg_rom_bank_mode, 3);

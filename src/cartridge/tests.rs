@@ -6,7 +6,7 @@ mod cartridge_tests {
 
     #[test]
     fn test_cartridge_creation_super_mario_bros() {
-        let rom = include_bytes!("../../test_files/Super_mario_brothers.nes");
+        let rom = include_bytes!("../../test_files/games/Super_mario_brothers.nes");
         let cartridge = Cartridge::new(rom).unwrap();
         assert_eq!(cartridge.prg_rom.len(), 0x2 * 16 * 1024);
         assert!(cartridge.chr_ram.is_none());
@@ -18,7 +18,7 @@ mod cartridge_tests {
 
     #[test]
     fn test_cartridge_creation_zelda() {
-        let rom = include_bytes!("../../test_files/zelda.nes");
+        let rom = include_bytes!("../../test_files/games/zelda.nes");
         let cartridge = Cartridge::new(rom).unwrap();
         assert_eq!(cartridge.prg_rom.len(), 0x8 * 16 * 1024);
         assert!(cartridge.chr_rom.is_none());
