@@ -74,15 +74,15 @@ impl MMC1 {
                 let index = (addr - NROM_PRG_RAM_START) as usize;
                 self.prg_ram[index] = value;
 
-                println!(
-                    "write_register Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                    addr,
-                    value,
-                    self.prg_ram[0x5FFF],
-                    self.prg_ram[0x6000],
-                    self.prg_ram[0x6001],
-                    self.prg_ram[0x6002]
-                );
+                //println!(
+                //    "write_register Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                //    addr,
+                //    value,
+                //    self.prg_ram[0x5FFF],
+                //    self.prg_ram[0x6000],
+                //    self.prg_ram[0x6001],
+                //    self.prg_ram[0x6002]
+                //);
             }
             0x8000..=0x9FFF => self.control.update(value),
             0xA000..=0xBFFF => self.chr_bank_0 = value & 0x1F,
@@ -99,14 +99,14 @@ impl Mapper for MMC1 {
     fn cpu_read(&self, addr: u16) -> u8 {
         match addr {
             NROM_PRG_RAM_START..=0x8000 => {
-                println!(
-                    "cpu_read MMC1 Read from {:04X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                    addr,
-                    self.prg_ram[0x5FFF],
-                    self.prg_ram[0x6000],
-                    self.prg_ram[0x6001],
-                    self.prg_ram[0x6002]
-                );
+                //println!(
+                //    "cpu_read MMC1 Read from {:04X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                //    addr,
+                //    self.prg_ram[0x5FFF],
+                //    self.prg_ram[0x6000],
+                //    self.prg_ram[0x6001],
+                //    self.prg_ram[0x6002]
+                //);
                 // Cartridge RAM area
                 let index = (addr - NROM_PRG_RAM_START) as usize;
                 return self.prg_ram[index];
@@ -157,15 +157,15 @@ impl Mapper for MMC1 {
                 let index = (addr - NROM_PRG_RAM_START) as usize;
                 self.prg_ram[index] = data;
 
-                println!(
-                    "cpu_write MMC1 Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                    addr,
-                    data,
-                    self.prg_ram[0x5FFF],
-                    self.prg_ram[0x6000],
-                    self.prg_ram[0x6001],
-                    self.prg_ram[0x6002]
-                );
+                //println!(
+                //    "cpu_write MMC1 Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                //    addr,
+                //    data,
+                //    self.prg_ram[0x5FFF],
+                //    self.prg_ram[0x6000],
+                //    self.prg_ram[0x6001],
+                //    self.prg_ram[0x6002]
+                //);
                 return;
             }
             _ => (),
