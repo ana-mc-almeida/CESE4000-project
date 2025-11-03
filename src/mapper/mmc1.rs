@@ -32,7 +32,6 @@ pub struct MMC1 {
     chr_rom: Option<Vec<u8>>,
     chr_ram: Option<Vec<u8>>,
 
-
     control: Control,
     shift_register: u8,
     shift_counter: u8,
@@ -213,8 +212,6 @@ impl Mapper for MMC1 {
             // 8KB mode
             let bank = self.chr_bank_0 & 0b11110;
             (bank as u32 * bank_size_4k) + addr as u32
-        } else {
-            // 4KB mode
         } else {
             // 4KB mode
             if addr < 0x1000 {
