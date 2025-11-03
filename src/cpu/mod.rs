@@ -1,10 +1,10 @@
-mod errors;
-mod flags;
-mod instructions;
-mod joystick;
-mod memory;
-mod opcodes;
-mod tests;
+pub mod errors;
+pub mod flags;
+pub mod instructions;
+pub mod joystick;
+pub mod memory;
+pub mod opcodes;
+pub mod tests;
 use crate::cartridge::Cartridge;
 use crate::cpu::errors::{MyGetCpuError, MyTickError};
 use crate::cpu::flags::{FLAG_BREAK_COMMAND, FLAG_INTERRUPT_DISABLE, FLAG_UNUSED};
@@ -32,7 +32,7 @@ pub struct MyCpu {
     pub mapper: Box<dyn Mapper>,
     //Cycle count
     cycles: u32,
-
+    // CPU Jammed flag
     is_jammed: bool,
 }
 
@@ -44,7 +44,8 @@ impl Default for MyCpu {
 }
 
 impl MyCpu {
-    fn new(mapper: Box<dyn Mapper>) -> Self {
+    /// Creates a new CPU instance with appropriate mapper passed as argument.
+    fn new(imapper: Box<dyn Mapper>) -> Self {
         Self {
             pc: Default::default(),
             acc: Default::default(),
@@ -55,15 +56,11 @@ impl MyCpu {
             ram: [0; 0x800],
             joystick: Joystick::default(),
             cycles: Default::default(),
-            mapper: mapper, //Box::new(NRom {
-            //     prg_rom: vec![],
-            //     chr_rom: Some(vec![]),
-            //     screen_mirroring: Mirroring::Horizontal,
-            //     chr_ram: None,
-            // }),
+            mapper: imapper,
             is_jammed: false,
         }
     }
+    /// Resets the internal registers and PC to correct values to start execution of PRG ROM.
     pub fn reset(&mut self) {
         let low = self.mapper.cpu_read(RESET_LOW);
         let high = self.mapper.cpu_read(RESET_HIGH);
@@ -77,48 +74,11 @@ impl MyCpu {
         self.is_jammed = false;
         log::info!("CPU Reset: PC set to {:04X}", self.pc);
     }
-
-    // fn interrupt_request(&mut self) {
-    //     if !self.has_flag(FLAG_INTERRUPT_DISABLE) {
-    //         // Write pc to stack
-    //         self.write(0x0100 + self.sp as u16, (self.pc >> 8) as u8);
-    //         self.sp = self.sp.wrapping_sub(1);
-    //         self.write(0x0100 + self.sp as u16, self.pc as u8);
-    //         self.sp = self.sp.wrapping_sub(1);
-
-    //         // Push status register to stack
-    //         self.set_flag(FLAG_BREAK_COMMAND, false);
-    //         self.set_flag(FLAG_UNUSED, true);
-    //         self.set_flag(FLAG_INTERRUPT_DISABLE, true);
-    //         self.write(0x0100 + self.sp as u16, self.sr);
-    //         self.sp = self.sp.wrapping_sub(1);
-
-    //         // Set pc to IRQ vector
-    //         let addr = 0xFFFE;
-    //         let lo = self.read( addr) as u16;
-    //         let hi = self.read(addr + 1) as u16;
-    //         self.pc = (hi << 8) | lo;
-
-    //         self.cycles += 7;
-    //     }
-    // }
-
-    // fn return_from_interrupt(&mut self) {
-    //     self.sp = self.sp.wrapping_add(1);
-    //     self.sr = self.read(0x0100 + self.sp as u16);
-    //     self.sr &= !(FLAG_BREAK_COMMAND | FLAG_UNUSED); // Clear B and U flags
-
-    //     self.sp = self.sp.wrapping_add(1);
-    //     self.pc = self.read(0x0100 + self.sp as u16) as u16;
-    //     self.sp = self.sp.wrapping_add(1);
-    //     self.pc |= (self.read(0x0100 + self.sp as u16) as u16) << 8;
-    // }
-
+    /// Main Function of the CPU. This function fetched the next opcode, matches it to appropriate instruction calls
+    /// and addressing mode calls. All 256 instructions with cycle accuracy are implemented.
     fn execute(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
         let opcode = self.next_byte(ppu);
-        //println!("Executing opcode: {:02X} at PC: {:04X}", opcode, self.pc);
         match opcode {
-            // EOR - Exclusive-OR Memory with Accumulator
             OPCODE_EOR_IMM => {
                 self.eor_immediate(ppu);
             }
@@ -143,7 +103,6 @@ impl MyCpu {
             OPCODE_EOR_INDY => {
                 self.eor_indirect_y(ppu);
             }
-            // INC - Increment Memory by One
             OPCODE_INC_ZP => {
                 self.inc_zeropage(ppu);
                 self.cycles += 2;
@@ -160,15 +119,12 @@ impl MyCpu {
                 self.inc_absolute_x(ppu);
                 self.cycles += 3;
             }
-            // INX - Increment X Register by One
             OPCODE_INX => {
                 self.inx();
             }
-            // INY - Increment Y Register by One
             OPCODE_INY => {
                 self.iny();
             }
-            // JMP - Jump to New Location
             OPCODE_JMP_ABS => {
                 self.jmp_absolute(ppu);
             }
@@ -206,8 +162,6 @@ impl MyCpu {
             OPCODE_SBC_ABSY => self.sbc_absolute_yindexed(ppu),
             OPCODE_SBC_INDX => self.sbc_indirect_x(ppu),
             OPCODE_SBC_INDY => self.sbc_indirect_y(ppu),
-
-            // ADC
             OPCODE_ADC_IMMEDIATE => {
                 let value = self.get_immediate_value(ppu);
                 self.adc(value);
@@ -240,8 +194,6 @@ impl MyCpu {
                 let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.adc(value);
             }
-
-            // AND
             OPCODE_AND_IMMEDIATE => {
                 let value = self.get_immediate_value(ppu);
                 self.and(value);
@@ -274,8 +226,6 @@ impl MyCpu {
                 let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.and(value);
             }
-
-            // ASL
             OPCODE_ASL_ACCUMULATOR => self.asl_accumulator(),
             OPCODE_ASL_ZEROPAGE => {
                 let (value, addr) = self.get_zeropage_value(ppu);
@@ -293,17 +243,9 @@ impl MyCpu {
                 let (value, addr) = self.get_absolute_x_value(false, ppu);
                 self.asl_memory(value, addr, 3, ppu);
             }
-
-            // BCC
             OPCODE_BCC_RELATIVE => self.bcc(ppu),
-
-            // BCS
             OPCODE_BCS_RELATIVE => self.bcs(ppu),
-
-            // BEQ
             OPCODE_BEQ_RELATIVE => self.beq(ppu),
-
-            // BIT
             OPCODE_BIT_ZEROPAGE => {
                 let (value, _) = self.get_zeropage_value(ppu);
                 self.bit(value);
@@ -312,32 +254,14 @@ impl MyCpu {
                 let (value, _) = self.get_absolute_value(ppu);
                 self.bit(value);
             }
-
-            // BMI
             OPCODE_BMI_RELATIVE => self.bmi(ppu),
-
-            // BNE
             OPCODE_BNE_RELATIVE => self.bne(ppu),
-
-            // BPL
             OPCODE_BPL_RELATIVE => self.blp(ppu),
-
-            // BRK
             OPCODE_BRK_IMPLIED => self.brk(ppu),
-
-            // BVC
             OPCODE_BVC_RELATIVE => self.bvc(ppu),
-
-            // BVS
             OPCODE_BVS_RELATIVE => self.bvs(ppu),
-
-            // CLC
             OPCODE_CLC_IMPLIED => self.clc(),
-
-            // JSR
             OPCODE_JSR_ABSOLUTE => self.jsr(ppu),
-
-            // LDA
             OPCODE_LDA_IMMEDIATE => {
                 let value = self.get_immediate_value(ppu);
                 self.lda(value);
@@ -370,8 +294,6 @@ impl MyCpu {
                 let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.lda(value);
             }
-
-            // LDX
             OPCODE_LDX_IMMEDIATE => {
                 let value = self.get_immediate_value(ppu);
                 self.ldx(value);
@@ -392,8 +314,6 @@ impl MyCpu {
                 let (value, _) = self.get_absolute_y_value(true, ppu);
                 self.ldx(value);
             }
-
-            // LDY
             OPCODE_LDY_IMMEDIATE => {
                 let value = self.get_immediate_value(ppu);
                 self.ldy(value);
@@ -414,8 +334,6 @@ impl MyCpu {
                 let (value, _) = self.get_absolute_x_value(true, ppu);
                 self.ldy(value);
             }
-
-            // LSR
             OPCODE_LSR_ACCUMULATOR => {
                 self.acc = self.lsr(self.acc);
                 self.cycles += 2;
@@ -448,14 +366,10 @@ impl MyCpu {
                 self.write(ppu, addr, result);
                 self.cycles += 7;
             }
-
-            // NOP
             OPCODE_NOP => {
                 /* No operation */
                 self.cycles += 2;
             }
-
-            // ORA
             OPCODE_ORA_IMMEDIATE => {
                 let value = self.get_immediate_value(ppu);
                 self.ora(value);
@@ -488,14 +402,10 @@ impl MyCpu {
                 let (value, _) = self.get_indirect_y_value(true, ppu);
                 self.ora(value);
             }
-
-            // STACK
             OPCODE_PHA => self.pha(),
             OPCODE_PHP => self.php(),
             OPCODE_PLA => self.pla(),
             OPCODE_PLP => self.plp(),
-
-            // ROL
             OPCODE_ROL_ACCUMULATOR => {
                 self.acc = self.rol(self.acc);
                 self.cycles += 2;
@@ -528,8 +438,6 @@ impl MyCpu {
                 self.write(ppu, addr, result);
                 self.cycles += 7;
             }
-
-            // ROR
             OPCODE_ROR_ACCUMULATOR => {
                 self.acc = self.ror(self.acc);
                 self.cycles += 2;
@@ -562,14 +470,10 @@ impl MyCpu {
                 self.write(ppu, addr, result);
                 self.cycles += 7;
             }
-
-            // RTI
             OPCODE_RTI => self.rti(),
-
             OPCODE_CLD => self.cld(),
             OPCODE_CLI => self.cli(),
             OPCODE_CLV => self.clv(),
-
             OPCODE_CMP_IMM => {
                 let value = self.get_immediate_value(ppu);
                 self.cmp(value);
@@ -969,13 +873,10 @@ impl MyCpu {
             OPCODE_JAM1 | OPCODE_JAM2 | OPCODE_JAM3 | OPCODE_JAM4 | OPCODE_JAM5 | OPCODE_JAM6
             | OPCODE_JAM7 | OPCODE_JAM8 | OPCODE_JAM9 | OPCODE_JAM10 | OPCODE_JAM11
             | OPCODE_JAM12 => self.jam(),
-
-            // Unknown instruction
-            _ => return Err(MyTickError::UnknownInstruction(opcode.to_string())),
         };
         Ok(())
     }
-
+    /// Helper function to get the mirroring of the game
     pub fn get_mirroring(&self) -> Mirroring {
         self.mapper.get_mirroring()
     }
@@ -984,7 +885,11 @@ impl MyCpu {
 /// See docs of `Cpu` for explanations of each function
 impl Cpu for MyCpu {
     type TickError = MyTickError;
-
+    /// Tick function is called by PPU every 3 cycles of PPU tick. The CPU execute function executes a instruction
+    /// in a single step and updates the internal cycle counter. The function then waits until the cycle count
+    /// decremented to zero before executing the next instruction. This is to ensure approximate timing accuracy.
+    /// The function also checks if the CPU is Jammed by KIL/JAM instruction. The CPU freezes without any operation
+    /// until CPU is reset.
     fn tick(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
         if self.is_jammed {
             return Ok(());
@@ -997,9 +902,6 @@ impl Cpu for MyCpu {
             // Busy with previous instruction
             self.cycles -= 1;
         }
-
-        //self.interrupt_request();
-
         Ok(())
     }
 
@@ -1039,27 +941,20 @@ impl Cpu for MyCpu {
 /// tests to find bugs in your cpu.
 impl TestableCpu for MyCpu {
     type GetCpuError = MyGetCpuError;
-
+    /// Creates an instance of CPU from raw ROM file and creates cartridge and mapper functions for CPU.
+    /// The CPU is reset to point to the Reset Vector Table and execution starts from correct address
     fn get_cpu(rom: &[u8]) -> Result<Self, MyGetCpuError> {
-        let cartridge = Cartridge::new(rom).map_err(|e| MyGetCpuError::CartridgeError(e))?;
-
+        let cartridge = Cartridge::new(rom).map_err(MyGetCpuError::CartridgeError)?;
         let mapper =
-            mapper::mapper_from_cartridge(cartridge).map_err(|e| MyGetCpuError::MapperError(e))?;
-
-        //let mut bus: Rc<RefCell<Bus>> = Rc::new(RefCell::new(Bus::new(mapper)));
+            mapper::mapper_from_cartridge(cartridge).map_err(MyGetCpuError::MapperError)?;
         let mut cpu = MyCpu::new(mapper);
         cpu.reset();
         Ok(cpu)
     }
-
     fn set_program_counter(&mut self, value: u16) {
-        // TODO: this is just an simple implementation
         self.pc = value;
     }
-
     fn memory_read(&self, address: u16) -> u8 {
-        // TODO: this is just an simple implementation
-        //self.(address)
         self.read_mem_wo_ppu(address)
     }
 }

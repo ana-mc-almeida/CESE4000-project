@@ -1,6 +1,5 @@
 mod mmc1;
 mod nrom;
-pub use mmc1::MMC1;
 pub use nrom::NRom;
 use tudelft_nes_ppu::Mirroring;
 
@@ -9,12 +8,8 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum MapperError {
-    #[error("Out of bounds memory access: {0}")]
-    OutOfBoundsAccess(u16),
     #[error("Mapper of id {0} is not supported")]
     UnsupportedMapper(u8),
-    #[error("Mapper validation failed: {0}")]
-    ValidationFailed(String),
 }
 
 pub trait Mapper: Send {

@@ -1,4 +1,5 @@
 #[cfg(test)]
+/// Unit Tests for Cartridge Module to validate cartridge creation from NES ROM files
 mod cartridge_tests {
     use crate::cartridge::Cartridge;
     use crate::mapper::MAPPER_ID_NROM;
@@ -24,6 +25,6 @@ mod cartridge_tests {
         assert!(cartridge.chr_rom.is_none());
         assert!(cartridge.chr_ram.is_some());
         assert_eq!(cartridge.mirroring, Mirroring::Horizontal);
-        assert_eq!(cartridge.mapper_id, 1); // TODO: Update when mapper 1 is supported
+        assert_eq!(cartridge.mapper_id, 1);
     }
 }

@@ -73,16 +73,6 @@ impl MMC1 {
             NROM_PRG_RAM_START..=0x7FFF => {
                 let index = (addr - NROM_PRG_RAM_START) as usize;
                 self.prg_ram[index] = value;
-
-                //println!(
-                //    "write_register Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                //    addr,
-                //    value,
-                //    self.prg_ram[0x5FFF],
-                //    self.prg_ram[0x6000],
-                //    self.prg_ram[0x6001],
-                //    self.prg_ram[0x6002]
-                //);
             }
             0x8000..=0x9FFF => self.control.update(value),
             0xA000..=0xBFFF => self.chr_bank_0 = value & 0x1F,
@@ -97,21 +87,10 @@ const NROM_PRG_RAM_START: u16 = 0x6000;
 
 impl Mapper for MMC1 {
     fn cpu_read(&self, addr: u16) -> u8 {
-        match addr {
-            NROM_PRG_RAM_START..=0x8000 => {
-                //println!(
-                //    "cpu_read MMC1 Read from {:04X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                //    addr,
-                //    self.prg_ram[0x5FFF],
-                //    self.prg_ram[0x6000],
-                //    self.prg_ram[0x6001],
-                //    self.prg_ram[0x6002]
-                //);
-                // Cartridge RAM area
-                let index = (addr - NROM_PRG_RAM_START) as usize;
-                return self.prg_ram[index];
-            }
-            _ => (),
+        if let NROM_PRG_RAM_START..=0x8000 = addr {
+            // Cartridge RAM area
+            let index = (addr - NROM_PRG_RAM_START) as usize;
+            return self.prg_ram[index];
         }
         if addr < 0x8000 {
             return 0;
@@ -152,25 +131,12 @@ impl Mapper for MMC1 {
     }
 
     fn cpu_write(&mut self, addr: u16, data: u8) {
-        match addr {
-            NROM_PRG_RAM_START..=0x8000 => {
-                let index = (addr - NROM_PRG_RAM_START) as usize;
-                self.prg_ram[index] = data;
 
-                //println!(
-                //    "cpu_write MMC1 Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                //    addr,
-                //    data,
-                //    self.prg_ram[0x5FFF],
-                //    self.prg_ram[0x6000],
-                //    self.prg_ram[0x6001],
-                //    self.prg_ram[0x6002]
-                //);
-                return;
-            }
-            _ => (),
+        if let NROM_PRG_RAM_START..=0x8000 = addr {
+            let index = (addr - NROM_PRG_RAM_START) as usize;
+            self.prg_ram[index] = data;
+            return;
         }
-
         if addr < 0x8000 {
             return;
         }
@@ -223,7 +189,7 @@ impl Mapper for MMC1 {
         };
         chr_data[mapped_addr as usize]
     }
-
+#[allow(clippy::collapsible_else_if)]
     fn ppu_write(&mut self, addr: u16, data: u8) {
         if let Some(ref mut ram) = self.chr_ram {
             let num_banks = (ram.len() / 0x1000).max(1);
@@ -302,25 +268,6 @@ mod mmc1_tests {
         assert_eq!(mmc1.shift_counter, 0);
         assert_eq!(mmc1.control.prg_rom_bank_mode, 3);
     }
-
-    // #[test]
-    // fn test_control_register_write() {
-    //     let prg_rom = vec![0; 0x8000];
-    //     let mut mmc1 = MMC1::new(prg_rom, None);
-
-    //     // Write 5 bits to control register at $8000-$9FFF
-    //     // Value: 0b00011 (horizontal mirroring, prg mode 0, chr 8KB mode)
-    //     mmc1.cpu_write(0x8000, 0x01); // bit 0 = 1
-    //     mmc1.cpu_write(0x8000, 0x01); // bit 1 = 1
-    //     mmc1.cpu_write(0x8000, 0x00); // bit 2 = 0
-    //     mmc1.cpu_write(0x8000, 0x00); // bit 3 = 0
-    //     mmc1.cpu_write(0x8000, 0x00); // bit 4 = 0
-
-    //     assert_eq!(mmc1.control.mirroring, 3); // Horizontal
-    //     assert_eq!(mmc1.control.prg_rom_bank_mode, 0);
-    //     assert_eq!(mmc1.control.chr_rom_bank_mode, 0);
-    //     assert_eq!(mmc1.get_mirroring(), Mirroring::Horizontal);
-    // }
 
     #[test]
     fn test_chr_bank_0_write() {

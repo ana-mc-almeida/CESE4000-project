@@ -5,7 +5,7 @@ pub struct Joystick {
     button_index: u8,
     strobe: bool, // True -> Strobe on -> Reset button index to A | False -> Strobe off -> Increment button index on read
 }
-
+#[allow(clippy::derivable_impls)]
 impl Default for Joystick {
     fn default() -> Self {
         Self {
@@ -17,17 +17,18 @@ impl Default for Joystick {
 }
 
 impl Joystick {
+    /// Function to update the state of joypad from PPU to struct Joystick
     pub fn update_state(&mut self, ppu: &Ppu) {
         self.button_states = ppu.get_joypad_state();
     }
-
+    /// Function to write to the joystick register 0x4016
     pub fn write(&mut self, value: u8) {
         self.strobe = (value & 0x01) == 1;
         if self.strobe {
             self.button_index = 0;
         }
     }
-
+    /// Function to read from the joystick register 0x4016
     pub fn read(&mut self) -> u8 {
         let button_value = self.button_states.get_by_index(self.button_index) as u8;
         if !self.strobe {
@@ -42,6 +43,7 @@ impl Joystick {
 }
 
 #[cfg(test)]
+// Unit Tests for Joystick Module to validate joystick read and write operations
 mod tests {
     use super::*;
     use tudelft_nes_ppu::Buttons;

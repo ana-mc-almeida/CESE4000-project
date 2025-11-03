@@ -9,6 +9,7 @@ pub const FLAG_UNUSED: u8 = 0b0010_0000; // Bit 5 - U
 pub const FLAG_OVERFLOW: u8 = 0b0100_0000; // Bit 6 - V
 pub const FLAG_NEGATIVE: u8 = 0b1000_0000; // Bit 7 - N
 
+/// Helper Methods for setting and getting the CPU Status Register Flags
 impl MyCpu {
     pub fn set_flag(&mut self, flag: u8, value: bool) {
         if value {
@@ -24,7 +25,7 @@ impl MyCpu {
         self.sr & flag == flag
     }
 
-    fn set_zero_flag(&mut self, value: u8) {
+    pub fn set_zero_flag(&mut self, value: u8) {
         if value == 0 {
             self.set_flag(FLAG_ZERO, true);
         } else {
@@ -32,7 +33,7 @@ impl MyCpu {
         }
     }
 
-    fn set_negative_flag(&mut self, value: u8) {
+    pub fn set_negative_flag(&mut self, value: u8) {
         if value & 0b1000_0000 != 0 {
             self.set_flag(FLAG_NEGATIVE, true);
         } else {
@@ -46,10 +47,6 @@ impl MyCpu {
     }
 
     pub fn get_carry_flag(&mut self) -> bool {
-        if self.sr & FLAG_CARRY == FLAG_CARRY {
-            true
-        } else {
-            false
-        }
+        self.sr & FLAG_CARRY == FLAG_CARRY
     }
 }

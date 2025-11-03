@@ -1,3 +1,4 @@
+// All OPCODES defined here
 // EOR - Exclusive-OR Memory with Accumulator
 pub const OPCODE_EOR_IMM: u8 = 0x49; // Immediate
 pub const OPCODE_EOR_ZP: u8 = 0x45; // Zero Page

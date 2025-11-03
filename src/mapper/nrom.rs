@@ -1,7 +1,12 @@
 use crate::mapper::*;
-
 use tudelft_nes_ppu::Mirroring;
 
+const NROM_PRG_ROM_START: u16 = 0x8000;
+const NROM_PRG_ROM_END: u16 = 0xFFFF;
+const NROM_PRG_RAM_START: u16 = 0x6000;
+const NROM_PRG_RAM_END: u16 = 0x7FFF;
+const NROM_CHR_ROM_START: u16 = 0x0000;
+const NROM_CHR_ROM_END: u16 = 0x1FFF;
 // holds all the data for a loaded NES ROM
 pub struct NRom {
     pub prg_banks: u8,
@@ -38,22 +43,13 @@ impl NRom {
     }
 }
 
-const NROM_PRG_ROM_START: u16 = 0x8000;
-const NROM_PRG_ROM_END: u16 = 0xFFFF;
-
-const NROM_PRG_RAM_START: u16 = 0x6000;
-const NROM_PRG_RAM_END: u16 = 0x7FFF;
-
-const NROM_CHR_ROM_START: u16 = 0x0000;
-const NROM_CHR_ROM_END: u16 = 0x1FFF;
-
 impl Mapper for NRom {
     fn cpu_read(&self, addr: u16) -> u8 {
         match addr {
             NROM_PRG_RAM_START..=NROM_PRG_RAM_END => {
                 // Cartridge RAM area
                 let index = (addr - NROM_PRG_RAM_START) as usize;
-                return self.prg_ram[index];
+                self.prg_ram[index]
             }
             NROM_PRG_ROM_START..=NROM_PRG_ROM_END => {
                 let offset = match self.prg_banks {
@@ -75,15 +71,6 @@ impl Mapper for NRom {
         // handle writes to cartridge RAM ($6000-$7FFF)
         match _addr {
             NROM_PRG_RAM_START..=NROM_PRG_RAM_END => {
-                println!(
-                    "Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
-                    _addr,
-                    _data,
-                    self.prg_ram[0x5FFF],
-                    self.prg_ram[0x6000],
-                    self.prg_ram[0x6001],
-                    self.prg_ram[0x6002]
-                );
                 let index = (_addr - NROM_PRG_RAM_START) as usize;
                 self.prg_ram[index] = _data;
             }
@@ -97,9 +84,9 @@ impl Mapper for NRom {
         match addr {
             NROM_CHR_ROM_START..=NROM_CHR_ROM_END => {
                 if let Some(ref ram) = self.chr_ram {
-                    return ram[addr as usize];
+                    ram[addr as usize]
                 } else {
-                    return self.chr_rom.as_ref().unwrap()[addr as usize];
+                    self.chr_rom.as_ref().unwrap()[addr as usize]
                 }
             }
             _ => {
@@ -110,14 +97,11 @@ impl Mapper for NRom {
     }
 
     fn ppu_write(&mut self, addr: u16, data: u8) {
-        match addr {
-            NROM_CHR_ROM_START..=NROM_CHR_ROM_END => {
-                // Only the RAM is writable
-                if let Some(ref mut ram) = self.chr_ram {
-                    ram[addr as usize] = data;
-                }
+        if let NROM_CHR_ROM_START..=NROM_CHR_ROM_END = addr{
+            // Only the RAM is writable
+            if let Some(ref mut ram) = self.chr_ram {
+                ram[addr as usize] = data;
             }
-            _ => {}
         }
     }
 
@@ -135,7 +119,6 @@ mod nrom_tests {
         let prg_rom = vec![0; 0x4000];
         let chr_rom = Some(vec![0; 0x2000]);
         let mirroring = Mirroring::Horizontal;
-
         let nrom = NRom::new(prg_rom, chr_rom, mirroring);
         assert_eq!(nrom.prg_banks, 1);
         assert!(nrom.chr_rom.is_some());
@@ -149,7 +132,6 @@ mod nrom_tests {
     fn test_nrom_creation_with_chr_ram() {
         let prg_rom = vec![0; 0x8000];
         let mirroring = Mirroring::Vertical;
-
         let nrom = NRom::new(prg_rom, None, mirroring);
         assert_eq!(nrom.prg_banks, 2);
         assert!(nrom.chr_rom.is_none());
@@ -221,7 +203,7 @@ mod nrom_tests {
 
     #[test]
     fn test_ppu_write_no_effect_on_chr_rom() {
-        let mut chr_rom = vec![0x11; 0x2000];
+        let chr_rom = vec![0x11; 0x2000];
         let mut nrom = NRom::new(
             vec![0; 0x4000],
             Some(chr_rom.clone()),
