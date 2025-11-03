@@ -17,37 +17,44 @@ mod tests {
     //     run_cpu(cpu, mirroring);
     // }
 
+    fn initialize_logger() {
+        let _ = env_logger::builder()
+            .is_test(true)
+            .filter_level(LevelFilter::Info)
+            .try_init();
+    }
+
     #[test]
     fn test_nestest() {
-        env_logger::builder().filter_level(LevelFilter::Info).init();
+        initialize_logger();
         let result = run_tests::<MyCpu>(TestSelector::NESTEST);
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
 
     #[test]
     fn test_all_instrs() {
-        env_logger::builder().filter_level(LevelFilter::Info).init();
+        initialize_logger();
         let result = run_tests::<MyCpu>(TestSelector::ALL_INSTRS);
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
 
     #[test]
     fn test_official_instrs() {
-        env_logger::builder().filter_level(LevelFilter::Info).init();
+        initialize_logger();
         let result = run_tests::<MyCpu>(TestSelector::OFFICIAL_INSTRS);
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
 
     #[test]
     fn test_nrom_test() {
-        env_logger::builder().filter_level(LevelFilter::Info).init();
+        initialize_logger();
         let result = run_tests::<MyCpu>(TestSelector::NROM_TEST);
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
 
     #[test]
     fn test_all() {
-        env_logger::builder().filter_level(LevelFilter::Info).init();
+        initialize_logger();
         let result = run_tests::<MyCpu>(TestSelector::ALL);
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
