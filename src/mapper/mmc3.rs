@@ -23,7 +23,6 @@ pub struct MMC3 {
 
     irq_active: bool,
     irq_enable: bool,
-    irq_update: bool,
     irq_counter: u16,
     irq_reload: u16,
 
@@ -49,7 +48,6 @@ impl MMC3 {
             prg_banks: [0; 4],
             irq_active: false,
             irq_enable: false,
-            irq_update: false,
             irq_counter: 0,
             irq_reload: 0,
             ram: [0; MMC3_RAM_SIZE],
@@ -65,7 +63,7 @@ impl MMC3 {
 
 impl Mapper for MMC3 {
     fn cpu_read(&self, addr: u16) -> u8 {
-        if addr > 0x6000 && addr < 0x7FFF {
+        if addr > 0x6000 && addr <= 0x7FFF {
             return self.ram[(addr & 0x1FFF) as usize];
         }
 
@@ -93,7 +91,7 @@ impl Mapper for MMC3 {
     }
 
     fn cpu_write(&mut self, addr: u16, data: u8) {
-        if addr >= 0x6000 && addr < 0x7FFF {
+        if addr >= 0x6000 && addr <= 0x7FFF {
             self.ram[(addr & 0x1FFF) as usize] = data;
             return;
         }
@@ -212,3 +210,4 @@ impl Mapper for MMC3 {
         }
     }
 }
+
