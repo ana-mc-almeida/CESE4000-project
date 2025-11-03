@@ -78,30 +78,30 @@ impl MyCpu {
         log::info!("CPU Reset: PC set to {:04X}", self.pc);
     }
 
-    // fn interrupt_request(&mut self) {
-    //     if !self.has_flag(FLAG_INTERRUPT_DISABLE) {
-    //         // Write pc to stack
-    //         self.write(0x0100 + self.sp as u16, (self.pc >> 8) as u8);
-    //         self.sp = self.sp.wrapping_sub(1);
-    //         self.write(0x0100 + self.sp as u16, self.pc as u8);
-    //         self.sp = self.sp.wrapping_sub(1);
+    fn interrupt_request(&mut self, ppu: &mut Ppu) {
+        if !self.has_flag(FLAG_INTERRUPT_DISABLE) {
+            // Write pc to stack
+            self.write(ppu, 0x0100 + self.sp as u16, (self.pc >> 8) as u8);
+            self.sp = self.sp.wrapping_sub(1);
+            self.write(ppu, 0x0100 + self.sp as u16, self.pc as u8);
+            self.sp = self.sp.wrapping_sub(1);
 
-    //         // Push status register to stack
-    //         self.set_flag(FLAG_BREAK_COMMAND, false);
-    //         self.set_flag(FLAG_UNUSED, true);
-    //         self.set_flag(FLAG_INTERRUPT_DISABLE, true);
-    //         self.write(0x0100 + self.sp as u16, self.sr);
-    //         self.sp = self.sp.wrapping_sub(1);
+            // Push status register to stack
+            self.set_flag(FLAG_BREAK_COMMAND, false);
+            self.set_flag(FLAG_UNUSED, true);
+            self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+            self.write(ppu, 0x0100 + self.sp as u16, self.sr);
+            self.sp = self.sp.wrapping_sub(1);
 
-    //         // Set pc to IRQ vector
-    //         let addr = 0xFFFE;
-    //         let lo = self.read( addr) as u16;
-    //         let hi = self.read(addr + 1) as u16;
-    //         self.pc = (hi << 8) | lo;
+            // Set pc to IRQ vector
+            let addr = 0xFFFE;
+            let lo = self.read(ppu, addr) as u16;
+            let hi = self.read(ppu, addr + 1) as u16;
+            self.pc = (hi << 8) | lo;
 
-    //         self.cycles += 7;
-    //     }
-    // }
+            self.cycles += 7;
+        }
+    }
 
     // fn return_from_interrupt(&mut self) {
     //     self.sp = self.sp.wrapping_add(1);
@@ -998,7 +998,10 @@ impl Cpu for MyCpu {
             self.cycles -= 1;
         }
 
-        //self.interrupt_request();
+        if self.mapper.irq_active() {
+            self.mapper.irq_clear();
+            self.interrupt_request(ppu);
+        }
 
         Ok(())
     }

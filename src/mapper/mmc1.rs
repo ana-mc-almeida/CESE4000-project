@@ -4,7 +4,6 @@ use tudelft_nes_ppu::Mirroring;
 // Internal registers for MMC1 state
 struct Control {
     mirroring: u8, // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
-    mirroring: u8, // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
     prg_rom_bank_mode: u8, // 0,1: 32KB mode; 2: 16KB fix first; 3: 16KB fix last
     chr_rom_bank_mode: u8, // 0: 8KB mode; 1: 4KB mode
 }
