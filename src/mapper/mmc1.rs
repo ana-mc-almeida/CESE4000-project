@@ -4,7 +4,6 @@ use tudelft_nes_ppu::Mirroring;
 // Internal registers for MMC1 state
 struct Control {
     mirroring: u8, // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
-    mirroring: u8, // 0: One-Screen Lower, 1: One-Screen Upper, 2: Vertical, 3: Horizontal
     prg_rom_bank_mode: u8, // 0,1: 32KB mode; 2: 16KB fix first; 3: 16KB fix last
     chr_rom_bank_mode: u8, // 0: 8KB mode; 1: 4KB mode
 }
@@ -31,7 +30,6 @@ pub struct MMC1 {
     prg_banks: u8,
     chr_rom: Option<Vec<u8>>,
     chr_ram: Option<Vec<u8>>,
-
 
     control: Control,
     shift_register: u8,
@@ -213,8 +211,6 @@ impl Mapper for MMC1 {
             // 8KB mode
             let bank = self.chr_bank_0 & 0b11110;
             (bank as u32 * bank_size_4k) + addr as u32
-        } else {
-            // 4KB mode
         } else {
             // 4KB mode
             if addr < 0x1000 {
