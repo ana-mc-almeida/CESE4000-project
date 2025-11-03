@@ -21,6 +21,8 @@ fn main() {
     // let rom = include_bytes!(r"../test_files/branch_timing/2.Backward_Branch.nes");
     // let rom = include_bytes!(r"../test_files/branch_timing/3.Forward_Branch.nes");
     // let rom = include_bytes!(r"../test_files/ppu/color_test.nes");
+    // let rom = include_bytes!(r"../test_files/zelda.nes");
+    // let rom = include_bytes!(r"../test_files/mmc1_a12.nes");
     let cpu = MyCpu::get_cpu(rom).expect("Failed to create CPU");
     let mirroring = cpu.get_mirroring();
 
