@@ -1,6 +1,8 @@
+mod mmc1;
 mod nrom;
+pub use mmc1::MMC1;
 pub use nrom::NRom;
-use tudelft_nes_ppu::Mirroring; // for use in this file
+use tudelft_nes_ppu::Mirroring;
 
 use crate::cartridge::Cartridge;
 use thiserror::Error;
@@ -26,13 +28,19 @@ pub trait Mapper: Send {
 }
 
 pub const MAPPER_ID_NROM: u8 = 0;
+pub const MAPPER_ID_MMC1: u8 = 1;
 
 pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, MapperError> {
+    println!("Mapper ID: {}", cartridge.header.mapper_id);
     match cartridge.header.mapper_id {
         MAPPER_ID_NROM => Ok(Box::new(NRom::new(
             cartridge.prg_rom,
             cartridge.chr_rom,
             cartridge.mirroring,
+        ))),
+        MAPPER_ID_MMC1 => Ok(Box::new(mmc1::MMC1::new(
+            cartridge.prg_rom,
+            cartridge.chr_rom,
         ))),
         _ => Err(MapperError::UnsupportedMapper(cartridge.header.mapper_id)),
     }

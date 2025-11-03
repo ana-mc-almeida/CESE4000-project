@@ -303,6 +303,7 @@ impl MyCpu {
         self.acc = value;
         self.set_flag(FLAG_ZERO, self.acc == 0);
         self.set_flag(FLAG_NEGATIVE, (self.acc & 0x80) != 0);
+        // println!("LDA: acc = {value:b}")
     }
 
     // LDX - Load X Register
@@ -339,6 +340,8 @@ impl MyCpu {
     pub fn pha(&mut self) {
         self.stack_push(self.acc);
         self.cycles += 3;
+        let acc = self.acc;
+        // println!("PHA: acc = {acc:b}");
     }
 
     // PHP - Push Processor Status
@@ -361,10 +364,12 @@ impl MyCpu {
         self.sr = self.stack_pull();
         // Break and Unused flags are ignored
         //self.set_flag(FLAG_BREAK_COMMAND, false);
-        //self.set_flag(FLAG_UNUSED, false);
-        self.sr &= 0xEF;
-        self.sr |= 0x20;
+        self.set_flag(FLAG_UNUSED, true);
+        // self.sr &= 0xEF;
+        // self.sr |= 0x20;
         self.cycles += 4;
+        let status = self.sr;
+        // println!("PLP: status = {status:b}")
     }
 
     // ROL - Rotate Left
@@ -754,6 +759,8 @@ impl MyCpu {
     pub fn bne(&mut self, ppu: &mut Ppu) {
         let is_result_zero = self.has_flag(FLAG_ZERO);
         self.branch_if_relative(!is_result_zero, ppu);
+        let should_branch = !is_result_zero;
+        // println!("BNE: should_branch = {should_branch}")
     }
 
     /// BLP - Branch on Result Plus
@@ -772,20 +779,24 @@ impl MyCpu {
     /// instruction, the break flag will be ignored.
     /// The interrupt disable flag is not set automatically.
     pub fn brk(&mut self, ppu: &mut Ppu) {
-        self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+        let pc_to_push = self.pc.wrapping_add(1);
 
-        // Pushing pc to stack
-        let low_byte = (self.pc + 2 & 0xFF) as u8;
-        let high_byte = ((self.pc + 2 >> 8) & 0xFF) as u8;
+        let low_byte = (pc_to_push & 0xFF) as u8;
+        let high_byte = ((pc_to_push >> 8) & 0xFF) as u8;
         self.stack_push(high_byte);
         self.stack_push(low_byte);
 
-        // Pushing sr to stack
-        let sr_with_break = self.sr | FLAG_BREAK_COMMAND;
-        self.stack_push(sr_with_break);
+        self.set_flag(FLAG_BREAK_COMMAND, true);
+        let status = self.sr | FLAG_UNUSED;
+        self.stack_push(status);
+        self.set_flag(FLAG_BREAK_COMMAND, false);
 
-        // Setting pc to the IRQ vector address
-        self.pc = self.fetch_word(0xFFFE, ppu);
+        let actual_status = self.sr;
+
+        let next_word = self.fetch_word(0xFFFE, ppu);
+        // println!("BRK: saved_status = {status:b}, actual_status = {actual_status:b},  next_word = {next_word:b}");
+        self.pc = next_word;
+
         self.cycles += 7;
     }
 
@@ -836,6 +847,9 @@ impl MyCpu {
         self.set_flag(FLAG_CARRY, self.acc >= value);
         self.set_flag(FLAG_ZERO, self.acc == value);
         self.set_flag(FLAG_NEGATIVE, self.acc.wrapping_sub(value) & 0x80 == 0x80);
+        let status = self.sr;
+        let acc = self.acc;
+        // println!("CMP: acc = {acc:x} | value = {value:x} | status = {status:b}");
     }
 
     /// Compare X register - Opcode 0xE0,0xE4,0xEC | Addressing Mode - Immediate, Zeropage, Absolute | Bytes - 2,2,3 | Cycles - 2,3,4
@@ -1040,7 +1054,9 @@ impl MyCpu {
         let temp = self.acc & self.x & high_plus;
         self.write(ppu, addr, temp);
     }
+
     pub fn jam(&mut self) {
-        panic!("CPU Froze! Reset required.")
+        println!("CPU Is Jammed! Please restart");
+        self.is_jammed = true;
     }
 }
