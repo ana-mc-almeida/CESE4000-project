@@ -1,20 +1,73 @@
 #[cfg(test)]
 mod tests {
-    use crate::MyCpu;
+    use crate::cpu::MyCpu;
     use log::LevelFilter;
-    use tudelft_nes_test::{run_tests, TestSelector};
+    use tudelft_nes_ppu::{run_cpu, Mirroring};
+    use tudelft_nes_test::{run_tests, TestSelector, TestableCpu};
 
-    /// This test fails in the template, since you didn't implement the cpu yet.
+    // pub fn run_cpu_for_file(file_path: &str) {
+    //     let rom = std::fs::read(file_path).unwrap_or_else(|e| {
+    //         panic!("failed to read {}: {}", file_path, e);
+    //     });
+
+    //     let cpu = MyCpu::get_cpu(&rom).expect("Failed to create CPU");
+    //     let mirroring = cpu.get_mirroring();
+
+    //     log::info!("running cpu");
+    //     run_cpu(cpu, mirroring);
+    // }
+
+    fn initialize_logger() {
+        let _ = env_logger::builder()
+            .is_test(true)
+            .filter_level(LevelFilter::Info)
+            .try_init();
+    }
+
     #[test]
-    fn test_all() {
-        env_logger::builder().filter_level(LevelFilter::Info).init();
+    fn test_nestest() {
+        initialize_logger();
+        let result = run_tests::<MyCpu>(TestSelector::NESTEST);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
+
+    #[test]
+    fn test_all_instrs() {
+        initialize_logger();
+        let result = run_tests::<MyCpu>(TestSelector::ALL_INSTRS);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
+
+    #[test]
+    fn test_official_instrs() {
+        initialize_logger();
         let result = run_tests::<MyCpu>(TestSelector::OFFICIAL_INSTRS);
         assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
 
     #[test]
-    fn skip_test() {
-        // This test is just here to avoid the "test without any tests" warning.
-        assert!(true);
+    fn test_nrom_test() {
+        initialize_logger();
+        let result = run_tests::<MyCpu>(TestSelector::NROM_TEST);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
     }
+
+    #[test]
+    fn test_all() {
+        initialize_logger();
+        let result = run_tests::<MyCpu>(TestSelector::ALL);
+        assert!(result.is_ok(), "TEST FAILED: {}", result.unwrap_err());
+    }
+
+    // #[test]
+    // fn test_cpu_branch_timing_tests() {
+    //     // call run_cpu_for_file for all the files inside the branch_timing folder
+    //     let test_files = vec![
+    //         "../test_files/branch_timing/1.Branch_Basics.nes",
+    //         "../test_files/branch_timing/2.Backward_Branch.nes",
+    //         "../test_files/branch_timing/3.Forward_Branch.nes",
+    //     ];
+
+    //     run_tests::<MyCpu>(test_files, TestSelector::All);
+    // }
 }
