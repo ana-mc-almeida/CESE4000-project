@@ -8,6 +8,8 @@ pub struct NRom {
     pub prg_rom: Vec<u8>,
     pub chr_rom: Option<Vec<u8>>,
     pub chr_ram: Option<Vec<u8>>,
+    /// PRG RAM mapped at $6000-$7FFF (8 KB)
+    pub prg_ram: Vec<u8>,
     pub screen_mirroring: Mirroring,
 }
 
@@ -21,6 +23,7 @@ impl NRom {
                 prg_rom,
                 chr_rom: Some(chr.clone()),
                 chr_ram: None,
+                prg_ram: vec![0; 0x2000],
                 screen_mirroring,
             },
             _ => Self {
@@ -28,6 +31,7 @@ impl NRom {
                 prg_rom,
                 chr_rom: None,
                 chr_ram: Some(vec![0; 0x2000]),
+                prg_ram: vec![0; 0x2000],
                 screen_mirroring,
             },
         }
@@ -37,29 +41,56 @@ impl NRom {
 const NROM_PRG_ROM_START: u16 = 0x8000;
 const NROM_PRG_ROM_END: u16 = 0xFFFF;
 
+const NROM_PRG_RAM_START: u16 = 0x6000;
+const NROM_PRG_RAM_END: u16 = 0x7FFF;
+
 const NROM_CHR_ROM_START: u16 = 0x0000;
 const NROM_CHR_ROM_END: u16 = 0x1FFF;
 
 impl Mapper for NRom {
     fn cpu_read(&self, addr: u16) -> u8 {
         match addr {
-            NROM_PRG_ROM_START..=NROM_PRG_ROM_END => {
-                let mapped_addr: u16;
-
-                if self.prg_banks == 1 {
-                    mapped_addr = (addr - NROM_PRG_ROM_START) % 0x4000;
-                } else {
-                    mapped_addr = addr - NROM_PRG_ROM_START;
-                }
-
-                self.prg_rom[mapped_addr as usize]
+            NROM_PRG_RAM_START..=NROM_PRG_RAM_END => {
+                // Cartridge RAM area
+                let index = (addr - NROM_PRG_RAM_START) as usize;
+                return self.prg_ram[index];
             }
-            _ => 0,
+            NROM_PRG_ROM_START..=NROM_PRG_ROM_END => {
+                let offset = match self.prg_banks {
+                    1 => (addr - 0x8000) % 0x4000, // Mirror for NROM-128
+                    2 => addr - 0x8000,            // Straight mapping for NROM-256
+                    _ => unreachable!("Invalid PRG bank count"),
+                };
+
+                self.prg_rom[offset as usize]
+            }
+            _ => {
+                // FIXME: should not panic!
+                panic!("NROM: CPU read from invalid address: {:04X}", addr);
+            }
         }
     }
 
     fn cpu_write(&mut self, _addr: u16, _data: u8) {
-        // NROM does not support CPU writes to ROM, so this is a no-op
+        // handle writes to cartridge RAM ($6000-$7FFF)
+        match _addr {
+            NROM_PRG_RAM_START..=NROM_PRG_RAM_END => {
+                println!(
+                    "Write to {:04X}: {:02X} | Memory around 0x6000: {:02X} {:02X} {:02X} {:02X}",
+                    _addr,
+                    _data,
+                    self.prg_ram[0x5FFF],
+                    self.prg_ram[0x6000],
+                    self.prg_ram[0x6001],
+                    self.prg_ram[0x6002]
+                );
+                let index = (_addr - NROM_PRG_RAM_START) as usize;
+                self.prg_ram[index] = _data;
+            }
+            _ => {
+                // Writes to PRG ROM are ignored for NROM
+            }
+        }
     }
 
     fn ppu_read(&self, addr: u16) -> u8 {
@@ -71,7 +102,10 @@ impl Mapper for NRom {
                     return self.chr_rom.as_ref().unwrap()[addr as usize];
                 }
             }
-            _ => 0,
+            _ => {
+                // FIXME: should not panic!
+                panic!("NROM: PPU read from invalid address: {:04X}", addr);
+            }
         }
     }
 

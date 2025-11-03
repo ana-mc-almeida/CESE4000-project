@@ -28,11 +28,19 @@ pub struct MyCpu {
     sp: u8,  // stack pointer
     // Memory
     ram: [u8; 0x800],
-    memory: [u8; 0x10000], // Remove
     joystick: Joystick,
     pub mapper: Box<dyn Mapper>,
     //Cycle count
     cycles: u32,
+
+    is_jammed: bool,
+}
+
+impl Default for MyCpu {
+    fn default() -> Self {
+        let dummy_mapper = mapper::NRom::new(vec![], Some(vec![]), Mirroring::Horizontal);
+        Self::new(Box::new(dummy_mapper))
+    }
 }
 
 impl MyCpu {
@@ -45,15 +53,15 @@ impl MyCpu {
             sr: Default::default(),
             sp: Default::default(),
             ram: [0; 0x800],
-            memory: [0; 0x10000],
             joystick: Joystick::default(),
             cycles: Default::default(),
             mapper: mapper, //Box::new(NRom {
-                            //     prg_rom: vec![],
-                            //     chr_rom: Some(vec![]),
-                            //     screen_mirroring: Mirroring::Horizontal,
-                            //     chr_ram: None,
-                            // }),
+            //     prg_rom: vec![],
+            //     chr_rom: Some(vec![]),
+            //     screen_mirroring: Mirroring::Horizontal,
+            //     chr_ram: None,
+            // }),
+            is_jammed: false,
         }
     }
     pub fn reset(&mut self) {
@@ -66,6 +74,7 @@ impl MyCpu {
         self.acc = 0x00;
         self.x = 0x00;
         self.y = 0x00;
+        self.is_jammed = false;
         log::info!("CPU Reset: PC set to {:04X}", self.pc);
     }
 
@@ -977,9 +986,13 @@ impl Cpu for MyCpu {
     type TickError = MyTickError;
 
     fn tick(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
+        if self.is_jammed {
+            return Ok(());
+        }
+
         if self.cycles == 0 {
             self.execute(ppu)?;
-            // self.set_flag(FLAG_UNUSED, true);
+            self.set_flag(FLAG_UNUSED, true);
         } else {
             // Busy with previous instruction
             self.cycles -= 1;
