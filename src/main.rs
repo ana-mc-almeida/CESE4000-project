@@ -15,7 +15,7 @@ mod tests;
 /**************************************************************************/
 fn main() {
     env_logger::builder().filter_level(LevelFilter::Info).init();
-    let rom = include_bytes!(r"..\test_files\games\Super_mario_brothers.nes");
+    let rom = include_bytes!(r"../test_files/games/Super_mario_brothers.nes");
     let cpu = MyCpu::get_cpu(rom).expect("Failed to create CPU");
     let mirroring = cpu.get_mirroring();
     log::info!("running cpu");
