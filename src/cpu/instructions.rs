@@ -1,17 +1,11 @@
 use tudelft_nes_ppu::Ppu;
-//use crate::cpu::memory::Memory;
 
-use crate::cpu::flags::{
-    FLAG_BREAK_COMMAND, FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW,
-    FLAG_UNUSED, FLAG_ZERO,
-};
-
-use super::flags::FLAG_CARRY;
 use super::MyCpu;
+use crate::cpu::flags::{
+    FLAG_BREAK_COMMAND, FLAG_CARRY, FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE,
+    FLAG_OVERFLOW, FLAG_UNUSED, FLAG_ZERO,
+};
 impl MyCpu {
-    // pub fn read(&self, address: u16) -> u8 {
-    //     self.read_mem(ppu,address)
-    // }
     pub fn read(&mut self, ppu: &mut Ppu, address: u16) -> u8 {
         self.read_mem(ppu, address)
     }
@@ -19,13 +13,6 @@ impl MyCpu {
     pub fn write(&mut self, ppu: &mut Ppu, address: u16, data: u8) {
         self.write_mem(ppu, address, data);
     }
-
-    // pub fn write_word(&mut self, address: u16, data: u16) {
-    //     let low = (data & 0xFF) as u8;
-    //     let high = (data >> 8) as u8;
-    //     self.write(address, low);
-    //     self.write(address.wrapping_add(1), high);
-    // }
 
     pub fn next_byte(&mut self, ppu: &mut Ppu) -> u8 {
         let byte = self.read(ppu, self.pc);
@@ -83,38 +70,31 @@ impl MyCpu {
         self.sp = self.sp.wrapping_sub(1);
     }
 
-    // Instruction implementations
-
-    // Addressing mode value getters
+    /// Addressing mode helper functions
     pub fn get_immediate_value(&mut self, ppu: &mut Ppu) -> u8 {
         self.cycles += 2;
         self.next_byte(ppu)
     }
-
     pub fn get_zeropage_value(&mut self, ppu: &mut Ppu) -> (u8, u16) {
         let address = self.next_byte(ppu) as u16;
         self.cycles += 3;
         (self.read(ppu, address), address)
     }
-
     pub fn get_zeropage_x_value(&mut self, ppu: &mut Ppu) -> (u8, u16) {
         let address = self.next_byte(ppu).wrapping_add(self.x) as u16;
         self.cycles += 4;
         (self.read(ppu, address), address)
     }
-
     pub fn get_zeropage_y_value(&mut self, ppu: &mut Ppu) -> (u8, u16) {
         let address = self.next_byte(ppu).wrapping_add(self.y) as u16;
         self.cycles += 4;
         (self.read(ppu, address), address)
     }
-
     pub fn get_absolute_value(&mut self, ppu: &mut Ppu) -> (u8, u16) {
         let address = self.next_word(ppu);
         self.cycles += 4;
         (self.read(ppu, address), address)
     }
-
     pub fn get_absolute_x_value(&mut self, page_check: bool, ppu: &mut Ppu) -> (u8, u16) {
         let base_address = self.next_word(ppu);
         let address = base_address.wrapping_add(self.x as u16);
@@ -130,7 +110,6 @@ impl MyCpu {
 
         (self.read(ppu, address), address)
     }
-
     pub fn get_absolute_y_value(&mut self, page_check: bool, ppu: &mut Ppu) -> (u8, u16) {
         let base_address = self.next_word(ppu);
         let address = base_address.wrapping_add(self.y as u16);
@@ -145,7 +124,6 @@ impl MyCpu {
         }
         (self.read(ppu, address), address)
     }
-
     pub fn get_indirect_x_value(&mut self, ppu: &mut Ppu) -> (u8, u16) {
         let zeropage_add = self.next_byte(ppu).wrapping_add(self.x);
         let address_low = self.read(ppu, zeropage_add as u16) as u16;
@@ -154,7 +132,6 @@ impl MyCpu {
         self.cycles += 6;
         (self.read(ppu, address), address)
     }
-
     pub fn get_indirect_y_value(&mut self, page_check: bool, ppu: &mut Ppu) -> (u8, u16) {
         let zero_page_address = self.next_byte(ppu);
         let address_low = self.read(ppu, zero_page_address as u16) as u16;
@@ -172,13 +149,22 @@ impl MyCpu {
         }
         (self.read(ppu, address), address)
     }
+    // Helper methods for Read-Modify-Write instructions
+    pub fn get_zeropage_address(&mut self, offset: u8, ppu: &mut Ppu) -> u16 {
+        self.next_byte(ppu).wrapping_add(offset) as u16
+    }
+
+    pub fn get_absolute_address(&mut self, offset: u8, ppu: &mut Ppu) -> u16 {
+        self.next_word(ppu).wrapping_add(offset as u16)
+    }
+    // Instruction Implementations
+
     // EOR - Exclusive-OR Memory with Accumulator
     pub fn eor_immediate(&mut self, ppu: &mut Ppu) {
         let value = self.get_immediate_value(ppu);
         self.acc ^= value;
         self.set_zero_and_negative_flags(self.acc);
     }
-
     pub fn eor_zeropage(&mut self, ppu: &mut Ppu) {
         let (value, _) = self.get_zeropage_value(ppu);
         self.acc ^= value;
@@ -278,15 +264,6 @@ impl MyCpu {
         self.cycles += 5;
     }
 
-    // Helper methods for Read-Modify-Write instructions
-    pub fn get_zeropage_address(&mut self, offset: u8, ppu: &mut Ppu) -> u16 {
-        self.next_byte(ppu).wrapping_add(offset) as u16
-    }
-
-    pub fn get_absolute_address(&mut self, offset: u8, ppu: &mut Ppu) -> u16 {
-        self.next_word(ppu).wrapping_add(offset as u16)
-    }
-
     // JSR - Jump to Subroutine
     pub fn jsr(&mut self, ppu: &mut Ppu) {
         let target_address = self.next_word(ppu);
@@ -303,7 +280,6 @@ impl MyCpu {
         self.acc = value;
         self.set_flag(FLAG_ZERO, self.acc == 0);
         self.set_flag(FLAG_NEGATIVE, (self.acc & 0x80) != 0);
-        // println!("LDA: acc = {value:b}")
     }
 
     // LDX - Load X Register
@@ -340,8 +316,6 @@ impl MyCpu {
     pub fn pha(&mut self) {
         self.stack_push(self.acc);
         self.cycles += 3;
-        let acc = self.acc;
-        // println!("PHA: acc = {acc:b}");
     }
 
     // PHP - Push Processor Status
@@ -363,13 +337,10 @@ impl MyCpu {
     pub fn plp(&mut self) {
         self.sr = self.stack_pull();
         // Break and Unused flags are ignored
-        //self.set_flag(FLAG_BREAK_COMMAND, false);
         self.set_flag(FLAG_UNUSED, true);
-        // self.sr &= 0xEF;
-        // self.sr |= 0x20;
+        self.sr &= 0xEF;
+        self.sr |= 0x20;
         self.cycles += 4;
-        let status = self.sr;
-        // println!("PLP: status = {status:b}")
     }
 
     // ROL - Rotate Left
@@ -506,7 +477,7 @@ impl MyCpu {
     /// Store the value in special register Y to memory
     pub fn sty_zeropage_xindexed(&mut self, ppu: &mut Ppu) {
         let (_, addr) = self.get_zeropage_x_value(ppu);
-        self.write(ppu, addr as u16, self.y);
+        self.write(ppu, addr, self.y);
     }
     /// Store value in Y to Memory  - Opcode 0x8C | Addressing Mode - Absolute | Bytes - 3| Cycles - 4
     /// Store the value in special register X to memory
@@ -668,22 +639,16 @@ impl MyCpu {
     /// Add Memory to Accumulator with Carry
     pub fn adc(&mut self, value: u8) {
         let carry: u16 = if self.has_flag(FLAG_CARRY) { 1 } else { 0 };
-
         let sum: u16 = self.acc as u16 + value as u16 + carry;
-
         let result = sum as u8; // only the 8 last bits
-
         self.set_zero_and_negative_flags(result);
-
         // true if the sum is > 255
         self.set_flag(FLAG_CARRY, sum > 0xFF);
-
         // true if the sign bit of the result is different from the sign bit of the value
         self.set_flag(
             FLAG_OVERFLOW,
             (self.acc ^ result) & (value ^ result) & 0x80 != 0,
         );
-
         self.acc = result
     }
 
@@ -759,8 +724,6 @@ impl MyCpu {
     pub fn bne(&mut self, ppu: &mut Ppu) {
         let is_result_zero = self.has_flag(FLAG_ZERO);
         self.branch_if_relative(!is_result_zero, ppu);
-        let should_branch = !is_result_zero;
-        // println!("BNE: should_branch = {should_branch}")
     }
 
     /// BLP - Branch on Result Plus
@@ -790,13 +753,8 @@ impl MyCpu {
         let status = self.sr | FLAG_UNUSED;
         self.stack_push(status);
         self.set_flag(FLAG_BREAK_COMMAND, false);
-
-        let actual_status = self.sr;
-
         let next_word = self.fetch_word(0xFFFE, ppu);
-        // println!("BRK: saved_status = {status:b}, actual_status = {actual_status:b},  next_word = {next_word:b}");
         self.pc = next_word;
-
         self.cycles += 7;
     }
 
@@ -847,9 +805,6 @@ impl MyCpu {
         self.set_flag(FLAG_CARRY, self.acc >= value);
         self.set_flag(FLAG_ZERO, self.acc == value);
         self.set_flag(FLAG_NEGATIVE, self.acc.wrapping_sub(value) & 0x80 == 0x80);
-        let status = self.sr;
-        let acc = self.acc;
-        // println!("CMP: acc = {acc:x} | value = {value:x} | status = {status:b}");
     }
 
     /// Compare X register - Opcode 0xE0,0xE4,0xEC | Addressing Mode - Immediate, Zeropage, Absolute | Bytes - 2,2,3 | Cycles - 2,3,4
@@ -894,6 +849,7 @@ impl MyCpu {
         self.cycles += 2;
     }
     /// Unofficial Opcode Implementation
+    // ALR
     pub fn alr(&mut self, ppu: &mut Ppu) {
         let value = self.get_immediate_value(ppu);
         let result = self.acc & value;
@@ -904,7 +860,7 @@ impl MyCpu {
     }
     pub fn anc(&mut self, ppu: &mut Ppu) {
         let value = self.get_immediate_value(ppu);
-        self.acc = self.acc & value;
+        self.acc &= value;
         self.set_flag(FLAG_CARRY, self.acc & 0x80 == 0x80);
         self.set_flag(FLAG_NEGATIVE, self.acc & 0x80 == 0x80);
         self.set_flag(FLAG_ZERO, self.acc == 0x00);
@@ -918,6 +874,7 @@ impl MyCpu {
         self.set_flag(FLAG_NEGATIVE, self.acc & 0x80 == 0x80);
         self.set_flag(FLAG_ZERO, self.acc == 0x00);
     }
+    // ARR
     pub fn arr(&mut self, ppu: &mut Ppu) {
         let value = self.get_immediate_value(ppu);
         let temp = self.acc & value;
@@ -935,6 +892,7 @@ impl MyCpu {
             ((self.acc >> 6) ^ (self.acc >> 5)) & 0x01 != 0x00,
         );
     }
+    // DCP
     pub fn dcp(&mut self, value: u8, addr: u16, ppu: &mut Ppu) {
         let data: u8 = value.wrapping_sub(1);
         self.write(ppu, addr, data);
@@ -942,6 +900,7 @@ impl MyCpu {
         self.set_flag(FLAG_ZERO, self.acc.wrapping_sub(data) == 0x00);
         self.set_flag(FLAG_NEGATIVE, self.acc.wrapping_sub(data) & 0x80 == 0x80);
     }
+    // ISC
     pub fn isc(&mut self, value: u8, address: u16, ppu: &mut Ppu) {
         let data = value.wrapping_add(1);
         self.write(ppu, address, data);
@@ -953,6 +912,7 @@ impl MyCpu {
         self.set_zero_and_negative_flags(result as u8);
         self.acc = result as u8;
     }
+    // LAS
     pub fn las(&mut self, value: u8) {
         let result = self.sp & value;
         self.acc = result;
@@ -960,11 +920,13 @@ impl MyCpu {
         self.sp = result;
         self.set_zero_and_negative_flags(result);
     }
+    // LAX
     pub fn lax(&mut self, value: u8) {
         self.acc = value;
         self.x = value;
         self.set_zero_and_negative_flags(value);
     }
+    // LXA
     pub fn lxa(&mut self, value: u8) {
         let magic_const: u8 = 0x00;
         let result = (self.acc | magic_const) & value;
@@ -973,7 +935,7 @@ impl MyCpu {
         self.set_flag(FLAG_NEGATIVE, result & 0x80 == 0x80);
         self.set_flag(FLAG_ZERO, result == 0x00);
     }
-
+    // RLA
     pub fn rla(&mut self, value: u8, addr: u16, ppu: &mut Ppu) {
         let old_carry = self.has_flag(FLAG_CARRY);
         self.set_flag(FLAG_CARRY, (value & 0x80) != 0);
@@ -982,10 +944,10 @@ impl MyCpu {
             result |= 0x01;
         }
         self.write(ppu, addr, result);
-        self.acc = self.acc & result;
+        self.acc &= result;
         self.set_zero_and_negative_flags(self.acc);
     }
-
+    // RRA
     pub fn rra(&mut self, value: u8, addr: u16, ppu: &mut Ppu) {
         let old_carry = self.has_flag(FLAG_CARRY);
         self.set_flag(FLAG_CARRY, (value & 0x01) != 0);
@@ -1008,10 +970,12 @@ impl MyCpu {
 
         self.acc = result;
     }
+    // SAX
     pub fn sax(&mut self, addr: u16, ppu: &mut Ppu) {
         let result = self.acc & self.x;
         self.write(ppu, addr, result);
     }
+    // SBX
     pub fn sbx(&mut self, value: u8) {
         let temp = self.acc & self.x;
         let result = temp.wrapping_sub(value);
@@ -1019,28 +983,33 @@ impl MyCpu {
         self.set_zero_and_negative_flags(result);
         self.x = result;
     }
+    // SHA
     pub fn sha(&mut self, addr: u16, ppu: &mut Ppu) {
         let high_byte = (addr >> 8) as u8 + 0x01;
         let temp = self.acc & self.x & high_byte;
         self.write(ppu, addr, temp);
     }
+    // SHX
     pub fn shx(&mut self, addr: u16, ppu: &mut Ppu) {
         let high_byte = (addr >> 8) as u8 + 0x01;
         let temp = self.x & high_byte;
         self.write(ppu, addr, temp);
     }
+    // SHY
     pub fn shy(&mut self, addr: u16, ppu: &mut Ppu) {
         let high_byte = (addr >> 8) as u8 + 0x01;
         let temp = self.y & high_byte;
         self.write(ppu, addr, temp);
     }
+    // SLO
     pub fn slo(&mut self, value: u8, addr: u16, ppu: &mut Ppu) {
         self.set_flag(FLAG_CARRY, value & 0x80 == 0x80);
         let result = value << 1;
         self.write(ppu, addr, result);
-        self.acc = self.acc | result;
+        self.acc |= result;
         self.set_zero_and_negative_flags(self.acc);
     }
+    // SRE
     pub fn sre(&mut self, value: u8, addr: u16, ppu: &mut Ppu) {
         self.set_flag(FLAG_CARRY, value & 0x01 == 0x01);
         let result = value >> 1;
@@ -1048,13 +1017,14 @@ impl MyCpu {
         self.acc ^= result;
         self.set_zero_and_negative_flags(self.acc);
     }
+    // TAS
     pub fn tas(&mut self, addr: u16, ppu: &mut Ppu) {
         self.sp = self.acc & self.x;
         let high_plus = (addr >> 8) as u8 + 0x01;
         let temp = self.acc & self.x & high_plus;
         self.write(ppu, addr, temp);
     }
-
+    // JAM
     pub fn jam(&mut self) {
         println!("CPU Is Jammed! Please restart");
         self.is_jammed = true;

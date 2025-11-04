@@ -1,20 +1,17 @@
+use crate::cartridge::Cartridge;
+pub use nrom::NRom;
+use thiserror::Error;
+use tudelft_nes_ppu::Mirroring;
 mod mmc1;
 mod nrom;
-pub use mmc1::MMC1;
-pub use nrom::NRom;
-use tudelft_nes_ppu::Mirroring;
 
-use crate::cartridge::Cartridge;
-use thiserror::Error;
+pub const MAPPER_ID_NROM: u8 = 0;
+pub const MAPPER_ID_MMC1: u8 = 1;
 
 #[derive(Debug, Error)]
 pub enum MapperError {
-    #[error("Out of bounds memory access: {0}")]
-    OutOfBoundsAccess(u16),
     #[error("Mapper of id {0} is not supported")]
     UnsupportedMapper(u8),
-    #[error("Mapper validation failed: {0}")]
-    ValidationFailed(String),
 }
 
 pub trait Mapper: Send {
@@ -27,11 +24,8 @@ pub trait Mapper: Send {
     fn get_mirroring(&self) -> Mirroring;
 }
 
-pub const MAPPER_ID_NROM: u8 = 0;
-pub const MAPPER_ID_MMC1: u8 = 1;
-
 pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, MapperError> {
-    println!("Mapper ID: {}", cartridge.header.mapper_id);
+    log::info!("Mapper ID: {}", cartridge.header.mapper_id);
     match cartridge.header.mapper_id {
         MAPPER_ID_NROM => Ok(Box::new(NRom::new(
             cartridge.prg_rom,
