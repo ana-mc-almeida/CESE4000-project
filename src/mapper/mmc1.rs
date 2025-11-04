@@ -131,7 +131,6 @@ impl Mapper for MMC1 {
     }
 
     fn cpu_write(&mut self, addr: u16, data: u8) {
-
         if let NROM_PRG_RAM_START..=0x8000 = addr {
             let index = (addr - NROM_PRG_RAM_START) as usize;
             self.prg_ram[index] = data;
@@ -189,7 +188,7 @@ impl Mapper for MMC1 {
         };
         chr_data[mapped_addr as usize]
     }
-#[allow(clippy::collapsible_else_if)]
+    #[allow(clippy::collapsible_else_if)]
     fn ppu_write(&mut self, addr: u16, data: u8) {
         if let Some(ref mut ram) = self.chr_ram {
             let num_banks = (ram.len() / 0x1000).max(1);

@@ -15,7 +15,7 @@ pub struct CartridgeHeader {
     pub mirroring: Mirroring,
     pub trainer_present: bool,
 }
-#[allow(dead_code)] 
+#[allow(dead_code)]
 pub struct Cartridge {
     pub prg_rom: Vec<u8>,
     pub chr_rom: Option<Vec<u8>>,
@@ -26,7 +26,7 @@ pub struct Cartridge {
 }
 
 impl Cartridge {
-    /// This function parses the NES file header and returns a CartridgeHeader struct or an 
+    /// This function parses the NES file header and returns a CartridgeHeader struct or an
     /// error if the header is invalid.
     fn parse_header(rom: &[u8]) -> Result<CartridgeHeader, MyCartridgeError> {
         if rom.len() < 16 {
@@ -57,7 +57,7 @@ impl Cartridge {
         }
         // character ROM size
         let chr_rom_size = rom[5] as usize * 8 * 1024; // Size in 8KiB (8192 byte) units
-        // mirroring
+                                                       // mirroring
         let seventh_byte = rom[6];
         let mirroring = match seventh_byte & 0x01 {
             0 => Mirroring::Horizontal,

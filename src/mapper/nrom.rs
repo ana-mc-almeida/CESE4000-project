@@ -97,7 +97,7 @@ impl Mapper for NRom {
     }
 
     fn ppu_write(&mut self, addr: u16, data: u8) {
-        if let NROM_CHR_ROM_START..=NROM_CHR_ROM_END = addr{
+        if let NROM_CHR_ROM_START..=NROM_CHR_ROM_END = addr {
             // Only the RAM is writable
             if let Some(ref mut ram) = self.chr_ram {
                 ram[addr as usize] = data;

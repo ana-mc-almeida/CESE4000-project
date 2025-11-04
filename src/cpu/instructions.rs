@@ -1,12 +1,11 @@
 use tudelft_nes_ppu::Ppu;
 
-use crate::cpu::flags::{
-    FLAG_BREAK_COMMAND, FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE, FLAG_OVERFLOW,
-    FLAG_UNUSED, FLAG_ZERO, FLAG_CARRY
-};
 use super::MyCpu;
+use crate::cpu::flags::{
+    FLAG_BREAK_COMMAND, FLAG_CARRY, FLAG_DECIMAL_MODE, FLAG_INTERRUPT_DISABLE, FLAG_NEGATIVE,
+    FLAG_OVERFLOW, FLAG_UNUSED, FLAG_ZERO,
+};
 impl MyCpu {
-
     pub fn read(&mut self, ppu: &mut Ppu, address: u16) -> u8 {
         self.read_mem(ppu, address)
     }
@@ -264,7 +263,7 @@ impl MyCpu {
         let address = ((address_high as u16) << 8) | (address_low as u16);
         self.pc = address;
         self.cycles += 5;
-    }   
+    }
 
     // JSR - Jump to Subroutine
     pub fn jsr(&mut self, ppu: &mut Ppu) {
@@ -317,7 +316,7 @@ impl MyCpu {
     // PHA - Push Accumulator
     pub fn pha(&mut self) {
         self.stack_push(self.acc);
-        self.cycles += 3;        
+        self.cycles += 3;
     }
 
     // PHP - Push Processor Status

@@ -26,7 +26,7 @@ pub const MAPPER_ID_NROM: u8 = 0;
 pub const MAPPER_ID_MMC1: u8 = 1;
 
 pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, MapperError> {
-    println!("Mapper ID: {}", cartridge.header.mapper_id);
+    log::info!("Mapper ID: {}", cartridge.header.mapper_id);
     match cartridge.header.mapper_id {
         MAPPER_ID_NROM => Ok(Box::new(NRom::new(
             cartridge.prg_rom,
