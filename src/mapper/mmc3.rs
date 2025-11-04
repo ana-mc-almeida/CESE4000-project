@@ -4,6 +4,9 @@ use crate::mapper::Mapper;
 
 const MMC3_RAM_SIZE: usize = 0x8000; // 32KB
 
+const MMC3_PRG_BANK_SIZE: usize = 0x2000; // 8KB
+const MMC3_CHR_BANK_SIZE: usize = 0x0400; // 1KB
+
 pub struct MMC3 {
     n_prg_banks: u8,
     n_chr_banks: u8,
@@ -31,8 +34,8 @@ pub struct MMC3 {
 
 impl MMC3 {
     pub fn new(prg_rom: Vec<u8>, chr_rom: Vec<u8>) -> Self {
-        let n_prg_banks = prg_rom.len() / 0x2000;
-        let n_chr_banks = chr_rom.len() / 0x0400;
+        let n_prg_banks = prg_rom.len() / MMC3_PRG_BANK_SIZE;
+        let n_chr_banks = chr_rom.len() / MMC3_CHR_BANK_SIZE;
 
         let mut mapper = MMC3 {
             n_prg_banks: n_prg_banks as u8,
