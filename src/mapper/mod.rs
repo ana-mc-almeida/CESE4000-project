@@ -1,7 +1,7 @@
-use tudelft_nes_ppu::Mirroring;
 use crate::cartridge::Cartridge;
-use thiserror::Error;
 pub use nrom::NRom;
+use thiserror::Error;
+use tudelft_nes_ppu::Mirroring;
 mod mmc1;
 mod nrom;
 
