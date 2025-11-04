@@ -188,7 +188,7 @@ impl Mapper for MMC1 {
         };
         chr_data[mapped_addr as usize]
     }
-    #[allow(clippy::collapsible_else_if)]
+
     fn ppu_write(&mut self, addr: u16, data: u8) {
         if let Some(ref mut ram) = self.chr_ram {
             let num_banks = (ram.len() / 0x1000).max(1);
@@ -197,14 +197,12 @@ impl Mapper for MMC1 {
                 let mapped_addr = if self.control.chr_rom_bank_mode == 0 {
                     let bank = (self.chr_bank_0 & 0b11110) as usize % num_banks;
                     (bank as u32 * bank_size_4k) + addr as u32
+                } else if addr < 0x1000 {
+                    let bank = self.chr_bank_0 as usize % num_banks;
+                    (bank as u32 * bank_size_4k) + addr as u32
                 } else {
-                    if addr < 0x1000 {
-                        let bank = self.chr_bank_0 as usize % num_banks;
-                        (bank as u32 * bank_size_4k) + addr as u32
-                    } else {
-                        let bank = self.chr_bank_1 as usize % num_banks;
-                        (bank as u32 * bank_size_4k) + (addr & 0x0FFF) as u32
-                    }
+                    let bank = self.chr_bank_1 as usize % num_banks;
+                    (bank as u32 * bank_size_4k) + (addr & 0x0FFF) as u32
                 };
                 if (mapped_addr as usize) < ram.len() {
                     ram[mapped_addr as usize] = data;

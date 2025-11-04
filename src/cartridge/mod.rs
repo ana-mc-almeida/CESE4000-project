@@ -15,13 +15,10 @@ pub struct CartridgeHeader {
     pub mirroring: Mirroring,
     pub trainer_present: bool,
 }
-#[allow(dead_code)]
 pub struct Cartridge {
     pub prg_rom: Vec<u8>,
     pub chr_rom: Option<Vec<u8>>,
-    pub chr_ram: Option<[u8; 0x2000]>, // 8KB CHR
     pub mirroring: Mirroring,
-    pub mapper_id: u8,
     pub header: CartridgeHeader,
 }
 
@@ -57,8 +54,7 @@ impl Cartridge {
         }
         // character ROM size
         let chr_rom_size = rom[5] as usize * 8 * 1024; // Size in 8KiB (8192 byte) units
-                                                       // mirroring
-        let seventh_byte = rom[6];
+        let seventh_byte = rom[6]; // mirroring
         let mirroring = match seventh_byte & 0x01 {
             0 => Mirroring::Horizontal,
             1 => Mirroring::Vertical,
@@ -91,24 +87,18 @@ impl Cartridge {
         let prg_rom = rom[prog_rom_start..prog_rom_end].to_vec();
 
         // If chr_rom_size is 0, we use character RAM instead of ROM
-        let chr_ram;
-        let chr_rom;
         let chr_rom_start = prog_rom_end;
         let chr_rom_end = chr_rom_start + header.chr_rom_size;
-        if header.chr_rom_size == 0 {
-            chr_ram = Some([0; 0x2000]);
-            chr_rom = None;
+        let chr_rom = if header.chr_rom_size == 0 {
+            None
         } else {
-            chr_ram = None;
-            chr_rom = Some(rom[chr_rom_start..chr_rom_end].to_vec());
-        }
+            Some(rom[chr_rom_start..chr_rom_end].to_vec())
+        };
 
         Ok(Cartridge {
             mirroring: header.mirroring,
-            mapper_id: header.mapper_id,
             prg_rom,
             chr_rom,
-            chr_ram,
             header,
         })
     }

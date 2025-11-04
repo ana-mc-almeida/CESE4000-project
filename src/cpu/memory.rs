@@ -89,7 +89,6 @@ impl MyCpu {
             }
         }
     }
-    #[allow(clippy::needless_range_loop)]
     /// Primary Write function for CPU Memory Map. Navigates to appropriate function calls based on address
     pub fn write_mem(&mut self, ppu: &mut Ppu, address: u16, data: u8) {
         match address {
@@ -112,8 +111,8 @@ impl MyCpu {
                 // Handle OAM DMA write
                 let start_address = (data as u16) << 8;
                 let mut buffer = [0u8; 256];
-                for i in 0..256 {
-                    buffer[i] = self.read_mem(ppu, start_address + i as u16);
+                for (i, byte) in buffer.iter_mut().enumerate() {
+                    *byte = self.read_mem(ppu, start_address + i as u16);
                 }
                 self.cycles += 513;
                 ppu.write_oam_dma(buffer);

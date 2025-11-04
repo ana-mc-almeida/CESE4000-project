@@ -1,10 +1,12 @@
-mod mmc1;
-mod nrom;
-pub use nrom::NRom;
 use tudelft_nes_ppu::Mirroring;
-
 use crate::cartridge::Cartridge;
 use thiserror::Error;
+pub use nrom::NRom;
+mod mmc1;
+mod nrom;
+
+pub const MAPPER_ID_NROM: u8 = 0;
+pub const MAPPER_ID_MMC1: u8 = 1;
 
 #[derive(Debug, Error)]
 pub enum MapperError {
@@ -21,9 +23,6 @@ pub trait Mapper: Send {
 
     fn get_mirroring(&self) -> Mirroring;
 }
-
-pub const MAPPER_ID_NROM: u8 = 0;
-pub const MAPPER_ID_MMC1: u8 = 1;
 
 pub fn mapper_from_cartridge(cartridge: Cartridge) -> Result<Box<dyn Mapper>, MapperError> {
     log::info!("Mapper ID: {}", cartridge.header.mapper_id);

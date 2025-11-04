@@ -70,7 +70,6 @@ impl MyCpu {
         self.sp = self.sp.wrapping_sub(1);
     }
 
-    /// Instruction implementations
     /// Addressing mode helper functions
     pub fn get_immediate_value(&mut self, ppu: &mut Ppu) -> u8 {
         self.cycles += 2;

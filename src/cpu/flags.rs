@@ -25,7 +25,7 @@ impl MyCpu {
         self.sr & flag == flag
     }
 
-    pub fn set_zero_flag(&mut self, value: u8) {
+    fn set_zero_flag(&mut self, value: u8) {
         if value == 0 {
             self.set_flag(FLAG_ZERO, true);
         } else {
@@ -33,7 +33,7 @@ impl MyCpu {
         }
     }
 
-    pub fn set_negative_flag(&mut self, value: u8) {
+    fn set_negative_flag(&mut self, value: u8) {
         if value & 0b1000_0000 != 0 {
             self.set_flag(FLAG_NEGATIVE, true);
         } else {

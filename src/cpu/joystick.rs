@@ -1,19 +1,9 @@
 use tudelft_nes_ppu::{Buttons, Ppu};
-
+#[derive(Default)]
 pub struct Joystick {
     button_states: Buttons,
     button_index: u8,
     strobe: bool, // True -> Strobe on -> Reset button index to A | False -> Strobe off -> Increment button index on read
-}
-#[allow(clippy::derivable_impls)]
-impl Default for Joystick {
-    fn default() -> Self {
-        Self {
-            button_states: Buttons::default(),
-            button_index: 0,
-            strobe: false,
-        }
-    }
 }
 
 impl Joystick {
