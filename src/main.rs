@@ -1,7 +1,7 @@
 use cpu::MyCpu;
 use log::LevelFilter;
-use std::{fs::read};
-use tudelft_nes_ppu::{run_cpu};
+use std::fs::read;
+use tudelft_nes_ppu::run_cpu;
 use tudelft_nes_test::TestableCpu;
 mod cartridge;
 mod cpu;
@@ -27,6 +27,5 @@ fn main() {
     });
     let cpu = MyCpu::get_cpu(rom.as_slice()).expect("Failed to create CPU");
     let mirroring = cpu.get_mirroring();
-    log::info!("running cpu");
     run_cpu(cpu, mirroring);
 }

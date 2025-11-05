@@ -95,6 +95,15 @@ impl Cartridge {
             Some(rom[chr_rom_start..chr_rom_end].to_vec())
         };
 
+        log::info!(
+            "Cartridge created with: \nPRG ROM size: {} bytes, \nCHR ROM size: {} bytes, \nMapper ID: {}, \nMirroring: {:?}, \nTrainer Present: {}",
+            header.prg_rom_size,
+            header.chr_rom_size,
+            header.mapper_id,
+            header.mirroring,
+            header.trainer_present
+        );
+
         Ok(Cartridge {
             mirroring: header.mirroring,
             prg_rom,
