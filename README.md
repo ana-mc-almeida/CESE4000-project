@@ -19,13 +19,13 @@
 #### Games Tested
 
 - **NROM**:
-  - Super Mario Bros
-  - Donkey Kong
+  - [Super Mario Bros](test_files/games/Super_mario_brothers.nes)
+  - [Donkey Kong](test_files/games/donkey-kong.nes)
 - **MMC1**:
-  - Dr Mario
+  - [Dr Mario](test_files/games/Dr_Mario.nes)
 - **MMC3**:
-  - Batman
-  - Kirby's Adventure
+  - [Batman](test_files/games/batman.nes)
+  - [Kirby's Adventure](test_files/games/kirby-adventure.nes)
 
 ## Running the Emulator
 
@@ -37,7 +37,7 @@ cargo run <path_to_nes_file>
 
 Replace `<path_to_nes_file>` with the path to the NES ROM file you want to run.
 
-Example:
+#### Example:
 
 ```bash
 cargo run test_files/games/Super_mario_brothers.nes
