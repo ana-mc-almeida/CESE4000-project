@@ -15,8 +15,18 @@ mod tests;
 /**************************************************************************/
 fn main() {
     env_logger::builder().filter_level(LevelFilter::Info).init();
-    let rom = include_bytes!(r"../test_files/games/Super_mario_brothers.nes");
-    let cpu = MyCpu::get_cpu(rom).expect("Failed to create CPU");
+
+    let nes_path = std::env::args().nth(1).unwrap_or_else(|| {
+        log::error!("Usage: <program> <nes_file>");
+        std::process::exit(1);
+    });
+    let nes_bytes = std::fs::read(&nes_path).unwrap_or_else(|e| {
+        log::error!("Failed to read NES file {}: {}", nes_path, e);
+        std::process::exit(1);
+    });
+
+    let cpu = MyCpu::get_cpu(nes_bytes.as_slice()).expect("Failed to create CPU");
+
     let mirroring = cpu.get_mirroring();
     log::info!("running cpu");
     run_cpu(cpu, mirroring);
