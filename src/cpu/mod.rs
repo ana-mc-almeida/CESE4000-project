@@ -74,6 +74,32 @@ impl MyCpu {
         self.is_jammed = false;
         log::info!("CPU Reset: PC set to {:04X}", self.pc);
     }
+
+    fn interrupt_request(&mut self, ppu: &mut Ppu) {
+        if !self.has_flag(FLAG_INTERRUPT_DISABLE) {
+            // Write pc to stack
+            self.write(ppu, 0x0100 + self.sp as u16, (self.pc >> 8) as u8);
+            self.sp = self.sp.wrapping_sub(1);
+            self.write(ppu, 0x0100 + self.sp as u16, self.pc as u8);
+            self.sp = self.sp.wrapping_sub(1);
+
+            // Push status register to stack
+            self.set_flag(FLAG_BREAK_COMMAND, false);
+            self.set_flag(FLAG_UNUSED, true);
+            self.set_flag(FLAG_INTERRUPT_DISABLE, true);
+            self.write(ppu, 0x0100 + self.sp as u16, self.sr);
+            self.sp = self.sp.wrapping_sub(1);
+
+            // Set pc to IRQ vector
+            let addr = 0xFFFE;
+            let lo = self.read(ppu, addr) as u16;
+            let hi = self.read(ppu, addr + 1) as u16;
+            self.pc = (hi << 8) | lo;
+
+            self.cycles += 7;
+        }
+    }
+
     /// Main Function of the CPU. This function fetched the next opcode, matches it to appropriate instruction calls
     /// and addressing mode calls. All 256 instructions with cycle accuracy are implemented.
     fn execute(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
@@ -902,6 +928,12 @@ impl Cpu for MyCpu {
             // Busy with previous instruction
             self.cycles -= 1;
         }
+
+        if self.mapper.irq_active() {
+            self.mapper.irq_clear();
+            self.interrupt_request(ppu);
+        }
+
         Ok(())
     }
 
@@ -933,6 +965,14 @@ impl Cpu for MyCpu {
         self.pc = (hi << 8) | lo;
 
         self.cycles += 8;
+    }
+
+    fn scanline(&mut self) {
+        self.mapper.scanline();
+    }
+
+    fn get_mirroring(&self) -> Mirroring {
+        self.mapper.get_mirroring()
     }
 }
 
