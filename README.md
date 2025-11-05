@@ -5,7 +5,8 @@
 - Base Requirements
 - Unofficial Instructions
 - Page and Branching Cycle accuracy
-- (Update for MMC3)
+- Support to MMC3 mapper
+  - Required changes to PPU
 
 ### Tests
 
@@ -15,7 +16,7 @@
 - Parsing, Cartridge tested with Unit testing
 - Controllers tested with Unit Testing
 
-#### Games Tested.
+#### Games Tested
 
 - **NROM**:
   - Super Mario Bros
@@ -23,7 +24,8 @@
 - **MMC1**:
   - Dr Mario
 - **MMC3**:
-  -TBD (Update for MMC3)
+  - Batman
+  - Kirby's Adventure
 
 ## Running the Emulator
 
