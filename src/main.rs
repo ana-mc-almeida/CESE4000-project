@@ -14,7 +14,7 @@ mod tests;
 /* To run the emulator run the program and pass the path to a NES rom as  */ 
 /* an argument.                                                           */
 /* Example:                                                               */
-/* cargo run . test_files/games/batman.nes                                */
+/* cargo run test_files/games/batman.nes                                  */
 /**************************************************************************/
 fn main() {
     env_logger::builder().filter_level(LevelFilter::Info).init();
