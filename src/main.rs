@@ -11,7 +11,7 @@ mod tests;
 /**************************************************************************/
 /*                  Main Function of the NES Emulator                     */
 /*                      Running the Emulator                              */
-/* To run the emulator run the program and pass the path to a NES rom as  */ 
+/* To run the emulator run the program and pass the path to a NES rom as  */
 /* an argument.                                                           */
 /* Example:                                                               */
 /* cargo run test_files/games/batman.nes                                  */
