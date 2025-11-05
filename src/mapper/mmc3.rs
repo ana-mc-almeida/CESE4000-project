@@ -26,7 +26,6 @@ pub struct MMC3 {
     irq_reload: u16,
 
     prg_rom_size: u32,
-    chr_rom_size: u32,
 
     mirroring: Mirroring,
 }
@@ -34,7 +33,6 @@ pub struct MMC3 {
 impl MMC3 {
     pub fn new(prg_rom: Vec<u8>, chr_rom: Vec<u8>) -> Self {
         let prg_bank_count = (prg_rom.len() / 0x2000) as u32;
-        let chr_bank_count = (chr_rom.len() / 0x400) as u32;
 
         let mut mapper = MMC3 {
             prg_rom,
@@ -51,7 +49,6 @@ impl MMC3 {
             irq_update: false,
             irq_counter: 0,
             prg_rom_size: prg_bank_count * 0x2000,
-            chr_rom_size: chr_bank_count * 0x400,
             irq_reload: 0,
             mirroring: Mirroring::Horizontal,
         };
@@ -87,21 +84,11 @@ impl Mapper for MMC3 {
     }
 
     fn ppu_read(&self, addr: u16) -> u8 {
-        let bank = match addr {
-            0x0000..=0x03FF => self.chr_bank_offsets[0],
-            0x0400..=0x07FF => self.chr_bank_offsets[1],
-            0x0800..=0x0BFF => self.chr_bank_offsets[2],
-            0x0C00..=0x0FFF => self.chr_bank_offsets[3],
-            0x1000..=0x13FF => self.chr_bank_offsets[4],
-            0x1400..=0x17FF => self.chr_bank_offsets[5],
-            0x1800..=0x1BFF => self.chr_bank_offsets[6],
-            0x1C00..=0x1FFF => self.chr_bank_offsets[7],
-            _ => unreachable!(),
-        };
+        let bank_index = (addr as usize) / 0x400;
+        let bank = self.chr_bank_offsets[bank_index] as u32;
 
-        let mapped_addr = bank + (addr as u32 & 0x03FF);
-
-        self.chr_rom[(mapped_addr % self.chr_rom_size) as usize]
+        let mapped_addr = (bank + (addr as u32 & 0x03FF)) as usize;
+        self.chr_rom[mapped_addr & (self.chr_rom.len() - 1)]
     }
 
     fn cpu_write(&mut self, addr: u16, data: u8) {
@@ -127,14 +114,14 @@ impl Mapper for MMC3 {
                     self.chr_bank_offsets[2] = self.registers[4] * 0x400;
                     self.chr_bank_offsets[3] = self.registers[5] * 0x400;
                     self.chr_bank_offsets[4] = (self.registers[0] & 0xFE) * 0x400;
-                    self.chr_bank_offsets[5] = self.registers[0] * 0x400 + 0x400;
+                    self.chr_bank_offsets[5] = self.chr_bank_offsets[4] + 0x400;
                     self.chr_bank_offsets[6] = (self.registers[1] & 0xFE) * 0x400;
-                    self.chr_bank_offsets[7] = self.registers[1] * 0x400 + 0x400;
+                    self.chr_bank_offsets[7] = self.chr_bank_offsets[6] + 0x400;
                 } else {
                     self.chr_bank_offsets[0] = (self.registers[0] & 0xFE) * 0x400;
-                    self.chr_bank_offsets[1] = self.registers[0] * 0x400 + 0x400;
+                    self.chr_bank_offsets[1] = self.chr_bank_offsets[0] + 0x400;
                     self.chr_bank_offsets[2] = (self.registers[1] & 0xFE) * 0x400;
-                    self.chr_bank_offsets[3] = self.registers[1] * 0x400 + 0x400;
+                    self.chr_bank_offsets[3] = self.chr_bank_offsets[2] + 0x400;
                     self.chr_bank_offsets[4] = self.registers[2] * 0x400;
                     self.chr_bank_offsets[5] = self.registers[3] * 0x400;
                     self.chr_bank_offsets[6] = self.registers[4] * 0x400;
@@ -142,16 +129,18 @@ impl Mapper for MMC3 {
                 }
 
                 let prg_bank_count = (self.prg_rom.len() / 0x2000) as u32;
+
                 if self.prg_bank_mode {
-                    self.prg_bank_offsets[2] = (self.registers[6] & 0x3F) * 0x2000;
                     self.prg_bank_offsets[0] = (prg_bank_count - 2) * 0x2000;
+                    self.prg_bank_offsets[1] = (self.registers[7] & 0x3F) * 0x2000;
+                    self.prg_bank_offsets[2] = (self.registers[6] & 0x3F) * 0x2000;
+                    self.prg_bank_offsets[3] = (prg_bank_count - 1) * 0x2000;
                 } else {
                     self.prg_bank_offsets[0] = (self.registers[6] & 0x3F) * 0x2000;
+                    self.prg_bank_offsets[1] = (self.registers[7] & 0x3F) * 0x2000;
                     self.prg_bank_offsets[2] = (prg_bank_count - 2) * 0x2000;
+                    self.prg_bank_offsets[3] = (prg_bank_count - 1) * 0x2000;
                 }
-
-                self.prg_bank_offsets[1] = (self.registers[7] & 0x3F) * 0x2000;
-                self.prg_bank_offsets[3] = (prg_bank_count - 1) * 0x2000;
             }
         } else if addr >= 0xA000 && addr <= 0xBFFF {
             if addr % 2 == 0 {
