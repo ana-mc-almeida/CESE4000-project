@@ -11,8 +11,10 @@ mod tests;
 /**************************************************************************/
 /*                  Main Function of the NES Emulator                     */
 /*                      Running the Emulator                              */
-/* To run the emulator update path of iNes file in line 18 in src/main.rs */
-/* Run command cargo run path in terminal                                 */
+/* To run the emulator run the program and pass the path to a NES rom as  */ 
+/* an argument.                                                           */
+/* Example:                                                               */
+/* cargo run . test_files/games/batman.nes                                */
 /**************************************************************************/
 fn main() {
     env_logger::builder().filter_level(LevelFilter::Info).init();
