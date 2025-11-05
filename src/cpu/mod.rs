@@ -100,17 +100,6 @@ impl MyCpu {
         }
     }
 
-    // fn return_from_interrupt(&mut self) {
-    //     self.sp = self.sp.wrapping_add(1);
-    //     self.sr = self.read(0x0100 + self.sp as u16);
-    //     self.sr &= !(FLAG_BREAK_COMMAND | FLAG_UNUSED); // Clear B and U flags
-
-    //     self.sp = self.sp.wrapping_add(1);
-    //     self.pc = self.read(0x0100 + self.sp as u16) as u16;
-    //     self.sp = self.sp.wrapping_add(1);
-    //     self.pc |= (self.read(0x0100 + self.sp as u16) as u16) << 8;
-    // }
-
     /// Main Function of the CPU. This function fetched the next opcode, matches it to appropriate instruction calls
     /// and addressing mode calls. All 256 instructions with cycle accuracy are implemented.
     fn execute(&mut self, ppu: &mut Ppu) -> Result<(), MyTickError> {
