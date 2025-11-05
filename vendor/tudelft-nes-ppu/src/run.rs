@@ -78,6 +78,8 @@ fn run_ppu<CPU: Cpu>(
             for _ in 0..3 {
                 ppu.update(cpu, writer);
             }
+
+            ppu.mirroring = cpu.get_mirroring();
         }
 
         cycles += ITER_PER_CYCLE;

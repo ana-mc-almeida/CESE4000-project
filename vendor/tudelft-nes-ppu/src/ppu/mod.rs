@@ -51,7 +51,7 @@ pub struct Ppu {
     // new reads go into the data buffer, and when you read you read the old buffer
     data_buffer: u8,
 
-    mirroring: Mirroring,
+    pub(crate) mirroring: Mirroring,
 
     pub(crate) buttons: Buttons,
 }
@@ -266,6 +266,11 @@ impl Ppu {
     }
 
     fn update_scanline(&mut self, cpu: &mut impl Cpu, screen: &mut ScreenWriter) {
+        if self.line_progress == 256 && self.scanline < 240 {
+            // finished a line
+            cpu.scanline();
+        }
+
         self.line_progress += 1;
 
         if self.line_progress >= 257 && self.line_progress <= 320 {

@@ -1,4 +1,4 @@
-use crate::Ppu;
+use crate::{Mirroring, Ppu};
 use std::error::Error;
 
 /// To use your cpu with the provided PPU library, you need to implement this trait for
@@ -25,4 +25,11 @@ pub trait Cpu {
     /// Sometimes the PPU needs to give a non-maskable interrupt to the cpu. If it does, this method
     /// is called by the PPU.
     fn non_maskable_interrupt(&mut self);
+
+    /// For some mappers, the PPU needs to inform the CPU when a scanline has been completed.
+    fn scanline(&mut self);
+
+    /// Some mappers also have dynamic mirroring modes. This method should return the current
+    /// mirroring mode of the mapper.
+    fn get_mirroring(&self) -> Mirroring;
 }

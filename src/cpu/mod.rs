@@ -977,6 +977,14 @@ impl Cpu for MyCpu {
 
         self.cycles += 8;
     }
+
+    fn scanline(&mut self) {
+        self.mapper.scanline();
+    }
+
+    fn get_mirroring(&self) -> Mirroring {
+        self.mapper.get_mirroring()
+    }
 }
 
 /// Implementing this trait allows automated tests to be run on your cpu.
