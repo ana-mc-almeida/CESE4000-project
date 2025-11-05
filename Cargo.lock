@@ -2284,8 +2284,6 @@ checksum = "49d64318d8311fc2668e48b63969f4343e0a85c4a109aa8460d6672e364b8bd1"
 [[package]]
 name = "tudelft-nes-ppu"
 version = "2.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3fe21ef76fc5a5c6ac24968b2897e084ef2fbd27c9bfb31f1b2dad2abc3ea874"
 dependencies = [
  "itertools 0.11.0",
  "log",
@@ -2296,8 +2294,6 @@ dependencies = [
 [[package]]
 name = "tudelft-nes-test"
 version = "2.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f9cbbd2088f7ca8860d718d904e32977ff74461600fd0ac43fdc6aebd04109a"
 dependencies = [
  "bitflags 2.10.0",
  "log",
