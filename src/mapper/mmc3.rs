@@ -66,7 +66,7 @@ impl MMC3 {
 impl Mapper for MMC3 {
     fn cpu_read(&self, addr: u16) -> u8 {
         // RAM
-        if addr >= 0x6000 && addr < 0x8000 {
+        if (0x6000..0x8000).contains(&addr) {
             return self.ram[(addr - 0x6000) as usize];
         }
 
@@ -85,7 +85,7 @@ impl Mapper for MMC3 {
 
     fn ppu_read(&self, addr: u16) -> u8 {
         let bank_index = (addr as usize) / 0x400;
-        let bank = self.chr_bank_offsets[bank_index] as u32;
+        let bank = self.chr_bank_offsets[bank_index];
 
         let mapped_addr = (bank + (addr as u32 & 0x03FF)) as usize;
         self.chr_rom[mapped_addr & (self.chr_rom.len() - 1)]
@@ -93,12 +93,12 @@ impl Mapper for MMC3 {
 
     fn cpu_write(&mut self, addr: u16, data: u8) {
         // RAM
-        if addr >= 0x6000 && addr < 0x8000 {
+        if (0x6000..0x8000).contains(&addr) {
             self.ram[(addr - 0x6000) as usize] = data;
             return;
         }
 
-        if addr >= 0x8000 && addr <= 0x9FFF {
+        if (0x8000..=0x9FFF).contains(&addr) {
             if addr % 2 == 0 {
                 // Bank select
                 self.target_register = data & 0x07;
@@ -142,7 +142,7 @@ impl Mapper for MMC3 {
                     self.prg_bank_offsets[3] = (prg_bank_count - 1) * 0x2000;
                 }
             }
-        } else if addr >= 0xA000 && addr <= 0xBFFF {
+        } else if (0xA000..=0xBFFF).contains(&addr) {
             if addr % 2 == 0 {
                 // Mirroring
                 self.mirroring = if data & 0x01 == 0 {
@@ -153,7 +153,7 @@ impl Mapper for MMC3 {
             } else {
                 // PRG RAM protect (not implemented)
             }
-        } else if addr >= 0xC000 && addr <= 0xDFFF {
+        } else if (0xC000..=0xDFFF).contains(&addr) {
             if addr % 2 == 0 {
                 // IRQ latch
                 self.irq_reload = data as u16;
@@ -161,7 +161,7 @@ impl Mapper for MMC3 {
                 // IRQ reload
                 self.irq_update = true;
             }
-        } else if addr >= 0xE000 && addr <= 0xFFFF {
+        } else if (0xE000..=0xFFFF).contains(&addr) {
             if addr % 2 == 0 {
                 // IRQ disable
                 self.irq_enabled = false;
